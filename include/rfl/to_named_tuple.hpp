@@ -22,20 +22,7 @@ namespace rfl {
 /// All fields of the struct must be an rfl::Field.
 /// @param _t The struct or named tuple to convert (rvalue reference version)
 /// @return A named tuple representation of the struct
-auto to_named_tuple(auto&& _t) {
-  using T = std::remove_cvref_t<decltype(_t)>;
-  if constexpr (internal::is_named_tuple_v<std::remove_cvref_t<T>>) {
-    return _t;
-  } else if constexpr (internal::is_field_v<std::remove_cvref_t<T>>) {
-    return make_named_tuple(std::forward<T>(_t));
-  } else if constexpr (std::is_lvalue_reference<T>{}) {
-    auto field_tuple = internal::copy_to_field_tuple(_t);
-    return internal::move_field_tuple_to_named_tuple(std::move(field_tuple));
-  } else {
-    auto field_tuple = internal::move_to_field_tuple(_t);
-    return internal::move_field_tuple_to_named_tuple(std::move(field_tuple));
-  }
-}
+auto to_named_tuple(auto&& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Generates the named tuple that is equivalent to the struct _t (const version).
 /// A named tuple is like a std::tuple but with compile-time string names for each field.
@@ -45,17 +32,7 @@ auto to_named_tuple(auto&& _t) {
 /// @param _t The struct or named tuple to convert (const reference)
 /// @return A named tuple representation of the struct
 template <class ProcessorsType>
-auto to_named_tuple(const auto& _t) {
-  using T = std::remove_cvref_t<decltype(_t)>;
-  if constexpr (internal::is_named_tuple_v<std::remove_cvref_t<T>>) {
-    return _t;
-  } else if constexpr (internal::is_field_v<std::remove_cvref_t<T>>) {
-    return make_named_tuple(_t);
-  } else {
-    auto field_tuple = internal::copy_to_field_tuple(_t);
-    return internal::move_field_tuple_to_named_tuple(std::move(field_tuple));
-  }
-}
+auto to_named_tuple(const auto& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

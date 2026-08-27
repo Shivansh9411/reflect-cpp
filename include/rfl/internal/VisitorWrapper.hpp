@@ -13,9 +13,7 @@ template <class Visitor, internal::StringLiteral... _fields>
 struct VisitorWrapper {
     /// Calls the underlying visitor when required to do so.
     template <int _i, class... Args>
-    inline auto visit(const Args&... _args) const {
-        return (*visitor_)(name_of<Literal<_fields...>, _i>(), _args...);
-    }
+    inline auto visit(const Args&... _args) const { __builtin_trap() /* STUB: not implemented */; }
 
     /// The underlying visitor.
     const Visitor* visitor_;

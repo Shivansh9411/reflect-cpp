@@ -25,10 +25,7 @@ using InputVarType = typename Reader::InputVarType;
 /// @param _obj The MSGPACK variant object to parse from
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(const InputVarType& _obj) {
-  const auto r = Reader();
-  return Parser<T, Processors<Ps...>>::read(r, _obj);
-}
+auto read(const InputVarType& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from MSGPACK bytes using reflection.
 /// MessagePack is an efficient binary serialization format similar to JSON but more compact.
@@ -40,22 +37,7 @@ auto read(const InputVarType& _obj) {
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ByteLike auto* _bytes, const size_t _size) {
-  msgpack_zone mempool;
-  msgpack_zone_init(&mempool, 2048);
-  msgpack_object deserialized;
-  const auto rc = msgpack_unpack(
-      internal::ptr_cast<const char*>(_bytes), _size, NULL, &mempool,
-      &deserialized);
-  if (rc != MSGPACK_UNPACK_SUCCESS && rc != MSGPACK_UNPACK_EXTRA_BYTES) {
-    msgpack_zone_destroy(&mempool);
-    return Result<internal::wrap_in_rfl_array_t<T>>(
-        error("Failed to unpack msgpack data."));
-  }
-  auto r = read<T, Ps...>(deserialized);
-  msgpack_zone_destroy(&mempool);
-  return r;
-}
+    const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from MSGPACK using reflection (contiguous container version).
 /// @tparam T The type to parse into
@@ -63,9 +45,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _bytes A contiguous byte container (e.g., std::vector<uint8_t>, std::string) containing MSGPACK data
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a stream containing MSGPACK data.
 /// Reads MessagePack binary data from the stream and constructs a C++ object.
@@ -74,11 +54,7 @@ auto read(const concepts::ContiguousByteContainer auto& _bytes) {
 /// @param _stream The input stream containing MSGPACK binary data
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  std::istreambuf_iterator<char> begin(_stream), end;
-  auto bytes = std::vector<char>(begin, end);
-  return read<T, Ps...>(bytes.data(), bytes.size());
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace msgpack
 }  // namespace rfl

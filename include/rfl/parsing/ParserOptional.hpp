@@ -40,26 +40,7 @@ struct ParserOptional {
    * @return A Result containing the parsed optional value or an error.
    */
   static Result<std::optional<T>> read(const R& _r,
-                                       const InputVarType& _var) noexcept {
-    if constexpr (schemaful::IsSchemafulReader<R>) {
-      using O = schemaful::OptionalReader<R, W, std::remove_cvref_t<T>,
-                                          ProcessorsType>;
-      const auto to_optional = [&](const auto& _u) -> Result<std::optional<T>> {
-        return _r.template read_union<std::optional<T>, O>(_u);
-      };
-      return _r.to_union(_var).and_then(to_optional);
-    } else {
-      if (_r.is_empty(_var)) {
-        return std::optional<T>();
-      }
-      const auto to_opt = [](auto&& _t) {
-        return std::make_optional<T>(std::forward<decltype(_t)>(_t));
-      };
-      return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r,
-                                                                        _var)
-          .transform(to_opt);
-    }
-  }
+                                       const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes an optional value to the output.
@@ -70,26 +51,7 @@ struct ParserOptional {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const std::optional<T>& _o, const P& _parent) {
-    if constexpr (schemaful::IsSchemafulWriter<W>) {
-      auto u = ParentType::add_union(_w, _parent);
-      using UnionType = typename ParentType::template Union<decltype(u)>;
-      auto p =
-          UnionType{.index_ = static_cast<size_t>(_o ? 0 : 1), .union_ = &u};
-      if (_o) {
-        Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, *_o, p);
-      } else {
-        ParentType::add_null(_w, p);
-      }
-    } else {
-      if (_o) {
-        Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, *_o,
-                                                                    _parent);
-      } else {
-        ParentType::add_null(_w, _parent);
-      }
-    }
-  }
+  static void write(const W& _w, const std::optional<T>& _o, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the optional value.
@@ -98,11 +60,7 @@ struct ParserOptional {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    using U = std::remove_cvref_t<T>;
-    return schema::Type{schema::Type::Optional{Ref<schema::Type>::make(
-        Parser<R, W, U, ProcessorsType>::to_schema(_definitions))}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

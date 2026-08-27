@@ -16,10 +16,7 @@ namespace rfl::parsing::tabular {
  * @return The Arrow data types.
  */
 template <class T, SerializationType _s>
-inline auto make_arrow_data_types() {
-  return ArrowBuildersType<named_tuple_t<std::remove_cvref_t<T>>,
-                           _s>::data_types();
-}
+inline auto make_arrow_data_types() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parsing::tabular
 

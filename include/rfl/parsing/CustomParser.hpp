@@ -24,26 +24,7 @@ struct CustomParser {
    * @param _var The input variable to read.
    * @return A Result containing the parsed value or an error.
    */
-  static Result<OriginalClass> read(const R& _r, const auto& _var) noexcept {
-    const auto to_class = [](auto&& _h) -> Result<OriginalClass> {
-      try {
-        if constexpr (internal::has_to_class_method_v<HelperStruct>) {
-          return _h.to_class();
-        } else {
-          auto ptr_field_tuple = internal::to_ptr_field_tuple(_h);
-          const auto class_from_ptrs = [](auto&... _ptrs) {
-            return OriginalClass(std::move(*_ptrs.value_)...);
-          };
-          return rfl::apply(class_from_ptrs, ptr_field_tuple);
-        }
-      } catch (std::exception& e) {
-        return error(e.what());
-      }
-    };
-    return Parser<R, W, CustomParserHelperStruct, ProcessorsType>::read(_r,
-                                                                        _var)
-        .and_then(to_class);
-  }
+  static Result<OriginalClass> read(const R& _r, const auto& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a value to the output.
@@ -54,10 +35,7 @@ struct CustomParser {
    * @param _parent The parent object.
    */
   template <class P>
-  static auto write(const W& _w, const OriginalClass& _p, const P& _parent) {
-    Parser<R, W, CustomParserHelperStruct, ProcessorsType>::write(
-        _w, HelperStruct::from_class(_p), _parent);
-  }
+  static auto write(const W& _w, const OriginalClass& _p, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the type.
@@ -66,10 +44,7 @@ struct CustomParser {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, CustomParserHelperStruct, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace parsing

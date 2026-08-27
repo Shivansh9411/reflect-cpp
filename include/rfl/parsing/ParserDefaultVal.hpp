@@ -36,12 +36,7 @@ struct ParserDefaultVal {
    * @return A Result containing the parsed DefaultVal or an error.
    */
   static Result<DefaultVal<T>> read(const R& _r,
-                                    const InputVarType& _var) noexcept {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform([](auto&& _t) {
-          return DefaultVal<T>(std::forward<decltype(_t)>(_t));
-        });
-  }
+                                    const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a DefaultVal to the output.
@@ -51,10 +46,7 @@ struct ParserDefaultVal {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const DefaultVal<T>& _d, const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, _d.value(),
-                                                                _parent);
-  }
+  static void write(const W& _w, const DefaultVal<T>& _d, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for DefaultVal.
@@ -62,11 +54,7 @@ struct ParserDefaultVal {
    * @return The schema type for DefaultVal.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    using U = std::remove_cvref_t<T>;
-    return schema::Type{schema::Type::DefaultVal{Ref<schema::Type>::make(
-        Parser<R, W, U, ProcessorsType>::to_schema(_definitions))}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

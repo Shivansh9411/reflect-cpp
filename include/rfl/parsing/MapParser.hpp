@@ -39,16 +39,7 @@ struct MapParser {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed map or an error.
    */
-  static Result<MapType> read(const R& _r, const InputVarType& _var) noexcept {
-    const auto to_map = [&](auto obj) -> Result<MapType> {
-      return make_map(_r, obj);
-    };
-    if constexpr (schemaful::IsSchemafulReader<R>) {
-      return _r.to_map(_var).and_then(to_map);
-    } else {
-      return _r.to_object(_var).and_then(to_map);
-    }
-  }
+  static Result<MapType> read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a map to the output.
@@ -59,13 +50,7 @@ struct MapParser {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const MapType& _m, const P& _parent) {
-    if constexpr (schemaful::IsSchemafulWriter<W>) {
-      write_map(_w, _m, _parent);
-    } else {
-      write_object(_w, _m, _parent);
-    }
-  }
+  static void write(const W& _w, const MapType& _m, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the map.
@@ -74,107 +59,16 @@ struct MapParser {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return schema::Type{schema::Type::StringMap{Ref<schema::Type>::make(
-        Parser<R, W, ValueType, ProcessorsType>::to_schema(_definitions))}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  static Result<MapType> make_map(const R& _r, const auto& _obj_or_map) {
-    MapType map;
-    std::vector<std::string> errors;
-    const auto map_reader =
-        MapReader<R, W, MapType, ProcessorsType>(&_r, &map, &errors);
-    if constexpr (schemaful::IsSchemafulReader<R>) {
-      const auto err = _r.read_map(map_reader, _obj_or_map);
-      if (err) {
-        return error(*err);
-      }
-    } else {
-      const auto err = _r.read_object(map_reader, _obj_or_map);
-      if (err) {
-        return error(*err);
-      }
-    }
-    if (errors.size() != 0) {
-      return error(to_single_error_message(errors));
-    }
-    return map;
-  }
+  static Result<MapType> make_map(const R& _r, const auto& _obj_or_map) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
-  static void write_map(const W& _w, const MapType& _m, const P& _parent) {
-    auto m = ParentType::add_map(_w, _m.size(), _parent);
-
-    using ParentMapType =
-        typename ParentType::template Map<typename W::OutputMapType>;
-
-    for (const auto& [k, v] : _m) {
-      if constexpr (internal::has_reflection_type_v<KeyType>) {
-        using ReflT = typename KeyType::ReflectionType;
-
-        if constexpr (std::is_integral_v<ReflT> ||
-                      std::is_floating_point_v<ReflT>) {
-          const auto name = std::to_string(k.reflection());
-          const auto new_parent = ParentMapType{name, &m};
-          Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-              _w, v, new_parent);
-        } else {
-          const auto name = k.reflection();
-          const auto new_parent = ParentMapType{name, &m};
-          Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-              _w, v, new_parent);
-        }
-
-      } else if constexpr (std::is_integral_v<KeyType> ||
-                           std::is_floating_point_v<KeyType>) {
-        const auto name = std::to_string(k);
-        const auto new_parent = ParentMapType{name, &m};
-        Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-            _w, v, new_parent);
-      } else {
-        const auto new_parent = ParentMapType{k, &m};
-        Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-            _w, v, new_parent);
-      }
-    }
-    _w.end_map(&m);
-  }
+  static void write_map(const W& _w, const MapType& _m, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
-  static void write_object(const W& _w, const MapType& _m, const P& _parent) {
-    auto obj = ParentType::add_object(_w, _m.size(), _parent);
-    for (const auto& [k, v] : _m) {
-      if constexpr (internal::has_reflection_type_v<KeyType>) {
-        using ReflT = typename KeyType::ReflectionType;
-
-        if constexpr (std::is_integral_v<ReflT> ||
-                      std::is_floating_point_v<ReflT>) {
-          const auto name = std::to_string(k.reflection());
-          const auto new_parent = typename ParentType::Object{name, &obj};
-          Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-              _w, v, new_parent);
-        } else {
-          const auto name = k.reflection();
-          const auto new_parent = typename ParentType::Object{name, &obj};
-          Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-              _w, v, new_parent);
-        }
-
-      } else if constexpr (std::is_integral_v<KeyType> ||
-                           std::is_floating_point_v<KeyType>) {
-        const auto name = std::to_string(k);
-        const auto new_parent = typename ParentType::Object{name, &obj};
-        Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-            _w, v, new_parent);
-      } else {
-        const auto new_parent = typename ParentType::Object{k, &obj};
-        Parser<R, W, std::remove_cvref_t<ValueType>, ProcessorsType>::write(
-            _w, v, new_parent);
-      }
-    }
-    _w.end_object(&obj);
-  }
+  static void write_object(const W& _w, const MapType& _m, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace parsing

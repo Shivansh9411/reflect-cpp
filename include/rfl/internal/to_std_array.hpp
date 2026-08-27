@@ -24,33 +24,10 @@ template <class T>
 using to_std_array_t = typename StdArrayType<T>::Type;
 
 template <class T>
-auto to_std_array(T&& _t) {
-  using Type = std::remove_cvref_t<T>;
-  if constexpr (std::is_array_v<Type>) {
-    constexpr size_t n = StdArrayType<Type>::size;
-    const auto fct = [&]<std::size_t... _i>(std::index_sequence<_i...>) {
-      return to_std_array_t<Type>({to_std_array(
-          std::forward<typename StdArrayType<Type>::ValueType>(_t[_i]))...});
-    };
-    return fct(std::make_index_sequence<n>());
-  } else {
-    return std::forward<T>(_t);
-  }
-}
+auto to_std_array(T&& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-auto to_std_array(const T& _t) {
-  using Type = std::remove_cvref_t<T>;
-  if constexpr (std::is_array_v<Type>) {
-    constexpr size_t n = StdArrayType<Type>::size;
-    const auto fct = [&]<std::size_t... _i>(std::index_sequence<_i...>) {
-      return to_std_array_t<Type>({to_std_array(_t[_i])...});
-    };
-    return fct(std::make_index_sequence<n>());
-  } else {
-    return _t;
-  }
-}
+auto to_std_array(const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::internal
 

@@ -37,10 +37,7 @@ struct ParserAtomic {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const std::atomic<T>& _a, const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(
-        _w, _a.load(std::memory_order_relaxed), _parent);
-  }
+  static void write(const W& _w, const std::atomic<T>& _a, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the atomic value.
@@ -49,11 +46,7 @@ struct ParserAtomic {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    using U = std::remove_cvref_t<T>;
-    return schema::Type{
-        Parser<R, W, U, ProcessorsType>::to_schema(_definitions)};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

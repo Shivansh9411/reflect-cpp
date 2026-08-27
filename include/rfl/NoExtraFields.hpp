@@ -16,9 +16,7 @@ struct NoExtraFields {
   /// @param _named_tuple The named tuple representation of the struct
   /// @return The same named tuple (unchanged)
   template <class StructType>
-  static auto process(auto&& _named_tuple) {
-    return _named_tuple;
-  }
+  static auto process(auto&& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

@@ -11,32 +11,10 @@ namespace rfl {
 namespace internal {
 
 template <class PtrTuple>
-auto flatten_ptr_tuple(PtrTuple&& _t) {
-  if constexpr (!has_flatten_fields<PtrTuple>()) {
-    return std::forward<PtrTuple>(_t);
-  } else {
-    const auto get_one = [&]<int _i>(std::integral_constant<int, _i>) {
-      using T = tuple_element_t<_i, std::remove_cvref_t<PtrTuple>>;
-      if constexpr (is_flatten_field_v<T>) {
-        return flatten_ptr_tuple(to_ptr_tuple(rfl::get<_i>(_t)->get()));
-      } else {
-        return rfl::make_tuple(rfl::get<_i>(_t));
-      }
-    };
-
-    constexpr auto size = rfl::tuple_size_v<std::remove_cvref_t<PtrTuple>>;
-
-    return [&]<int... _is>(std::integer_sequence<int, _is...>) {
-      return rfl::tuple_cat(get_one(std::integral_constant<int, _is>{})...);
-    }
-    (std::make_integer_sequence<int, size>());
-  }
-}
+auto flatten_ptr_tuple(PtrTuple&& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T>
-auto to_flattened_ptr_tuple(T&& _t) {
-  return flatten_ptr_tuple(to_ptr_tuple(_t));
-}
+auto to_flattened_ptr_tuple(T&& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace internal
 }  // namespace rfl

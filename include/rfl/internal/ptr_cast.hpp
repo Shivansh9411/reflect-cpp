@@ -8,14 +8,10 @@ namespace rfl::internal {
 /// so we are using this workaround instead.
 
 template <class T1, class T2>
-inline T1 ptr_cast(T2* _ptr) {
-  return static_cast<T1>(static_cast<void*>(_ptr));
-}
+inline T1 ptr_cast(T2* _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T1, class T2>
-inline T1 ptr_cast(const T2* _ptr) {
-  return static_cast<T1>(static_cast<const void*>(_ptr));
-}
+inline T1 ptr_cast(const T2* _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::internal
 

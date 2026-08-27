@@ -61,112 +61,51 @@ concept ContiguousBitFlagEnum = BitFlagEnum<E> && is_contiguous_bitflag<E>;
 
 template<Enum E>
 [[nodiscard]] constexpr bool contains(const E value) noexcept
-{
-  for (const auto v : values<E>)
-    if (v == value)
-      return true;
-  return false;
-}
+{ return {}; }
 
 template<Enum E>
 [[nodiscard]] constexpr bool contains(const std::underlying_type_t<E> value) noexcept
-{
-  return enchantum::contains(static_cast<E>(value));
-}
+{ return {}; }
 
 
 template<Enum E>
 [[nodiscard]] constexpr bool contains(const string_view name) noexcept
-{
-  for (const auto& s : names<E>)
-    if (s == name)
-      return true;
-  return false;
-}
+{ return {}; }
 
 
 template<Enum E, std::predicate<string_view, string_view> BinaryPredicate>
 [[nodiscard]] constexpr bool contains(const string_view name, const BinaryPredicate binary_predicate) noexcept
-{
-  for (const auto& s : names<E>)
-    if (binary_predicate(name, s))
-      return true;
-  return false;
-}
+{ return {}; }
 
 template<ContiguousEnum E>
 [[nodiscard]] constexpr bool contains(const E value) noexcept
-{
-  using T = std::underlying_type_t<E>;
-  return T(value) <= T(max<E>) && T(value) >= T(min<E>);
-}
+{ return {}; }
 
 namespace details {
   template<typename E>
   struct index_to_enum_functor {
     [[nodiscard]] constexpr optional<E> operator()(const std::size_t index) const noexcept
-    {
-      optional<E> ret;
-      if (index < values<E>.size())
-        ret.emplace(values<E>[index]);
-      return ret;
-    }
+    { return {}; }
   };
 
   struct enum_to_index_functor {
     template<Enum E>
     [[nodiscard]] constexpr optional<std::size_t> operator()(const E e) const noexcept
-    {
-      if constexpr (ContiguousEnum<E>) {
-        using T = std::underlying_type_t<E>;
-        if (enchantum::contains(e))
-          return optional<std::size_t>(std::size_t(T(e) - T(min<E>)));
-      }
-      else {
-        for (std::size_t i = 0; i < values<E>.size(); ++i)
-          if (values<E>[i] == e)
-            return optional<std::size_t>(i);
-      }
-      return optional<std::size_t>();
-    }
+    { return {}; }
   };
 
 
   template<Enum E>
   struct cast_functor {
     [[nodiscard]] constexpr optional<E> operator()(const std::underlying_type_t<E> value) const noexcept
-    {
-      optional<E> a; // rvo not that it really matters
-      if (!enchantum::contains<E>(value))
-        return a;
-      a.emplace(static_cast<E>(value));
-      return a;
-    }
+    { return {}; }
 
     [[nodiscard]] constexpr optional<E> operator()(const string_view name) const noexcept
-    {
-      optional<E> a; // rvo not that it really matters
-      for (const auto& [e, s] : entries<E>) {
-        if (s == name) {
-          a.emplace(e);
-          return a;
-        }
-      }
-      return a; // nullopt
-    }
+    { return {}; }
 
     template<std::predicate<string_view, string_view> BinaryPred>
     [[nodiscard]] constexpr optional<E> operator()(const string_view name, const BinaryPred binary_predicate) const noexcept
-    {
-      optional<E> a; // rvo not that it really matters
-      for (const auto& [e, s] : entries<E>) {
-        if (binary_predicate(name, s)) {
-          a.emplace(e);
-          return a;
-        }
-      }
-      return a;
-    }
+    { return {}; }
   };
 
 } // namespace details
@@ -184,11 +123,7 @@ namespace details {
   struct to_string_functor {
     template<Enum E>
     [[nodiscard]] constexpr string_view operator()(const E value) const noexcept
-    {
-      if (const auto i = enchantum::enum_to_index(value))
-        return names<E>[*i];
-      return string_view();
-    }
+    { return {}; }
   };
 
 } // namespace details

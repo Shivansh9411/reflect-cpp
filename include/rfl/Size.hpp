@@ -18,25 +18,13 @@ struct Size {
   /// @param _t The container whose size will be validated
   /// @return The container if validation passes, otherwise an error
   template <class T>
-  static rfl::Result<T> validate(const T& _t) {
-    const auto to_t = [&](const auto&) { return _t; };
-    const auto embellish_error = [](const auto& _err) -> Error {
-      return Error("Size validation failed: " + _err.what());
-    };
-    return V::validate(_t.size()).transform(to_t).transform_error(
-        embellish_error);
-  }
+  static rfl::Result<T> validate(const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts the size validator to a JSON schema type.
   /// @tparam T The type of the container being validated
   /// @return A ValidationType representing size constraints
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    return ValidationType{ValidationType::Size{
-        .size_limit_ =
-            rfl::Ref<ValidationType>::make(V::template to_schema<size_t>())}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

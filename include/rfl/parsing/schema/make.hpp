@@ -19,11 +19,7 @@ namespace rfl::parsing::schema {
  * @return The generated schema.
  */
 template <class R, class W, class T, class ProcessorsType>
-Definition make() {
-  std::map<std::string, Type> definitions;
-  auto root = Parser<R, W, T, ProcessorsType>::to_schema(&definitions);
-  return Definition{.root_ = root, .definitions_ = definitions};
-}
+Definition make() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parsing::schema
 

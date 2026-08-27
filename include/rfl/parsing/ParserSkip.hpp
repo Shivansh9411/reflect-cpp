@@ -37,20 +37,7 @@ struct ParserSkip {
    * @return A Result containing the parsed value or an error.
    */
   static Result<internal::Skip<T, _skip_serialization, _skip_deserialization>>
-  read(const R& _r, const InputVarType& _var) noexcept {
-    if constexpr (_skip_deserialization) {
-      return internal::Skip<T, _skip_serialization, _skip_deserialization>(
-          std::remove_cvref_t<T>());
-    } else {
-      const auto to_skip = [&](auto&& _t) {
-        return internal::Skip<T, _skip_serialization, _skip_deserialization>(
-            std::move(_t));
-      };
-      return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r,
-                                                                        _var)
-          .transform(to_skip);
-    }
-  }
+  read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a value and skips it if required.
@@ -64,14 +51,7 @@ struct ParserSkip {
   static void write(const W& _w,
                     const internal::Skip<T, _skip_serialization,
                                          _skip_deserialization>& _skip,
-                    const P& _parent) {
-    if constexpr (_skip_serialization) {
-      ParentType::add_null(_w, _parent);
-    } else {
-      Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(
-          _w, _skip.value(), _parent);
-    }
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the value.
@@ -80,10 +60,7 @@ struct ParserSkip {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -18,13 +18,7 @@ namespace rfl::boost_serialization {
 /// @param _obj The object to serialize
 /// @return A Result containing Nothing on success or an error
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
-  const auto write_func = [](const auto& _obj,
-                             std::ostream& _stream) -> std::ostream& {
-    return write<Ps...>(_obj, _stream);
-  };
-  return rfl::io::save_bytes(_fname, _obj, write_func);
-}
+Result<Nothing> save(const std::string& _fname, const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::boost_serialization
 

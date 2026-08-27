@@ -26,42 +26,7 @@ namespace rfl::csv {
 /// @param _settings CSV writing settings (delimiter, quoting style, batch size, etc.)
 /// @return A reference-counted Arrow buffer containing the CSV text
 template <class... Ps>
-Ref<arrow::Buffer> to_buffer(const auto& _arr, const Settings& _settings) {
-  using T = std::remove_cvref_t<decltype(_arr)>;
-
-  const auto table =
-      parsing::tabular::ArrowWriter<T, parsing::tabular::SerializationType::csv,
-                                    Ps...>(_settings.batch_size)
-          .to_table(_arr);
-
-  const auto output_buffer = arrow::io::BufferOutputStream::Create();
-
-  if (!output_buffer.ok()) {
-    throw std::runtime_error(output_buffer.status().message());
-  }
-
-  auto options = arrow::csv::WriteOptions::Defaults();
-  options.batch_size = _settings.batch_size;
-  options.delimiter = _settings.delimiter;
-  options.null_string = _settings.null_string;
-  options.quoting_style = _settings.quoting ? arrow::csv::QuotingStyle::Needed
-                                            : arrow::csv::QuotingStyle::None;
-
-  const auto status =
-      arrow::csv::WriteCSV(*table, options, output_buffer.ValueOrDie().get());
-
-  if (!status.ok()) {
-    throw std::runtime_error(status.message());
-  }
-
-  const auto buffer = output_buffer.ValueOrDie()->Finish();
-
-  if (!buffer.ok()) {
-    throw std::runtime_error(output_buffer.status().message());
-  }
-
-  return Ref<arrow::Buffer>::make(buffer.ValueOrDie()).value();
-}
+Ref<arrow::Buffer> to_buffer(const auto& _arr, const Settings& _settings) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Writes an array of objects to CSV format.
 /// Uses compile-time reflection to serialize an array of C++ objects to CSV format.
@@ -71,11 +36,7 @@ Ref<arrow::Buffer> to_buffer(const auto& _arr, const Settings& _settings) {
 /// @param _settings Optional CSV writing settings (delimiter, quoting style, etc.)
 /// @return A string containing the CSV representation
 template <class... Ps>
-std::string write(const auto& _arr, const Settings& _settings = Settings{}) {
-  const auto buffer = to_buffer<Ps...>(_arr, _settings);
-  const auto view = std::string_view(*buffer);
-  return std::string(view);
-}
+std::string write(const auto& _arr, const Settings& _settings = Settings{}) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Writes a CSV representation into an ostream.
 /// Uses compile-time reflection to serialize an array of C++ objects to CSV and write to a stream.
@@ -86,11 +47,7 @@ std::string write(const auto& _arr, const Settings& _settings = Settings{}) {
 /// @return The output stream (for chaining)
 template <class... Ps>
 std::ostream& write(const auto& _arr, std::ostream& _stream,
-                    const Settings& _settings = Settings{}) {
-  auto buffer = to_buffer<Ps...>(_arr, _settings);
-  _stream << std::string_view(*buffer);
-  return _stream;
-}
+                    const Settings& _settings = Settings{}) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::csv
 

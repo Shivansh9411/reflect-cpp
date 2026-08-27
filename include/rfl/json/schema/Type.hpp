@@ -158,7 +158,7 @@ struct Type {
                    Object, OneOf, Reference, Regex, String, StringConst,
                    StringEnum, StringMap, Tuple, TypedArray>;
 
-  const auto& reflection() const { return value; }
+  const auto& reflection() const { __builtin_trap() /* STUB: not implemented */; }
 
   ReflectionType value;
 };

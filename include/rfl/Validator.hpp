@@ -31,17 +31,11 @@ struct Validator {
   /// @param _value The value to validate
   /// @return Result containing a Validator if validation succeeds, or an error
   /// if it fails
-  static Result<Validator> from_value(const T& _value) noexcept {
-    try {
-      return Validator(_value);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+  static Result<Validator> from_value(const T& _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Default constructor - validates a default-constructed T.
   /// @throws std::exception if validation of the default value fails
-  Validator() : value_(ValidationType::validate(T()).value()) {}
+  Validator() : value_(ValidationType::validate(T()).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _other The validator to move from
@@ -54,13 +48,13 @@ struct Validator {
   /// Constructs from an rvalue of T (validates the value).
   /// @param _value The value to validate and wrap
   /// @throws std::exception if validation fails
-  Validator(T&& _value) : value_(ValidationType::validate(_value).value()) {}
+  Validator(T&& _value) : value_(ValidationType::validate(_value).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a const reference to T (validates the value).
   /// @param _value The value to validate and wrap
   /// @throws std::exception if validation fails
   Validator(const T& _value)
-      : value_(ValidationType::validate(_value).value()) {}
+      : value_(ValidationType::validate(_value).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a type convertible to T (validates after conversion).
   /// @tparam U Type convertible to T
@@ -69,7 +63,7 @@ struct Validator {
   template <class U>
     requires std::is_convertible_v<U, T>
   Validator(U&& _value)
-      : value_(ValidationType::validate(T(std::forward<U>(_value))).value()) {}
+      : value_(ValidationType::validate(T(std::forward<U>(_value))).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a const reference to a type convertible to T.
   /// @tparam U Type convertible to T
@@ -78,7 +72,7 @@ struct Validator {
   template <class U>
     requires std::is_convertible_v<U, T>
   Validator(const U& _value)
-      : value_(ValidationType::validate(T(_value)).value()) {}
+      : value_(ValidationType::validate(T(_value)).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Validator() = default;
@@ -87,19 +81,13 @@ struct Validator {
   /// @param _value The value to validate and assign
   /// @return Reference to this validator
   /// @throws std::exception if validation fails
-  auto& operator=(const T& _value) {
-    value_ = ValidationType::validate(_value).value();
-    return *this;
-  }
+  auto& operator=(const T& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value (move version, validates before assigning).
   /// @param _value The value to validate and assign
   /// @return Reference to this validator
   /// @throws std::exception if validation fails
-  auto& operator=(T&& _value) {
-    value_ = ValidationType::validate(std::forward<T>(_value)).value();
-    return *this;
-  }
+  auto& operator=(T&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator.
   /// @param _other The validator to copy from
@@ -118,10 +106,7 @@ struct Validator {
   /// @throws std::exception if validation fails
   template <class U>
     requires std::is_convertible_v<U, T>
-  auto& operator=(U&& _value) {
-    value_ = ValidationType::validate(T(std::forward<U>(_value))).value();
-    return *this;
-  }
+  auto& operator=(U&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from a const reference to a convertible type.
   /// @tparam U Type convertible to T
@@ -130,52 +115,47 @@ struct Validator {
   /// @throws std::exception if validation fails
   template <class U>
     requires std::is_convertible_v<U, T>
-  auto& operator=(const U& _value) {
-    value_ = ValidationType::validate(T(_value)).value();
-    return *this;
-  }
+  auto& operator=(const U& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Equality operator for comparing with other Validators.
   /// @param _other The other validator to compare with
   /// @return true if the underlying values are equal
-  bool operator==(const Validator& _other) const {
-    return value() == _other.value();
-  }
+  bool operator==(const Validator& _other) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  const T& get() const noexcept { return value_; }
+  const T& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  T& get() noexcept { return value_; }
+  T& get() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  T& operator*() noexcept { return value_; }
+  T& operator*() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  const T& operator*() const noexcept { return value_; }
+  const T& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  T& operator()() noexcept { return value_; }
+  T& operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  const T& operator()() const noexcept { return value_; }
+  const T& operator()() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value.
   /// @return Pointer to the stored value
-  T* operator->() noexcept { return &value_; }
+  T* operator->() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value (const).
   /// @return Const pointer to the stored value
-  const T* operator->() const noexcept { return &value_; }
+  const T* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Exposes the underlying value.
-  T& value() noexcept { return value_; }
+  T& value() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Exposes the underlying value.
-  const T& value() const noexcept { return value_; }
+  const T& value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Necessary for the serialization to work.
-  const T& reflection() const { return value_; }
+  const T& reflection() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// The underlying value.
@@ -191,9 +171,7 @@ struct Validator {
 /// @return The ordering relationship between the underlying values
 template <class T, class V, class... Vs>
 inline auto operator<=>(const Validator<T, V, Vs...>& _v1,
-                        const Validator<T, V, Vs...>& _v2) {
-  return _v1.value() <=> _v2.value();
-}
+                        const Validator<T, V, Vs...>& _v2) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Three-way comparison operator for comparing a validator with a raw value.
 /// @tparam T The underlying type
@@ -204,9 +182,7 @@ inline auto operator<=>(const Validator<T, V, Vs...>& _v1,
 /// @return The ordering relationship between the validator's value and the raw
 /// value
 template <class T, class V, class... Vs>
-inline auto operator<=>(const Validator<T, V, Vs...>& _v, const T& _t) {
-  return _v.value() <=> _t;
-}
+inline auto operator<=>(const Validator<T, V, Vs...>& _v, const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 
@@ -219,9 +195,7 @@ struct hash<rfl::Validator<T, V, Vs...>> {
   /// Computes hash of the validator by hashing its underlying value.
   /// @param _v The validator to hash
   /// @return The hash value
-  size_t operator()(const rfl::Validator<T, V, Vs...>& _v) const {
-    return hash<T>()(_v.value());
-  }
+  size_t operator()(const rfl::Validator<T, V, Vs...>& _v) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace std

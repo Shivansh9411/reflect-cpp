@@ -31,37 +31,25 @@ struct Names {
 template <class EnumType, size_t N, bool _is_flag, StringLiteral... _names,
           auto... _enums>
 auto names_to_enumerator_named_tuple(
-    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) {
-  return make_named_tuple(Field<_names, EnumType>{_enums}...);
-}
+    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class EnumType, size_t N, bool _is_flag, StringLiteral... _names,
           auto... _enums>
 auto names_to_underlying_enumerator_named_tuple(
-    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) {
-  return make_named_tuple(Field<_names, std::underlying_type_t<EnumType>>{
-      static_cast<std::underlying_type_t<EnumType>>(_enums)}...);
-}
+    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class EnumType, size_t N, bool _is_flag, StringLiteral... _names,
           auto... _enums>
 constexpr std::array<std::pair<std::string_view, EnumType>, N>
 names_to_enumerator_array(
-    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) {
-  return {
-      std::make_pair(LiteralHelper<_names>::name_.string_view(), _enums)...};
-}
+    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) { return {}; }
 
 template <class EnumType, size_t N, bool _is_flag, StringLiteral... _names,
           auto... _enums>
 constexpr std::array<
     std::pair<std::string_view, std::underlying_type_t<EnumType>>, N>
 names_to_underlying_enumerator_array(
-    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) {
-  return {
-      std::make_pair(LiteralHelper<_names>::name_.string_view(),
-                     static_cast<std::underlying_type_t<EnumType>>(_enums))...};
-}
+    Names<EnumType, Literal<_names...>, N, _is_flag, _enums...>) { return {}; }
 
 }  // namespace rfl::internal::enums
 

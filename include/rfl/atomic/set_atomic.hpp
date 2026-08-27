@@ -9,15 +9,10 @@
 namespace rfl::atomic {
 
 template <class T, class U>
-Nothing set_atomic(U&& val, T* _t) {
-  is_atomic<std::remove_cvref_t<T>>::set(std::forward<U>(val), _t);
-  return Nothing{};
-}
+Nothing set_atomic(U&& val, T* _t) { __builtin_trap() /* STUB: not implemented */; }
 
 template <class T, class U>
-Nothing set_atomic(U&& val, T& _t) {
-  return set_atomic(std::forward<U>(val), &_t);
-}
+Nothing set_atomic(U&& val, T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::atomic
 

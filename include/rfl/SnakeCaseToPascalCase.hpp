@@ -15,17 +15,7 @@ struct SnakeCaseToPascalCase {
   /// @param _named_tuple The named tuple containing the struct's fields
   /// @return A new named tuple with field names converted to PascalCase
   template <class StructType>
-  static auto process(const auto& _named_tuple) {
-    const auto handle_one = []<class FieldType>(const FieldType& _f) {
-      if constexpr (FieldType::name() != "xml_content" &&
-                    !internal::is_rename_v<typename FieldType::Type>) {
-        return handle_one_field(_f);
-      } else {
-        return _f;
-      }
-    };
-    return _named_tuple.transform(handle_one);
-  }
+  static auto process(const auto& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Applies the snake_case to PascalCase transformation to a single field.
@@ -33,13 +23,7 @@ struct SnakeCaseToPascalCase {
   /// @param _f The field to transform
   /// @return A new field with the transformed name and the same value
   template <class FieldType>
-  static auto handle_one_field(const FieldType& _f) {
-    using NewFieldType =
-        Field<internal::transform_snake_case<FieldType::name_,
-                                             /*capitalize=*/true>(),
-              typename FieldType::Type>;
-    return NewFieldType(_f.value());
-  }
+  static auto handle_one_field(const FieldType& _f) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

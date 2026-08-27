@@ -34,9 +34,7 @@ struct ParserVectorstring {
    * @return A Result containing the parsed Vectorstring or an error.
    */
   static Result<Vectorstring> read(const R& _r,
-                                   const InputVarType& _var) noexcept {
-    return _r.template to_basic_type<Vectorstring>(_var);
-  }
+                                   const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a Vectorstring to the output.
@@ -47,9 +45,7 @@ struct ParserVectorstring {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const Vectorstring& _b, const P& _parent) {
-    ParentType::add_value(_w, _b, _parent);
-  }
+  static void write(const W& _w, const Vectorstring& _b, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the Vectorstring.
@@ -57,9 +53,7 @@ struct ParserVectorstring {
    * @param _definitions The map of definitions to add to.
    * @return The schema type.
    */
-  static schema::Type to_schema(std::map<std::string, schema::Type>*) {
-    return schema::Type{schema::Type::Vectorstring{}};
-  }
+  static schema::Type to_schema(std::map<std::string, schema::Type>*) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -27,11 +27,7 @@ using IArchive = Reader::IArchive;
 /// @param _ar The YAS binary input archive to read from
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read_from_archive(IArchive& _ar) {
-  auto r = Reader();
-  auto var = Reader::InputVarType{&_ar};
-  return Parser<T, Processors<Ps...>>::read(r, var);
-}
+auto read_from_archive(IArchive& _ar) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from YAS binary bytes using reflection (with raw pointer and size).
 /// YAS (Yet Another Serialization) is a high-performance binary serialization library
@@ -43,15 +39,7 @@ auto read_from_archive(IArchive& _ar) {
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ByteLike auto* _bytes, const size_t _size) {
-  try {
-    ::yas::mem_istream is(_bytes, _size);
-    ::yas::binary_iarchive<::yas::mem_istream> ar(is);
-    return read_from_archive<T, Ps...>(ar);
-  } catch (std::exception& e) {
-    return error(std::string("yas read error: ") + e.what());
-  }
-}
+    const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from YAS binary format using reflection (contiguous container version).
 /// @tparam T The type to parse into
@@ -59,9 +47,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _bytes A contiguous byte container (e.g., std::vector<char>, std::string) containing YAS binary data
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::yas
 

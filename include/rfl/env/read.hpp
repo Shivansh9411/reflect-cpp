@@ -16,11 +16,7 @@ namespace rfl::env {
 /// environment variables. The Processors pack allows for additional custom
 /// processing to be applied.
 template <class T, class... Ps>
-rfl::Result<T> read() {
-  using InputVarType = typename Reader::InputVarType;
-  const auto r = Reader();
-  return Parser<T, Processors<Ps..., ToAllCaps>>::read(r, InputVarType{});
-}
+rfl::Result<T> read() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::env
 

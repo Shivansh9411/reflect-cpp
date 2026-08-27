@@ -8,9 +8,7 @@ namespace rfl {
 
 /// Generates a generic that is equivalent to the struct _t.
 template <class... Ps>
-Generic to_generic(const auto& _t) {
-  return rfl::generic::write<Ps...>(_t);
-}
+Generic to_generic(const auto& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

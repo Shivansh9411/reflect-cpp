@@ -14,20 +14,7 @@ namespace rfl::internal {
 template <class T, std::size_t n>
 struct field_extractor {
   template <int _i, class U>
-  static consteval auto get_ptr(U&) {
-    static_assert(
-        rfl::always_false_v<T>,
-        "\n\nThis error occurs for one of two reasons:\n\n"
-        "1) You have created a struct with more than 256 fields, which is "
-        "unsupported. Please split up your struct into several "
-        "smaller structs and then use rfl::Flatten<...> to combine them. "
-        "Refer "
-        "to the documentation on rfl::Flatten<...> for details.\n\n"
-        "2) You have added a custom constructor to your struct, which you "
-        "shouldn't do either. Please refer to the sections on custom "
-        "classes or custom parsers in the documentation "
-        "for solutions to this problem.\n\n");
-  }
+  static consteval auto get_ptr(U&) { return {}; }
 };
 
 #define RFL_INTERNAL_FAKE_OBJECT_IF_YOU_SEE_AN_ERROR_REFER_TO_DOCUMENTATION_ON_C_ARRAYS( \
@@ -2816,14 +2803,10 @@ RFL_INTERNAL_FAKE_OBJECT_IF_YOU_SEE_AN_ERROR_REFER_TO_DOCUMENTATION_ON_C_ARRAYS(
 #undef RFL_INTERNAL_FAKE_OBJECT_IF_YOU_SEE_AN_ERROR_REFER_TO_DOCUMENTATION_ON_C_ARRAYS
 
 template <class T, int _i, class U>
-consteval auto get_ith_field_ptr(U& _obj) {
-  return field_extractor<T, num_fields<T>>::template get_ptr<_i>(_obj);
-}
+consteval auto get_ith_field_ptr(U& _obj) { return {}; }
 
 template <class T, int _i>
-consteval auto get_ith_field_from_fake_object() {
-  return get_ith_field_ptr<T, _i>(get_fake_object<std::remove_cvref_t<T>>());
-}
+consteval auto get_ith_field_from_fake_object() { return {}; }
 
 /// Returns whether the i-th field of T is declared const. Implemented by
 /// inspecting the type that get_ith_field_ptr deduces from a non-const T,
@@ -2838,11 +2821,7 @@ consteval auto get_ith_field_from_fake_object() {
 /// `rfl::replace`, which will fail to assign into a const member.
 #ifdef _MSC_VER
 template <class T, int _i>
-consteval bool ith_field_is_const() {
-  std::remove_cvref_t<T> _obj{};
-  using FieldRef = decltype(*get_ith_field_ptr<T, _i>(_obj));
-  return std::is_const_v<std::remove_reference_t<FieldRef>>;
-}
+consteval bool ith_field_is_const() { return {}; }
 #endif
 
 }  // namespace rfl::internal

@@ -37,13 +37,7 @@ struct ParserRename {
    * @return A Result containing the parsed value or an error.
    */
   static Result<Rename<name_, T>> read(const R& _r,
-                                       const InputVarType& _var) noexcept {
-    const auto to_rename = [](auto&& _t) {
-      return Rename<name_, T>(std::move(_t));
-    };
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform(to_rename);
-  }
+                                       const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a renamed value to the output.
@@ -55,10 +49,7 @@ struct ParserRename {
    */
   template <class P>
   static void write(const W& _w, const Rename<name_, T>& _rename,
-                    const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(
-        _w, _rename.value(), _parent);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the renamed value.
@@ -67,10 +58,7 @@ struct ParserRename {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -40,13 +40,7 @@ struct ParserShort<R, W, Short<_name, T>, ProcessorsType> {
    * @return A Result containing the parsed value or an error.
    */
   static Result<Short<_name, T>> read(const R& _r,
-                                      const InputVarType& _var) noexcept {
-    const auto to_short = [](auto&& _t) {
-      return Short<_name, T>(std::move(_t));
-    };
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform(to_short);
-  }
+                                      const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a short value to the output.
@@ -58,10 +52,7 @@ struct ParserShort<R, W, Short<_name, T>, ProcessorsType> {
    */
   template <class P>
   static void write(const W& _w, const Short<_name, T>& _short,
-                    const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(
-        _w, _short.value(), _parent);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the short value.
@@ -70,10 +61,7 @@ struct ParserShort<R, W, Short<_name, T>, ProcessorsType> {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

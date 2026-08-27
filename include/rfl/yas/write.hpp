@@ -26,12 +26,7 @@ using OArchive = Writer::OArchive;
 /// @param _archive The YAS binary output archive to write to
 /// @param _obj The object to serialize to the archive
 template <class... Ps>
-void write_to_archive(OArchive& _archive, const auto& _obj) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer(&_archive);
-  Parser<T, Processors<Ps...>>::write(w, _obj, typename ParentType::Root{});
-}
+void write_to_archive(OArchive& _archive, const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Returns YAS binary bytes representation of the object.
 /// YAS (Yet Another Serialization) is a high-performance binary serialization library
@@ -40,13 +35,7 @@ void write_to_archive(OArchive& _archive, const auto& _obj) {
 /// @param _obj The object to serialize to YAS binary format
 /// @return A vector of chars containing the YAS binary representation
 template <class... Ps>
-std::vector<char> write(const auto& _obj) {
-  ::yas::mem_ostream os;
-  ::yas::binary_oarchive<::yas::mem_ostream> ar(os);
-  write_to_archive<Ps...>(ar, _obj);
-  auto buf = os.get_intrusive_buffer();
-  return std::vector<char>(buf.data, buf.data + buf.size);
-}
+std::vector<char> write(const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Writes a YAS binary representation into an ostream.
 /// Uses compile-time reflection to serialize a C++ object to YAS binary format and write to a stream.
@@ -55,14 +44,7 @@ std::vector<char> write(const auto& _obj) {
 /// @param _stream The output stream to write YAS binary data to
 /// @return The output stream (for chaining)
 template <class... Ps>
-std::ostream& write(const auto& _obj, std::ostream& _stream) {
-  ::yas::mem_ostream os;
-  ::yas::binary_oarchive<::yas::mem_ostream> ar(os);
-  write_to_archive<Ps...>(ar, _obj);
-  auto buf = os.get_intrusive_buffer();
-  _stream.write(buf.data, buf.size);
-  return _stream;
-}
+std::ostream& write(const auto& _obj, std::ostream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::yas
 

@@ -12,19 +12,13 @@ namespace rfl {
 /// @param _tup The tuple containing the values to construct T with
 /// @return A new object of type T constructed from the tuple elements
 template <class T, class... Types>
-auto make_from_tuple(const rfl::Tuple<Types...>& _tup) {
-  return internal::tuple::make_from_tuple<T>(
-      _tup, std::make_integer_sequence<int, sizeof...(Types)>());
-}
+auto make_from_tuple(const rfl::Tuple<Types...>& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Constructs an object of type T from a tuple (rvalue reference version).
 /// @param _tup The tuple containing the values to construct T with
 /// @return A new object of type T constructed from the tuple elements
 template <class T, class... Types>
-auto make_from_tuple(rfl::Tuple<Types...>&& _tup) {
-  return internal::tuple::make_from_tuple<T>(
-      std::move(_tup), std::make_integer_sequence<int, sizeof...(Types)>());
-}
+auto make_from_tuple(rfl::Tuple<Types...>&& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

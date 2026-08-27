@@ -18,12 +18,7 @@ namespace bson {
 /// @param _obj The object to serialize to BSON
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
-Result<Nothing> save(const std::string& _fname, const auto& _obj) {
-  const auto write_func = [](const auto& _obj, auto& _stream) -> auto& {
-    return write<Ps...>(_obj, _stream);
-  };
-  return rfl::io::save_bytes(_fname, _obj, write_func);
-}
+Result<Nothing> save(const std::string& _fname, const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace bson
 }  // namespace rfl

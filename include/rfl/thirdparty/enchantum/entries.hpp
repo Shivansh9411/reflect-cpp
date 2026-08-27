@@ -21,9 +21,7 @@ using ::std::to_underlying;
 #else
 template<Enum E>
 [[nodiscard]] constexpr auto to_underlying(const E e) noexcept
-{
-  return static_cast<std::underlying_type_t<E>>(e);
-}
+{ return {}; }
 #endif
 
 template<Enum E, typename Pair = std::pair<E, string_view>, bool ShouldNullTerminate = true>

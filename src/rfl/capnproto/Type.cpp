@@ -39,160 +39,50 @@ namespace rfl::capnproto::schema {
 void handle_fields_in_structs_or_unions(const auto& _struct_or_union,
                                         const size_t _indent,
                                         const std::string& _namespace,
-                                        std::ostream* _os, size_t* _ix) {
-  for (const auto& pair : _struct_or_union.fields) {
-    const auto name = pair.first;
-    // Because of the way Cap'n proto handles unions, we need a special case for
-    // them.
-    pair.second.reflection().visit([&](const auto& _r) {
-      using R = std::remove_cvref_t<decltype(_r)>;
-      if constexpr (std::is_same<R, Type::Union>()) {
-        // Special case: Union field.
-        *_os << std::string(_indent * 2, ' ') << name << " :union {"
-             << std::endl;
-        for (size_t i = 0; i < _r.fields.size(); ++i) {
-          _r.fields[i].second.reflection().visit([&](const auto& _union_field) {
-            using U = std::remove_cvref_t<decltype(_union_field)>;
-            if constexpr (std::is_same<U, Type::Union>()) {
-              *_os << std::string(_indent * 2 + 2, ' ')
-                   << internal::strings::to_camel_case(_namespace + name + "_" +
-                                                       _r.fields[i].first)
-                   << " :union {" << std::endl;
-              handle_fields_in_structs_or_unions(
-                  _union_field, _indent + 2,
-                  _namespace + name + "_" + _r.fields[i].first + "_", _os, _ix);
-              *_os << std::string(_indent * 2 + 2, ' ') << "}" << std::endl;
+                                        std::ostream* _os, size_t* _ix) { __builtin_trap() /* STUB: not implemented */; }
 
-            } else {
-              *_os << std::string(_indent * 2 + 2, ' ')
-                   << internal::strings::to_camel_case(_namespace + name + "_" +
-                                                       _r.fields[i].first)
-                   << " @" << (*_ix)++ << " :" << _union_field << ";"
-                   << std::endl;
-            }
-          });
-        }
-        *_os << std::string(_indent * 2, ' ') << "}" << std::endl;
+Type Type::with_name(const std::string& _name) const { __builtin_trap() /* STUB: not implemented */; }
 
-      } else {
-        // Standard case: Non-union field.
-        *_os << std::string(_indent * 2, ' ')
-             << internal::strings::to_camel_case(_namespace + name) << " @"
-             << (*_ix)++ << " :" << _r << ";" << std::endl;
-      }
-    });
-  }
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Void&) { __builtin_trap() /* STUB: not implemented */; }
 
-Type Type::with_name(const std::string& _name) const {
-  const auto set_name = [&](const auto& _v) -> ReflectionType {
-    using T = std::remove_cvref_t<decltype(_v)>;
-    if constexpr (std::is_same<T, Struct>() || std::is_same<T, Union>() ||
-                  std::is_same<T, Enum>()) {
-      auto v_with_name = _v;
-      v_with_name.name = _name;
-      return v_with_name;
-    } else {
-      return _v;
-    }
-  };
-  return Type{.value = value.visit(set_name)};
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Bool&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Void&) {
-  return _os << "Void";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Int8&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Bool&) {
-  return _os << "Bool";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Int16&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Int8&) {
-  return _os << "Int8";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Int32&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Int16&) {
-  return _os << "Int16";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Int64&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Int32&) {
-  return _os << "Int32";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::UInt8&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Int64&) {
-  return _os << "Int64";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::UInt16&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::UInt8&) {
-  return _os << "UInt8";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::UInt32&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::UInt16&) {
-  return _os << "UInt16";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::UInt64&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::UInt32&) {
-  return _os << "UInt32";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Float32&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::UInt64&) {
-  return _os << "UInt64";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Float64&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Float32&) {
-  return _os << "Float32";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Data&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Float64&) {
-  return _os << "Float64";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Enum& _e) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Data&) {
-  return _os << "Data";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::List& _l) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Enum& _e) {
-  _os << "enum " << _e.name << " {" << std::endl;
-  for (size_t i = 0; i < _e.fields.size(); ++i) {
-    _os << "  " << internal::strings::to_camel_case(_e.fields[i]) << " @" << i
-        << ";" << std::endl;
-  }
-  return _os << "}" << std::endl;
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Map& _m) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::List& _l) {
-  return _os << "List(" << *_l.type << ")";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Text&) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Map& _m) {
-  return _os << "Map(" << *_m.type << ")";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Struct& _s) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Text&) {
-  return _os << "Text";
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Union& _u) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Struct& _s) {
-  _os << "struct " << _s.name << " {" << std::endl;
-  size_t ix = 0;
-  handle_fields_in_structs_or_unions(_s, 1, "", &_os, &ix);
-  return _os << "}" << std::endl;
-}
+std::ostream& operator<<(std::ostream& _os, const Type::Reference& _r) { __builtin_trap() /* STUB: not implemented */; }
 
-std::ostream& operator<<(std::ostream& _os, const Type::Union& _u) {
-  _os << "struct " << _u.name << " {" << std::endl << "  union {" << std::endl;
-  size_t ix = 0;
-  handle_fields_in_structs_or_unions(_u, 2, "", &_os, &ix);
-  return _os << "  }" << std::endl << "}" << std::endl;
-}
-
-std::ostream& operator<<(std::ostream& _os, const Type::Reference& _r) {
-  return _os << internal::strings::to_pascal_case(_r.type_name);
-}
-
-std::ostream& operator<<(std::ostream& _os, const Type& _t) {
-  return _t.reflection().visit(
-      [&](const auto& _r) -> std::ostream& { return _os << _r; });
-}
+std::ostream& operator<<(std::ostream& _os, const Type& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::capnproto::schema

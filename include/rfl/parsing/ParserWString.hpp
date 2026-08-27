@@ -36,27 +36,7 @@ struct ParserWString {
    * @return A Result containing the parsed wstring or an error.
    */
   static Result<std::wstring> read(const R& _r,
-                                   const InputVarType& _var) noexcept {
-    if (_r.is_empty(_var)) {
-      return std::wstring();
-    }
-
-    auto inStr = Parser<R, W, std::string, ProcessorsType>::read(_r, _var);
-    if (!inStr) {
-      return Result<std::wstring>(error(inStr.error()));
-    }
-
-    // JSON strings are UTF-8 (RFC 8259). Convert explicitly rather than via the
-    // locale-dependent std::mbsrtowcs, which returns (size_t)-1 on any input
-    // that is not valid in the current C locale's encoding.
-    auto outStr = internal::strings::utf8_to_wstring(inStr.value());
-    if (!outStr) {
-      return Result<std::wstring>(
-          error("Could not parse the string: it is not valid UTF-8."));
-    }
-
-    return Result<std::wstring>(std::move(*outStr));
-  }
+                                   const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a wstring to the output.
@@ -67,14 +47,7 @@ struct ParserWString {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const std::wstring& _str, const P& _parent) {
-    // Emit the wstring as UTF-8 (RFC 8259). wstring_to_utf8 only fails on
-    // genuinely malformed input (e.g. unpaired surrogates); Parser<...>::write
-    // returns void and the Writer has no error channel, so emit an empty string
-    // in that case rather than crash.
-    const auto outStr = internal::strings::wstring_to_utf8(_str);
-    ParentType::add_value(_w, outStr.value_or(std::string()), _parent);
-  }
+  static void write(const W& _w, const std::wstring& _str, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the wstring.
@@ -83,9 +56,7 @@ struct ParserWString {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::string, ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

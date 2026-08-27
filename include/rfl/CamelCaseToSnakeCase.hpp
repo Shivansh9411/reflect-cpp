@@ -15,16 +15,7 @@ struct CamelCaseToSnakeCase {
   /// @param _named_tuple The named tuple containing the struct's fields
   /// @return A new named tuple with field names converted to snake_case
   template <class StructType>
-  static auto process(const auto& _named_tuple) {
-    return _named_tuple.transform([]<class FieldType>(const FieldType& _f) {
-      if constexpr (FieldType::name() != "xml_content" &&
-                    !internal::is_rename_v<typename FieldType::Type>) {
-        return handle_one_field(_f);
-      } else {
-        return _f;
-      }
-    });
-  }
+  static auto process(const auto& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Applies the camelCase to snake_case transformation to a single field.
@@ -32,12 +23,7 @@ struct CamelCaseToSnakeCase {
   /// @param _f The field to transform
   /// @return A new field with the transformed name and the same value
   template <class FieldType>
-  static auto handle_one_field(const FieldType& _f) {
-    using NewFieldType =
-        Field<internal::transform_camel_case<FieldType::name_>(),
-              typename FieldType::Type>;
-    return NewFieldType(_f.value());
-  }
+  static auto handle_one_field(const FieldType& _f) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

@@ -50,58 +50,36 @@ struct Settings {
   RFL_SETTINGS_OPS(Settings)
 
   RFL_DEPRECATED_WITH(batch_size)
-  Settings with_batch_size(const int32_t _batch_size) const noexcept {
-    return replace(*this, make_field<"batch_size">(_batch_size));
-  }
+  Settings with_batch_size(const int32_t _batch_size) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(delimiter)
-  Settings with_delimiter(const char _delimiter) const noexcept {
-    return replace(*this, make_field<"delimiter">(_delimiter));
-  }
+  Settings with_delimiter(const char _delimiter) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(quoting)
-  Settings with_quoting(const bool _quoting) const noexcept {
-    return replace(*this, make_field<"quoting">(_quoting));
-  }
+  Settings with_quoting(const bool _quoting) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(quote_char)
-  Settings with_quote_char(const char _quote_char) const noexcept {
-    return replace(*this, make_field<"quote_char">(_quote_char));
-  }
+  Settings with_quote_char(const char _quote_char) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(null_string)
-  Settings with_null_string(const std::string& _null_string) const noexcept {
-    return replace(*this, make_field<"null_string">(_null_string));
-  }
+  Settings with_null_string(const std::string& _null_string) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(double_quote)
-  Settings with_double_quote(const bool _double_quote) const noexcept {
-    return replace(*this, make_field<"double_quote">(_double_quote));
-  }
+  Settings with_double_quote(const bool _double_quote) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(escaping)
-  Settings with_escaping(const bool _escaping) const noexcept {
-    return replace(*this, make_field<"escaping">(_escaping));
-  }
+  Settings with_escaping(const bool _escaping) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(escape_char)
-  Settings with_escape_char(const char _escape_char) const noexcept {
-    return replace(*this, make_field<"escape_char">(_escape_char));
-  }
+  Settings with_escape_char(const char _escape_char) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(newlines_in_values)
   Settings with_newlines_in_values(
-      const bool _newlines_in_values) const noexcept {
-    return replace(*this,
-                   make_field<"newlines_in_values">(_newlines_in_values));
-  }
+      const bool _newlines_in_values) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(ignore_empty_lines)
   Settings with_ignore_empty_lines(
-      const bool _ignore_empty_lines) const noexcept {
-    return replace(*this,
-                   make_field<"ignore_empty_lines">(_ignore_empty_lines));
-  }
+      const bool _ignore_empty_lines) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::csv

@@ -16,9 +16,7 @@ namespace rfl::parsing::tabular {
  * @return The Arrow schema.
  */
 template <class T, SerializationType _s>
-inline auto make_arrow_schema() {
-  return ArrowBuildersType<named_tuple_t<std::remove_cvref_t<T>>, _s>::schema();
-}
+inline auto make_arrow_schema() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parsing::tabular
 

@@ -32,15 +32,7 @@ struct ParserReferenceWrapper {
    * @return An error.
    */
   static Result<std::reference_wrapper<T>> read(const R&,
-                                                const InputVarType&) noexcept {
-    static_assert(always_false_v<T>,
-                  "Reading into std::reference_wrapper is dangerous and "
-                  "therefore unsupported. "
-                  "Please consider using std::unique_ptr, rfl::Box, "
-                  "std::shared_ptr, or "
-                  "rfl::Ref instead.");
-    return error("Unsupported.");
-  }
+                                                const InputVarType&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a value from a reference wrapper to the output.
@@ -52,10 +44,7 @@ struct ParserReferenceWrapper {
    */
   template <class P>
   static void write(const W& _w, const std::reference_wrapper<T> _ref,
-                    const P& _p) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, _ref.get(),
-                                                                _p);
-  }
+                    const P& _p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the reference wrapper.
@@ -64,10 +53,7 @@ struct ParserReferenceWrapper {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -87,22 +87,7 @@ struct NamedTupleParser {
    * @return A Result containing the parsed named tuple or an error.
    */
   static Result<NamedTuple<FieldTypes...>> read(
-      const R& _r, const InputVarType& _var) noexcept {
-    alignas(NamedTuple<FieldTypes...>) unsigned char
-        buf[sizeof(NamedTuple<FieldTypes...>)];
-    auto ptr = internal::ptr_cast<NamedTuple<FieldTypes...>*>(&buf);
-    auto view = rfl::to_view(*ptr);
-    using ViewType = std::remove_cvref_t<decltype(view)>;
-    const auto [set, err] =
-        Parser<R, W, ViewType, ProcessorsType>::read_view(_r, _var, &view);
-    if (err) [[unlikely]] {
-      call_destructors_where_necessary(set, &view);
-      return error(*err);
-    }
-    auto res = Result<NamedTuple<FieldTypes...>>(std::move(*ptr));
-    call_destructors_where_necessary(set, &view);
-    return res;
-  }
+      const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Reads the data into a view assuming no default values.
@@ -116,23 +101,7 @@ struct NamedTupleParser {
   static std::pair<std::array<bool, NamedTupleType::size()>,
                    std::optional<Error>>
   read_view(const R& _r, const InputVarType& _var,
-            NamedTuple<FieldTypes...>* _view) noexcept {
-    if constexpr (_no_field_names) {
-      auto arr = _r.to_array(_var);
-      if (!arr) [[unlikely]] {
-        auto set = std::array<bool, NamedTupleType::size()>{};
-        return std::make_pair(set, arr.error());
-      }
-      return read_object_or_array(_r, *arr, _view);
-    } else {
-      auto obj = _r.to_object(_var);
-      if (!obj) [[unlikely]] {
-        auto set = std::array<bool, NamedTupleType::size()>{};
-        return std::make_pair(set, obj.error());
-      }
-      return read_object_or_array(_r, *obj, _view);
-    }
-  }
+            NamedTuple<FieldTypes...>* _view) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Reads the data into a view assuming default values.
@@ -144,21 +113,7 @@ struct NamedTupleParser {
    */
   static std::optional<Error> read_view_with_default(
       const R& _r, const InputVarType& _var,
-      NamedTuple<FieldTypes...>* _view) noexcept {
-    if constexpr (_no_field_names) {
-      auto arr = _r.to_array(_var);
-      if (!arr) [[unlikely]] {
-        return arr.error();
-      }
-      return read_object_or_array_with_default(_r, *arr, _view);
-    } else {
-      auto obj = _r.to_object(_var);
-      if (!obj) [[unlikely]] {
-        return obj.error();
-      }
-      return read_object_or_array_with_default(_r, *obj, _view);
-    }
-  }
+      NamedTuple<FieldTypes...>* _view) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a named tuple to the output.
@@ -170,17 +125,7 @@ struct NamedTupleParser {
    */
   template <class P>
   static void write(const W& _w, const NamedTuple<FieldTypes...>& _tup,
-                    const P& _parent) {
-    if constexpr (_no_field_names) {
-      auto arr = ParentType::add_array(_w, _tup.num_fields(), _parent);
-      build_object(_w, _tup, &arr, std::make_integer_sequence<int, size_>());
-      _w.end_array(&arr);
-    } else {
-      auto obj = ParentType::add_object(_w, _tup.num_fields(), _parent);
-      build_object(_w, _tup, &obj, std::make_integer_sequence<int, size_>());
-      _w.end_object(&obj);
-    }
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the named tuple.
@@ -191,214 +136,56 @@ struct NamedTupleParser {
   template <typename View = void>
   static schema::Type to_schema(
       std::map<std::string, schema::Type>* _definitions,
-      View* _view = nullptr) noexcept {
-    SchemaType schema;
-    build_schema(_definitions, &schema, _view,
-                 std::make_integer_sequence<int, size_>());
-    return schema::Type{schema};
-  }
+      View* _view = nullptr) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <int _i>
   static void add_field_to_object(const W& _w,
                                   const NamedTuple<FieldTypes...>& _tup,
-                                  OutputObjectOrArrayType* _ptr) {
-    using FieldType = internal::nth_element_t<_i, FieldTypes...>;
-    using ValueType = std::remove_cvref_t<typename FieldType::Type>;
-    const auto value = rfl::get<_i>(_tup);
-    if constexpr (internal::is_extra_fields_v<ValueType>) {
-      for (const auto& [k, v] : *value) {
-        const auto new_parent = make_parent(k, _ptr);
-        Parser<R, W, std::remove_cvref_t<decltype(v)>, ProcessorsType>::write(
-            _w, v, new_parent);
-      }
-    } else if constexpr (!_all_required && !_no_field_names &&
-                         !is_required<ValueType, _ignore_empty_containers>()) {
-      constexpr auto name = FieldType::name_.string_view();
-      const auto new_parent = make_parent(name, _ptr);
-      if (!is_empty(value)) {
-        if constexpr (internal::is_attribute_v<ValueType>) {
-          Parser<R, W, ValueType, ProcessorsType>::write(
-              _w, value, new_parent.as_attribute());
-        } else {
-          Parser<R, W, ValueType, ProcessorsType>::write(_w, value, new_parent);
-        }
-      }
-    } else {
-      constexpr auto name = FieldType::name_.string_view();
-      const auto new_parent = make_parent(name, _ptr);
-      if constexpr (internal::is_attribute_v<ValueType>) {
-        Parser<R, W, ValueType, ProcessorsType>::write(
-            _w, value, new_parent.as_attribute());
-      } else {
-        Parser<R, W, ValueType, ProcessorsType>::write(_w, value, new_parent);
-      }
-    }
-  }
+                                  OutputObjectOrArrayType* _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename View, size_t _i>
   static void add_field_to_schema(
       std::map<std::string, schema::Type>* _definitions,
       SchemaType* _schema,
-      View* _view) noexcept {
-    using F = internal::nth_element_t<_i, FieldTypes...>;
-    using U = std::remove_cvref_t<typename F::Type>;
-    if constexpr (!internal::is_skip_v<U> && !internal::is_extra_fields_v<U>) {
-      // Add default value here
-      auto s = Parser<R, W, U, ProcessorsType>::to_schema(_definitions);
-      if constexpr (!std::is_same_v<View, void>) {
-        s.variant_.visit([&](auto& value) {
-          if constexpr (std::is_same_v<std::remove_cvref_t<decltype(value)>,
-                                       schema::Type::DefaultVal>) {
-            value.default_value_ =
-                rfl::to_generic((*rfl::get<_i>(*_view)).get());
-          }
-        });
-      }
-      if constexpr (_no_field_names) {
-        _schema->types_.emplace_back(std::move(s));
-      } else {
-        _schema->types_[std::string(F::name())] = std::move(s);
-      }
-    }
-  };
+      View* _view) noexcept { __builtin_trap() /* STUB: not implemented */; };
 
   template <int... _is>
   static void build_object(const W& _w, const NamedTuple<FieldTypes...>& _tup,
                            OutputObjectOrArrayType* _ptr,
-                           std::integer_sequence<int, _is...>) {
-    (add_field_to_object<_is>(_w, _tup, _ptr), ...);
-  }
+                           std::integer_sequence<int, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   template <typename View,  int... _is>
   static void build_schema(std::map<std::string, schema::Type>* _definitions,
                            SchemaType* _schema,
                            View* _view,
-                           std::integer_sequence<int, _is...>) noexcept {
-    (add_field_to_schema<View, _is>(_definitions, _schema, _view), ...);
-
-    if constexpr (NamedTupleType::pos_extra_fields() != -1) {
-      using F = internal::nth_element_t<NamedTupleType::pos_extra_fields(),
-                                        FieldTypes...>;
-      using ExtraFieldsType = std::remove_cvref_t<typename F::Type>;
-      using U = std::remove_cvref_t<typename ExtraFieldsType::Type>;
-      _schema->additional_properties_ = std::make_shared<schema::Type>(
-          Parser<R, W, U, ProcessorsType>::to_schema(_definitions));
-    }
-  }
+                           std::integer_sequence<int, _is...>) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Generates error messages for when fields are missing.
   template <int _i>
   static void handle_one_missing_field(
       const std::array<bool, size_>& _found, const NamedTupleType& _view,
       std::array<bool, size_>* _set,
-      std::vector<std::string>* _errors) noexcept {
-    using FieldType = internal::nth_element_t<_i, FieldTypes...>;
-    using ValueType = std::remove_reference_t<
-        std::remove_pointer_t<typename FieldType::Type>>;
-
-    if (!std::get<_i>(_found)) {
-      constexpr bool is_required_field =
-          !internal::is_default_val_v<ValueType> &&
-          !internal::is_extra_fields_v<ValueType> &&
-          (_all_required || is_required<ValueType, _ignore_empty_containers>());
-
-      if constexpr (is_required_field) {
-        constexpr auto current_name =
-            internal::nth_element_t<_i, FieldTypes...>::name();
-        std::stringstream stream;
-        stream << "Field named '" << std::string(current_name)
-               << "' not found.";
-        _errors->emplace_back(stream.str());
-
-      } else if constexpr (!internal::has_default_val_v<NamedTupleType>) {
-        if constexpr (!std::is_const_v<ValueType>) {
-          ::new (rfl::get<_i>(_view)) ValueType();
-        } else {
-          using NonConstT = std::remove_const_t<ValueType>;
-          ::new (const_cast<NonConstT*>(rfl::get<_i>(_view))) NonConstT();
-        }
-        std::get<_i>(*_set) = true;
-      }
-    }
-  }
+      std::vector<std::string>* _errors) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Generates error messages for when fields are missing.
   template <int... _is>
   static void handle_missing_fields(
       const std::array<bool, size_>& _found, const NamedTupleType& _view,
       std::array<bool, size_>* _set, std::vector<std::string>* _errors,
-      std::integer_sequence<int, _is...>) noexcept {
-    (handle_one_missing_field<_is>(_found, _view, _set, _errors), ...);
-  }
+      std::integer_sequence<int, _is...>) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static auto make_parent(const std::string_view& _name,
-                          OutputObjectOrArrayType* _ptr) {
-    if constexpr (_no_field_names) {
-      return typename ParentType::Array{_ptr};
-    } else {
-      return typename ParentType::Object{_name, _ptr};
-    }
-  }
+                          OutputObjectOrArrayType* _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   static std::pair<std::array<bool, NamedTupleType::size()>,
                    std::optional<Error>>
   read_object_or_array(const R& _r, const InputObjectOrArrayType& _obj_or_arr,
-                       NamedTupleType* _view) noexcept {
-    auto found = std::array<bool, NamedTupleType::size()>();
-    found.fill(false);
-    auto set = std::array<bool, NamedTupleType::size()>();
-    set.fill(false);
-    std::vector<std::string> errors;
-    errors.reserve(size_);
-    const auto reader = ViewReaderType(&_r, _view, &found, &set, &errors);
-    if constexpr (_no_field_names) {
-      const auto err = _r.read_array(reader, _obj_or_arr);
-      if (err) {
-        return std::make_pair(set, err);
-      }
-    } else {
-      const auto err = _r.read_object(reader, _obj_or_arr);
-      if (err) {
-        return std::make_pair(set, err);
-      }
-    }
-    handle_missing_fields(found, *_view, &set, &errors,
-                          std::make_integer_sequence<int, size_>());
-    if (errors.size() != 0) {
-      return std::make_pair(set, to_single_error_message(errors));
-    }
-    return std::make_pair(set, std::optional<Error>());
-  }
+                       NamedTupleType* _view) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static std::optional<Error> read_object_or_array_with_default(
       const R& _r, const InputObjectOrArrayType& _obj_or_arr,
-      NamedTupleType* _view) noexcept {
-    std::vector<std::string> errors;
-    errors.reserve(size_);
-    const auto reader = ViewReaderWithDefaultType(&_r, _view, &errors);
-    if constexpr (_no_field_names) {
-      const auto err = _r.read_array(reader, _obj_or_arr);
-      if (err) {
-        return err;
-      }
-    } else {
-      const auto err = _r.read_object(reader, _obj_or_arr);
-      if (err) {
-        return err;
-      }
-    }
-    if constexpr (internal::has_default_val_v<NamedTupleType> &&
-                  !internal::default_if_missing_v<ProcessorsType>) {
-      handle_missing_fields(reader.found(), *_view, nullptr, &errors,
-                            std::make_integer_sequence<int, size_>());
-    }
-    if (errors.size() != 0) {
-      return to_single_error_message(errors);
-    }
-
-    return std::nullopt;
-  }
+      NamedTupleType* _view) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

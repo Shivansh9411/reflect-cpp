@@ -8,9 +8,7 @@ namespace rfl {
 
 /// Returns meta-information about the fields.
 template <class T>
-auto fields() {
-  return internal::get_meta_fields<named_tuple_t<T>>();
-}
+auto fields() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

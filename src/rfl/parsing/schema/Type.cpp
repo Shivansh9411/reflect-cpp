@@ -31,9 +31,9 @@ namespace rfl::parsing::schema {
 /// Requires a lot of template instantiation, so we do not want this to be
 /// inlined.
 
-Type::Type() : variant_() {}
+Type::Type() : variant_() { __builtin_trap() /* STUB: not implemented */; }
 
-Type::Type(const VariantType& _variant) : variant_(_variant) {}
+Type::Type(const VariantType& _variant) : variant_(_variant) { __builtin_trap() /* STUB: not implemented */; }
 
 Type::~Type() = default;
 

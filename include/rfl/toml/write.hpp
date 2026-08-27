@@ -21,19 +21,7 @@ namespace rfl::toml {
 /// @param _stream The output stream to write TOML to
 /// @return The output stream (for chaining)
 template <class... Ps>
-std::ostream& write(const auto& _obj, std::ostream& _stream) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  ::toml::table root;
-  auto w = Writer(&root);
-  using ProcessorsType = Processors<Ps...>;
-  static_assert(!internal::no_field_names_v<ProcessorsType>,
-                "The NoFieldNames processor is not supported for BSON, XML, "
-                "TOML, or YAML.");
-  Parser<T, ProcessorsType>::write(w, _obj, typename ParentType::Root{});
-  _stream << root;
-  return _stream;
-}
+std::ostream& write(const auto& _obj, std::ostream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Returns a TOML string representation of the object.
 /// Uses compile-time reflection to serialize a C++ object to TOML format.
@@ -41,20 +29,7 @@ std::ostream& write(const auto& _obj, std::ostream& _stream) {
 /// @param _obj The object to serialize to TOML
 /// @return TOML string representation of the object
 template <class... Ps>
-std::string write(const auto& _obj) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  std::stringstream sstream;
-  ::toml::table root;
-  auto w = Writer(&root);
-  using ProcessorsType = Processors<Ps...>;
-  static_assert(!internal::no_field_names_v<ProcessorsType>,
-                "The NoFieldNames processor is not supported for BSON, XML, "
-                "TOML, or YAML.");
-  Parser<T, ProcessorsType>::write(w, _obj, typename ParentType::Root{});
-  sstream << root;
-  return sstream.str();
-}
+std::string write(const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::toml
 

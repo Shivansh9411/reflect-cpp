@@ -9,10 +9,7 @@ namespace internal {
 /// Creates a struct of type T from a named tuple.
 /// All fields of the struct must be an rfl::Field.
 template <class T, class NamedTupleType>
-T copy_from_named_tuple(const NamedTupleType& _n) {
-  auto n = _n;
-  return move_from_named_tuple<T>(std::move(n));
-}
+T copy_from_named_tuple(const NamedTupleType& _n) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace internal
 }  // namespace rfl

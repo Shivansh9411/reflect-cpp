@@ -19,20 +19,12 @@ namespace rfl::boost_serialization {
 namespace detail {
 
 template <class T, class IArchive, class OArchive, class... Ps>
-auto read_from_archive(IArchive& _ar) {
-  using R = Reader<IArchive>;
-  auto r = R();
-  auto var = typename R::InputVarType{&_ar};
-  return Parser<IArchive, OArchive, T, Processors<Ps...>>::read(r, var);
-}
+auto read_from_archive(IArchive& _ar) { __builtin_trap() /* STUB: not implemented */; }
 
 /// A read-only streambuf that wraps an existing memory buffer without copying.
 class MemBuf : public std::streambuf {
  public:
-  MemBuf(const char* _data, size_t _size) {
-    auto* p = const_cast<char*>(_data);
-    setg(p, p, p + _size);
-  }
+  MemBuf(const char* _data, size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace detail
@@ -46,9 +38,7 @@ class MemBuf : public std::streambuf {
 /// @param _ar The Boost input archive to read from
 /// @return A Result containing the deserialized object or an error
 template <class T, class IArchive, class OArchive, class... Ps>
-auto read_from_archive(IArchive& _ar) {
-  return detail::read_from_archive<T, IArchive, OArchive, Ps...>(_ar);
-}
+auto read_from_archive(IArchive& _ar) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from raw bytes using Boost binary archive.
 /// Creates a memory stream from the bytes and deserializes using Boost.Serialization.
@@ -59,19 +49,7 @@ auto read_from_archive(IArchive& _ar) {
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ByteLike auto* _bytes, const size_t _size) {
-  try {
-    detail::MemBuf buf(reinterpret_cast<const char*>(_bytes), _size);
-    std::istream stream(&buf);
-    boost::archive::binary_iarchive ar(
-        stream, boost::archive::no_header | boost::archive::no_tracking);
-    return detail::read_from_archive<T, boost::archive::binary_iarchive,
-                                     boost::archive::binary_oarchive, Ps...>(
-        ar);
-  } catch (std::exception& e) {
-    return error(e.what());
-  }
-}
+    const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a byte container using Boost binary archive.
 /// @tparam T The type to deserialize into
@@ -79,9 +57,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _bytes A contiguous container (e.g., std::vector, std::string) containing the data
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from an input stream using Boost binary archive.
 /// @tparam T The type to deserialize into
@@ -89,17 +65,7 @@ auto read(const concepts::ContiguousByteContainer auto& _bytes) {
 /// @param _stream The input stream to read from
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  try {
-    boost::archive::binary_iarchive ar(
-        _stream, boost::archive::no_header | boost::archive::no_tracking);
-    return detail::read_from_archive<T, boost::archive::binary_iarchive,
-                                     boost::archive::binary_oarchive, Ps...>(
-        ar);
-  } catch (std::exception& e) {
-    return Result<internal::wrap_in_rfl_array_t<T>>(error(e.what()));
-  }
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::boost_serialization
 

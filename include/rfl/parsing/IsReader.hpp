@@ -24,9 +24,7 @@ namespace parsing {
  */
 template <class R>
 struct MockArrayReader {
-  std::optional<Error> read(typename R::InputVarType&) const {
-    return std::nullopt;
-  }
+  std::optional<Error> read(typename R::InputVarType&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -36,7 +34,7 @@ struct MockArrayReader {
  */
 template <class R>
 struct MockObjectReader {
-  void read(const std::string_view&, typename R::InputVarType&) const {}
+  void read(const std::string_view&, typename R::InputVarType&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**

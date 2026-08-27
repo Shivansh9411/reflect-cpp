@@ -12,12 +12,7 @@ namespace internal {
 /// Generates a named tuple that contains pointers to the original values in
 /// the struct from a tuple.
 template <class TupleType>
-auto tup_to_ptr_tuple(TupleType& _t) {
-  const auto to_ptr = [](auto&... _fields) {
-    return rfl::make_tuple(&_fields...);
-  };
-  return rfl::apply(to_ptr, _t);
-}
+auto tup_to_ptr_tuple(TupleType& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace internal
 }  // namespace rfl

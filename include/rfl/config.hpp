@@ -31,7 +31,7 @@ struct enum_range {
 template <typename T>
 struct enum_descriptions {
   // Default implementation returns empty string (no descriptions)
-  static constexpr std::string_view get(T) { return ""; }
+  static constexpr std::string_view get(T) { return {}; }
   // Set to true in specializations that provide descriptions
   static constexpr bool has_descriptions = false;
 };

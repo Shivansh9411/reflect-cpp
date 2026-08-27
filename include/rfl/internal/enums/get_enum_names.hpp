@@ -109,21 +109,7 @@ struct enum_traits<E> {
 namespace rfl::internal::enums {
 
 template <enchantum::Enum EnumType>
-consteval auto get_enum_names() {
-  return []<std::size_t... Is>(std::index_sequence<Is...>) {
-    constexpr auto& entries = enchantum::entries<EnumType>;
-    constexpr auto to_str_lit =
-        []<std::size_t... Js>(const char* name, std::index_sequence<Js...>) {
-          return StringLiteral<sizeof...(Js) + 1>{name[Js]...};
-        };
-    return Names<EnumType,
-                 Literal<to_str_lit(
-                     entries[Is].second.data(),
-                     std::make_index_sequence<entries[Is].second.size()>{})...>,
-                 entries.size(), enchantum::is_bitflag<EnumType>,
-                 entries[Is].first...>{};
-  }(std::make_index_sequence<enchantum::count<EnumType>>{});
-}
+consteval auto get_enum_names() { return {}; }
 }  // namespace rfl::internal::enums
 
 #endif

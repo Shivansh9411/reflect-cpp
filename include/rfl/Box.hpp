@@ -35,22 +35,15 @@ class Box {
   /// @param _args Arguments to forward to T's constructor
   /// @return A new Box containing the constructed object
   template <class... Args>
-  static Box make(Args&&... _args) {
-    return Box(std::make_unique<T>(std::forward<Args>(_args)...));
-  }
+  static Box make(Args&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Creates a Box from a unique_ptr, returns an Error if the unique_ptr is null.
   /// @param _ptr The unique_ptr to convert to a Box
   /// @return Result containing the Box or an error if _ptr is nullptr
-  static Result<Box> make(std::unique_ptr<T>&& _ptr) {
-    if (!_ptr) {
-      return error("std::unique_ptr was a nullptr.");
-    }
-    return Box(std::move(_ptr));
-  }
+  static Result<Box> make(std::unique_ptr<T>&& _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Default constructor - creates a Box containing a default-constructed T.
-  Box() : ptr_(std::make_unique<T>()) {}
+  Box() : ptr_(std::make_unique<T>()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy constructor - only available when C == Copyability::COPYABLE.
   /// Creates a deep copy of the contained object.
@@ -73,14 +66,14 @@ class Box {
   /// @param _other The Box to move from
   template <class U, Copyability C2>
   Box(Box<U, C2>&& _other) noexcept
-      : ptr_(std::forward<std::unique_ptr<U>>(_other.ptr())) {}
+      : ptr_(std::forward<std::unique_ptr<U>>(_other.ptr())) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Box() = default;
 
   /// Returns a pointer to the underlying object.
   /// @return Raw pointer to the contained object
-  T* get() const { return ptr_.get(); }
+  T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator - only available when C == Copyability::COPYABLE.
   /// @param other The Box to copy from
@@ -105,39 +98,36 @@ class Box {
   /// @param _other The Box to move from
   /// @return Reference to this Box
   template <class U>
-  Box& operator=(Box<U>&& _other) noexcept {
-    ptr_ = std::forward<std::unique_ptr<U>>(_other.ptr());
-    return *this;
-  }
+  Box& operator=(Box<U>&& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator - returns the underlying object.
   /// @return Reference to the contained object
-  T& operator*() { return *ptr_; }
+  T& operator*() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator (const) - returns the underlying object.
   /// @return Const reference to the contained object
-  T& operator*() const { return *ptr_; }
+  T& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Arrow operator - provides access to the underlying object's members.
   /// @return Pointer to the contained object
-  T* operator->() { return ptr_.get(); }
+  T* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Arrow operator (const) - provides access to the underlying object's members.
   /// @return Const pointer to the contained object
-  T* operator->() const { return ptr_.get(); }
+  T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying unique_ptr.
   /// @return Reference to the internal unique_ptr
-  std::unique_ptr<T>& ptr() { return ptr_; }
+  std::unique_ptr<T>& ptr() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying unique_ptr (const).
   /// @return Const reference to the internal unique_ptr
-  const std::unique_ptr<T>& ptr() const { return ptr_; }
+  const std::unique_ptr<T>& ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Only make() is allowed to use this constructor.
   /// @param _ptr The unique_ptr to wrap
-  explicit Box(std::unique_ptr<T>&& _ptr) : ptr_(std::move(_ptr)) {}
+  explicit Box(std::unique_ptr<T>&& _ptr) : ptr_(std::move(_ptr)) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// The underlying unique_ptr.
@@ -150,9 +140,7 @@ class Box {
 /// @param _args Arguments to forward to T's constructor
 /// @return A new Box<T>
 template <class T, class... Args>
-auto make_box(Args&&... _args) {
-  return Box<T>::make(std::forward<Args>(_args)...);
-}
+auto make_box(Args&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Template specialization for a Box that is copyable.
 /// CopyableBox allows copying via the copy constructor and assignment operators.
@@ -166,9 +154,7 @@ using CopyableBox = Box<T, Copyability::COPYABLE>;
 /// @param _args Arguments to forward to T's constructor
 /// @return A new CopyableBox<T>
 template <class T, class... Args>
-auto make_copyable_box(Args&&... _args) {
-    return CopyableBox<T>::make(std::forward<Args>(_args)...);
-}
+auto make_copyable_box(Args&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Three-way comparison operator for Boxes.
 /// @tparam T1 Type of the first Box
@@ -177,9 +163,7 @@ auto make_copyable_box(Args&&... _args) {
 /// @param _b2 The second Box to compare
 /// @return The ordering relationship between the underlying pointers
 template <class T1, class T2>
-inline auto operator<=>(const Box<T1>& _b1, const Box<T2>& _b2) {
-  return _b1.ptr() <=> _b2.ptr();
-}
+inline auto operator<=>(const Box<T1>& _b1, const Box<T2>& _b2) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Stream insertion operator for Box.
 /// @tparam CharT Character type
@@ -190,10 +174,7 @@ inline auto operator<=>(const Box<T1>& _b1, const Box<T2>& _b2) {
 /// @return The output stream
 template <class CharT, class Traits, class T>
 inline std::basic_ostream<CharT, Traits>& operator<<(
-    std::basic_ostream<CharT, Traits>& _os, const Box<T>& _b) {
-  _os << _b.get();
-  return _os;
-}
+    std::basic_ostream<CharT, Traits>& _os, const Box<T>& _b) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 
@@ -207,9 +188,7 @@ struct hash<rfl::Box<T>> {
   /// Computes hash of the Box by hashing its underlying unique_ptr.
   /// @param _b The Box to hash
   /// @return The hash value
-  size_t operator()(const rfl::Box<T>& _b) const {
-    return std::hash<std::unique_ptr<T>>{}(_b.ptr());
-  }
+  size_t operator()(const rfl::Box<T>& _b) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// Specialization of std::swap for Box.
@@ -217,9 +196,7 @@ struct hash<rfl::Box<T>> {
 /// @param _b1 The first Box to swap
 /// @param _b2 The second Box to swap
 template <class T>
-inline void swap(rfl::Box<T>& _b1, rfl::Box<T>& _b2) {
-  return swap(_b1.ptr(), _b2.ptr());
-}
+inline void swap(rfl::Box<T>& _b1, rfl::Box<T>& _b2) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace std
 

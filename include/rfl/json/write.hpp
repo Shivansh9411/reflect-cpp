@@ -30,22 +30,7 @@ inline constexpr yyjson_write_flag pretty = YYJSON_WRITE_PRETTY;
 /// @return JSON string representation of the object
 /// @throws std::runtime_error if serialization fails
 template <class... Ps>
-std::string write(const auto& _obj, const yyjson_write_flag _flag = 0) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer();
-  Parser<T, Processors<Ps...>>::write(w, _obj, typename ParentType::Root{});
-  yyjson_write_err err;
-  const char* json_c_str =
-      yyjson_mut_write_opts(w.doc(), _flag, NULL, NULL, &err);
-  if (!json_c_str) {
-    throw std::runtime_error("An error occured while writing to JSON: " +
-                             std::string(err.msg));
-  }
-  const auto json_str = std::string(json_c_str);
-  free((void*)json_c_str);
-  return json_str;
-}
+std::string write(const auto& _obj, const yyjson_write_flag _flag = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Writes a JSON representation into an ostream.
 /// Uses compile-time reflection to serialize a C++ object to JSON and write to a stream.
@@ -57,22 +42,7 @@ std::string write(const auto& _obj, const yyjson_write_flag _flag = 0) {
 /// @throws std::runtime_error if serialization fails
 template <class... Ps>
 std::ostream& write(const auto& _obj, std::ostream& _stream,
-                    const yyjson_write_flag _flag = 0) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer();
-  Parser<T, Processors<Ps...>>::write(w, _obj, typename ParentType::Root{});
-  yyjson_write_err err;
-  const char* json_c_str =
-      yyjson_mut_write_opts(w.doc(), _flag, NULL, NULL, &err);
-  if (!json_c_str) {
-    throw std::runtime_error("An error occured while writing to JSON: " +
-                             std::string(err.msg));
-  }
-  _stream << json_c_str;
-  free((void*)json_c_str);
-  return _stream;
-}
+                    const yyjson_write_flag _flag = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace json
 }  // namespace rfl

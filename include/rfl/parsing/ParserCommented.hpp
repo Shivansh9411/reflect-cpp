@@ -38,12 +38,7 @@ struct ParserCommented {
    * @return A Result containing the parsed Commented value or an error.
    */
   static Result<Commented<T>> read(const R& _r,
-                                   const InputVarType& _var) noexcept {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform([](auto&& _t) {
-          return Commented<T>(std::forward<decltype(_t)>(_t));
-        });
-  }
+                                   const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a Commented value to the output.
@@ -54,15 +49,7 @@ struct ParserCommented {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const Commented<T>& _c, const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, _c.get(),
-                                                                _parent);
-    if constexpr (supports_comments<W>) {
-      if (_c.comment()) {
-        ParentType::add_comment(_w, *_c.comment(), _parent);
-      }
-    }
-  }
+  static void write(const W& _w, const Commented<T>& _c, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the Commented value.
@@ -71,10 +58,7 @@ struct ParserCommented {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -33,13 +33,7 @@ struct ParserPositional {
    * @return A Result containing the parsed Positional value or an error.
    */
   static Result<Positional<T>> read(const R& _r,
-                                    const InputVarType& _var) noexcept {
-    const auto to_positional = [](auto&& _t) {
-      return Positional<T>(std::move(_t));
-    };
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform(to_positional);
-  }
+                                    const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a Positional value to the output.
@@ -51,10 +45,7 @@ struct ParserPositional {
    */
   template <class P>
   static void write(const W& _w, const Positional<T>& _positional,
-                    const P& _parent) {
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(
-        _w, _positional.value(), _parent);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the Positional value.
@@ -63,10 +54,7 @@ struct ParserPositional {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

@@ -25,10 +25,7 @@ using InputVarType = typename Reader::InputVarType;
 /// @param _obj The FlexBuffers reference object to parse from
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(const InputVarType& _obj) {
-  const auto r = Reader();
-  return Parser<T, Processors<Ps...>>::read(r, _obj);
-}
+auto read(const InputVarType& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from FlexBuffers bytes using reflection.
 /// FlexBuffers is a schema-less, self-describing binary format that supports dynamic typing.
@@ -39,11 +36,7 @@ auto read(const InputVarType& _obj) {
 /// @param _size The size of the byte array
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(const concepts::ByteLike auto* _bytes, const size_t _size) {
-  const InputVarType root =
-      flexbuffers::GetRoot(internal::ptr_cast<const uint8_t*>(_bytes), _size);
-  return read<T, Ps...>(root);
-}
+auto read(const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from FlexBuffers using reflection (contiguous container version).
 /// @tparam T The type to parse into
@@ -51,9 +44,7 @@ auto read(const concepts::ByteLike auto* _bytes, const size_t _size) {
 /// @param _bytes A contiguous byte container (e.g., std::vector<uint8_t>, std::string) containing FlexBuffers data
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a stream containing FlexBuffers data.
 /// Reads FlexBuffers binary data from the stream and constructs a C++ object.
@@ -62,11 +53,7 @@ auto read(const concepts::ContiguousByteContainer auto& _bytes) {
 /// @param _stream The input stream containing FlexBuffers binary data
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  std::istreambuf_iterator<char> begin(_stream), end;
-  const auto bytes = std::vector<char>(begin, end);
-  return read<T, Ps...>(bytes.data(), bytes.size());
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace flexbuf
 }  // namespace rfl

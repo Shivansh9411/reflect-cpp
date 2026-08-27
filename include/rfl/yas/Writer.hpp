@@ -46,45 +46,35 @@ struct Writer {
   ///
   /// @brief Constructs a Writer with the given output archive pointer.
   /// @param _ar Pointer to the output archive used for serialization.
-  Writer(OArchive* _ar) : ar_(_ar) {}
+  Writer(OArchive* _ar) : ar_(_ar) { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing an array as the root object.
   /// @param _size The number of elements in the array.
   /// @return OutputArrayType representing the serialized array context.
-  OutputArrayType array_as_root(const size_t _size) const noexcept {
-    (*ar_) & _size;
-    return OutputArrayType{ar_};
-  }
+  OutputArrayType array_as_root(const size_t _size) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing a map as the root object.
   /// @param _size The number of key-value pairs in the map.
   /// @return OutputMapType representing the serialized map context.
-  OutputMapType map_as_root(const size_t _size) const noexcept {
-    (*ar_) & _size;
-    return OutputMapType{ar_};
-  }
+  OutputMapType map_as_root(const size_t _size) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing an object as the root object.
   /// @param _size The number of fields in the object (unused).
   /// @return OutputObjectType representing the serialized object context.
-  OutputObjectType object_as_root(const size_t /*_size*/) const noexcept {
-    return OutputObjectType{ar_};
-  }
+  OutputObjectType object_as_root(const size_t /*_size*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing a union as the root object.
   /// @return OutputUnionType representing the serialized union context.
-  OutputUnionType union_as_root() const noexcept {
-    return OutputUnionType{ar_};
-  }
+  OutputUnionType union_as_root() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing a null value as the root object.
   /// @return OutputVarType representing the serialized null context.
-  OutputVarType null_as_root() const noexcept { return OutputVarType{ar_}; }
+  OutputVarType null_as_root() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Begins serializing a value as the root object.
@@ -92,10 +82,7 @@ struct Writer {
   /// @param _var The value to serialize.
   /// @return OutputVarType representing the serialized value context.
   template <class T>
-  OutputVarType value_as_root(const T& _var) const noexcept {
-    add_value(_var);
-    return OutputVarType{ar_};
-  }
+  OutputVarType value_as_root(const T& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds an array as a child to an array parent during serialization.
@@ -103,10 +90,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputArrayType.
   /// @return OutputArrayType representing the new array context.
   OutputArrayType add_array_to_array(const size_t _size,
-                                     OutputArrayType* _parent) const noexcept {
-    (*_parent->ar) & _size;
-    return OutputArrayType{_parent->ar};
-  }
+                                     OutputArrayType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds an array as a child to a map parent during serialization.
@@ -126,10 +110,7 @@ struct Writer {
   /// @return OutputArrayType representing the new array context.
   OutputArrayType add_array_to_object(
       const std::string_view& /*_name*/, const size_t _size,
-      OutputObjectType* _parent) const noexcept {
-    (*_parent->ar) & _size;
-    return OutputArrayType{_parent->ar};
-  }
+      OutputObjectType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds an array as a child to a union parent during serialization.
@@ -146,10 +127,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputArrayType.
   /// @return OutputMapType representing the new map context.
   OutputMapType add_map_to_array(const size_t _size,
-                                 OutputArrayType* _parent) const noexcept {
-    (*_parent->ar) & _size;
-    return OutputMapType{_parent->ar};
-  }
+                                 OutputArrayType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a map as a child to an object parent during serialization.
@@ -159,10 +137,7 @@ struct Writer {
   /// @return OutputMapType representing the new map context.
   OutputMapType add_map_to_object(const std::string_view& /*_name*/,
                                   const size_t _size,
-                                  OutputObjectType* _parent) const noexcept {
-    (*_parent->ar) & _size;
-    return OutputMapType{_parent->ar};
-  }
+                                  OutputObjectType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a map as a child to a map parent during serialization.
@@ -189,9 +164,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputArrayType.
   /// @return OutputObjectType representing the new object context.
   OutputObjectType add_object_to_array(
-      const size_t /*_size*/, OutputArrayType* _parent) const noexcept {
-    return OutputObjectType{_parent->ar};
-  }
+      const size_t /*_size*/, OutputArrayType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds an object as a child to a map parent during serialization.
@@ -211,9 +184,7 @@ struct Writer {
   /// @return OutputObjectType representing the new object context.
   OutputObjectType add_object_to_object(
       const std::string_view& /*_name*/, const size_t /*_size*/,
-      OutputObjectType* _parent) const noexcept {
-    return OutputObjectType{_parent->ar};
-  }
+      OutputObjectType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds an object as a child to a union parent during serialization.
@@ -228,9 +199,7 @@ struct Writer {
   /// @brief Adds a union as a child to an array parent during serialization.
   /// @param _parent Pointer to the parent OutputArrayType.
   /// @return OutputUnionType representing the new union context.
-  OutputUnionType add_union_to_array(OutputArrayType* _parent) const noexcept {
-    return OutputUnionType{_parent->ar};
-  }
+  OutputUnionType add_union_to_array(OutputArrayType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a union as a child to a map parent during serialization.
@@ -247,9 +216,7 @@ struct Writer {
   /// @return OutputUnionType representing the new union context.
   OutputUnionType add_union_to_object(
       const std::string_view& /*_name*/,
-      OutputObjectType* _parent) const noexcept {
-    return OutputUnionType{_parent->ar};
-  }
+      OutputObjectType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a union as a child to a union parent during serialization.
@@ -266,10 +233,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputArrayType.
   /// @return OutputVarType representing the serialized value context.
   template <class T>
-  OutputVarType add_value_to_array(const T& _var, OutputArrayType*) const {
-    add_value(_var);
-    return OutputVarType{};
-  }
+  OutputVarType add_value_to_array(const T& _var, OutputArrayType*) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a value as a child to a map parent during serialization.
@@ -280,11 +244,7 @@ struct Writer {
   /// @return OutputVarType representing the serialized value context.
   template <class T>
   OutputVarType add_value_to_map(const std::string_view& _name, const T& _var,
-                                 OutputMapType* _parent) const {
-    add_string_view(_name);
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                 OutputMapType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a value as a child to an object parent during serialization.
@@ -295,10 +255,7 @@ struct Writer {
   /// @return OutputVarType representing the serialized value context.
   template <class T>
   OutputVarType add_value_to_object(const std::string_view& _name,
-                                    const T& _var, OutputObjectType*) const {
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                    const T& _var, OutputObjectType*) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a value as a child to a union parent during serialization.
@@ -309,20 +266,14 @@ struct Writer {
   /// @return OutputVarType representing the serialized value context.
   template <class T>
   OutputVarType add_value_to_union(const size_t _index, const T& _var,
-                                   OutputUnionType* _parent) const {
-    (*ar_) & _index;
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                   OutputUnionType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a null value as a child to an array parent during
   /// serialization.
   /// @param _parent Pointer to the parent OutputArrayType (unused).
   /// @return OutputVarType representing the serialized null context.
-  OutputVarType add_null_to_array(OutputArrayType* /*_parent*/) const {
-    return OutputVarType{};
-  }
+  OutputVarType add_null_to_array(OutputArrayType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a null value as a child to a map parent during serialization.
@@ -330,9 +281,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputMapType (unused).
   /// @return OutputVarType representing the serialized null context.
   OutputVarType add_null_to_map(const std::string_view& /*_name*/,
-                                OutputMapType* /*_parent*/) const {
-    return OutputVarType{};
-  }
+                                OutputMapType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a null value as a child to an object parent during
@@ -341,9 +290,7 @@ struct Writer {
   /// @param _parent Pointer to the parent OutputObjectType (unused).
   /// @return OutputVarType representing the serialized null context.
   OutputVarType add_null_to_object(const std::string_view& /*_name*/,
-                                   OutputObjectType* /*_parent*/) const {
-    return OutputVarType{};
-  }
+                                   OutputObjectType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Adds a null value as a child to a union parent during
@@ -357,38 +304,29 @@ struct Writer {
   ///
   /// @brief Marks the end of an array serialization context.
   /// @param _arr Pointer to the OutputArrayType (unused).
-  void end_array(OutputArrayType* /*_arr*/) const noexcept {}
+  void end_array(OutputArrayType* /*_arr*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Marks the end of a map serialization context.
   /// @param _map Pointer to the OutputMapType (unused).
-  void end_map(OutputMapType* /*_map*/) const noexcept {}
+  void end_map(OutputMapType* /*_map*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Marks the end of an object serialization context.
   /// @param _obj Pointer to the OutputObjectType (unused).
-  void end_object(OutputObjectType* /*_obj*/) const noexcept {}
+  void end_object(OutputObjectType* /*_obj*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Serializes a string_view as a sequence of bytes.
   /// @param _str The string_view to serialize.
-  void add_string_view(const std::string_view& _str) const {
-    ar_->write_seq_size(_str.length());
-    ar_->write(_str.data(), _str.length());
-  }
+  void add_string_view(const std::string_view& _str) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Serializes a value, handling literal types specially.
   /// @tparam T The type of the value.
   /// @param _var The value to serialize.
   template <class T>
-  void add_value(const T& _var) const {
-    if constexpr (internal::is_literal_v<T>) {
-      (*ar_) & _var.str();
-    } else {
-      (*ar_) & _var;
-    }
-  }
+  void add_value(const T& _var) const { __builtin_trap() /* STUB: not implemented */; }
 
   ///
   /// @brief Pointer to the output archive used for serialization.

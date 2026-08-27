@@ -24,12 +24,12 @@ struct TaggedUnion {
 
   /// Constructs from a variant (copy).
   /// @param _variant The variant to wrap
-  TaggedUnion(const VariantType& _variant) : variant_(_variant) {}
+  TaggedUnion(const VariantType& _variant) : variant_(_variant) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a variant (move).
   /// @param _variant The variant to wrap (will be moved)
   TaggedUnion(VariantType&& _variant) noexcept
-      : variant_(std::move(_variant)) {}
+      : variant_(std::move(_variant)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy constructor.
   /// @param _tagged_union The tagged union to copy from
@@ -46,45 +46,33 @@ struct TaggedUnion {
   /// @param _t The value to convert and wrap
   template <class T>
     requires std::is_convertible_v<T, VariantType>
-  TaggedUnion(const T& _t) : variant_(_t) {}
+  TaggedUnion(const T& _t) : variant_(_t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to the underlying variant (move).
   /// @tparam T The type to convert from
   /// @param _t The value to convert and wrap (will be moved)
   template <class T>
     requires std::is_convertible_v<T, VariantType>
-  TaggedUnion(T&& _t) noexcept : variant_(std::forward<T>(_t)) {}
+  TaggedUnion(T&& _t) noexcept : variant_(std::forward<T>(_t)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~TaggedUnion() = default;
 
   /// Assigns the underlying object.
-  TaggedUnion<_discriminator, Ts...>& operator=(const VariantType& _variant) {
-    variant_ = _variant;
-    return *this;
-  }
+  TaggedUnion<_discriminator, Ts...>& operator=(const VariantType& _variant) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
-  TaggedUnion<_discriminator, Ts...>& operator=(VariantType&& _variant) {
-    variant_ = std::move(_variant);
-    return *this;
-  }
+  TaggedUnion<_discriminator, Ts...>& operator=(VariantType&& _variant) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
   template <class T>
     requires std::is_convertible_v<T, VariantType>
-  TaggedUnion<_discriminator, Ts...>& operator=(T&& _variant) {
-    variant_ = std::forward<T>(_variant);
-    return *this;
-  }
+  TaggedUnion<_discriminator, Ts...>& operator=(T&& _variant) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
   template <class T>
     requires std::is_convertible_v<T, VariantType>
-  TaggedUnion<_discriminator, Ts...>& operator=(const T& _variant) {
-    variant_ = _variant;
-    return *this;
-  }
+  TaggedUnion<_discriminator, Ts...>& operator=(const T& _variant) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
   TaggedUnion<_discriminator, Ts...>& operator=(
@@ -95,10 +83,10 @@ struct TaggedUnion {
       TaggedUnion<_discriminator, Ts...>&& _other) = default;
 
   /// Returns the underlying variant.
-  VariantType& variant() { return variant_; }
+  VariantType& variant() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying variant.
-  const VariantType& variant() const { return variant_; }
+  const VariantType& variant() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Applies function _f to all underlying alternatives (mutable version).
   /// This is the visitor pattern - the function will be called with the currently active variant alternative.
@@ -107,9 +95,7 @@ struct TaggedUnion {
   /// @return The result of applying _f to the active alternative
   template <class F>
   auto visit(F&& _f)
-      -> decltype(std::declval<VariantType>().visit(std::declval<F&&>())) {
-    return variant_.visit(std::forward<F>(_f));
-  }
+      -> decltype(std::declval<VariantType>().visit(std::declval<F&&>())) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Applies function _f to all underlying alternatives (const version).
   /// This is the visitor pattern - the function will be called with the currently active variant alternative.
@@ -118,9 +104,7 @@ struct TaggedUnion {
   /// @return The result of applying _f to the active alternative
   template <class F>
   auto visit(F&& _f) const
-      -> decltype(std::declval<VariantType>().visit(std::declval<F&&>())) {
-    return variant_.visit(std::forward<F>(_f));
-  }
+      -> decltype(std::declval<VariantType>().visit(std::declval<F&&>())) { __builtin_trap() /* STUB: not implemented */; }
 
   /// The underlying variant - a TaggedUnion is a thin wrapper
   /// around a variant that is mainly used for parsing.
@@ -159,18 +143,7 @@ using possible_tags_t = typename PossibleTags<T>::Type;
 /// @return true if both tagged unions hold the same alternative with equal values
 template <internal::StringLiteral _discriminator, class... Ts>
 bool operator==(const TaggedUnion<_discriminator, Ts...>& lhs,
-                const TaggedUnion<_discriminator, Ts...>& rhs) {
-  return (lhs.variant().index() == rhs.variant().index()) &&
-         lhs.variant().visit([&rhs](const auto& l) {
-           return rhs.variant().visit([&l](const auto& r) -> bool {
-             if constexpr (std::is_same_v<std::decay_t<decltype(l)>,
-                                          std::decay_t<decltype(r)>>)
-               return l == r;
-             else
-               return false;
-           });
-         });
-}
+                const TaggedUnion<_discriminator, Ts...>& rhs) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

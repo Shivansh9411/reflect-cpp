@@ -15,13 +15,7 @@ namespace generic {
 /// @param _t The object to convert
 /// @return A Generic value representing the object's structure and data
 template <class... Ps>
-Generic write(const auto& _t) {
-  using T = std::remove_cvref_t<decltype(_t)>;
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer();
-  Parser<T, Processors<Ps...>>::write(w, _t, typename ParentType::Root{});
-  return w.root();
-}
+Generic write(const auto& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace generic
 }  // namespace rfl

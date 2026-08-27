@@ -21,14 +21,10 @@ struct Settings {
   RFL_SETTINGS_OPS(Settings)
 
   RFL_DEPRECATED_WITH(chunksize)
-  Settings with_chunksize(const size_t _chunksize) const noexcept {
-    return replace(*this, make_field<"chunksize">(_chunksize));
-  }
+  Settings with_chunksize(const size_t _chunksize) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   RFL_DEPRECATED_WITH(compression)
-  Settings with_compression(const Compression _compression) const noexcept {
-    return replace(*this, make_field<"compression">(_compression));
-  }
+  Settings with_compression(const Compression _compression) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parquet

@@ -52,13 +52,7 @@ class ArrowReader {
    * @param _table The arrow table to read from.
    * @return An ArrowReader or an error.
    */
-  static Result<ArrowReader> make(const std::shared_ptr<arrow::Table>& _table) {
-    try {
-      return ArrowReader(_table);
-    } catch (const std::exception& e) {
-      return error(std::string("Could not create ArrowReader: ") + e.what());
-    }
-  }
+  static Result<ArrowReader> make(const std::shared_ptr<arrow::Table>& _table) { __builtin_trap() /* STUB: not implemented */; }
 
   ~ArrowReader() = default;
 
@@ -66,21 +60,7 @@ class ArrowReader {
    * @brief Reads the data from the arrow table into a vector-like container.
    * @return The vector-like container or an error.
    */
-  Result<VecType> read() const noexcept {
-    return make_chunked_array_iterators<named_tuple_t<ValueType, Ps...>, _s>(
-               table_)
-        .and_then([&](auto chunked_array_iterators) -> Result<VecType> {
-          VecType result;
-          while (!end(chunked_array_iterators)) {
-            auto value = new_value(&chunked_array_iterators);
-            if (!value) {
-              return error(value.error().what());
-            }
-            result.emplace_back(std::move(*value));
-          }
-          return result;
-        });
-  }
+  Result<VecType> read() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -88,57 +68,21 @@ class ArrowReader {
    * @param _table The arrow table to read from.
    */
   ArrowReader(const std::shared_ptr<arrow::Table>& _table)
-      : table_(Ref<arrow::Table>::make(_table).value()) {}
+      : table_(Ref<arrow::Table>::make(_table).value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Checks if the end of any chunked array iterator has been reached.
    * @param _chunked_array_iterators The iterators to check.
    * @return true if the end has been reached, false otherwise.
    */
-  bool end(const auto& _chunked_array_iterators) const {
-    return apply(
-        [](const auto&... _its) { return (false || ... || _its.end()); },
-        _chunked_array_iterators);
-  }
+  bool end(const auto& _chunked_array_iterators) const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Creates a new value from the chunked array iterators.
    * @param _chunked_array_iterators The iterators to read from.
    * @return The new value or an error.
    */
-  Result<ValueType> new_value(auto* _chunked_array_iterators) const noexcept {
-    alignas(ValueType) unsigned char buf[sizeof(ValueType)]{};
-    auto ptr = internal::ptr_cast<ValueType*>(&buf);
-
-    auto view = to_view(*ptr);
-
-    using ViewType = std::remove_cvref_t<decltype(view)>;
-
-    try {
-      const auto set_one = [&]<size_t _i>(std::integral_constant<size_t, _i>) {
-        using FieldType = tuple_element_t<_i, typename ViewType::Fields>;
-        using T = std::remove_cvref_t<
-            std::remove_pointer_t<typename FieldType::Type>>;
-        auto res = *_chunked_array_iterators->template get<_i>();
-        if (!res) {
-          destroy_value<_i>(&view);
-          throw std::runtime_error(
-              std::string("Field '") + typename FieldType::Name().str() +
-              std::string("' could not be set: ") + res.error().what());
-        }
-        ::new (view.template get<_i>()) T(std::move(*res));
-        ++_chunked_array_iterators->template get<_i>();
-      };
-
-      [&]<size_t... _is>(std::integer_sequence<size_t, _is...>) {
-        (set_one(std::integral_constant<size_t, _is>{}), ...);
-      }(std::make_integer_sequence<size_t, view.size()>());
-    } catch (const std::exception& e) {
-      return error(e.what());
-    }
-
-    return std::move(*ptr);
-  }
+  Result<ValueType> new_value(auto* _chunked_array_iterators) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Destroys the values that have been set in the view so far.
@@ -147,17 +91,7 @@ class ArrowReader {
    * @param _view The view to destroy.
    */
   template <size_t _i, class ViewType>
-  void destroy_value(ViewType* _view) const {
-    static_assert(_i < ViewType::size(), "_i out of bounds.");
-    auto set = std::array<bool, ViewType::size()>();
-    for (size_t i = 0; i < _i; ++i) {
-      set[i] = true;
-    }
-    for (size_t i = _i; i < ViewType::size(); ++i) {
-      set[i] = false;
-    }
-    call_destructors_where_necessary(set, _view);
-  }
+  void destroy_value(ViewType* _view) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   Ref<arrow::Table> table_;

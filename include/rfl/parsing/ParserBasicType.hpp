@@ -48,9 +48,7 @@ struct ParserBasicType {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed value or an error.
    */
-  static Result<T> read(const R& _r, const InputVarType& _var) noexcept {
-    return _r.template to_basic_type<std::remove_cvref_t<T>>(_var);
-  }
+  static Result<T> read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a basic type to the output.
@@ -61,9 +59,7 @@ struct ParserBasicType {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const T& _var, const P& _parent) {
-    ParentType::add_value(_w, _var, _parent);
-  }
+  static void write(const W& _w, const T& _var, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the basic type.
@@ -71,40 +67,7 @@ struct ParserBasicType {
    * @param _definitions The map of definitions to add to.
    * @return The schema type.
    */
-  static schema::Type to_schema(std::map<std::string, schema::Type>*) {
-    using U = std::remove_cvref_t<T>;
-    using Type = schema::Type;
-    if constexpr (std::is_same<U, bool>()) {
-      return Type{Type::Boolean{}};
-
-    } else if constexpr (std::is_same<U, std::int32_t>()) {
-      return Type{Type::Int32{}};
-
-    } else if constexpr (std::is_same<U, std::int64_t>()) {
-      return Type{Type::Int64{}};
-
-    } else if constexpr (std::is_same<U, std::uint32_t>()) {
-      return Type{Type::UInt32{}};
-
-    } else if constexpr (std::is_same<U, std::uint64_t>()) {
-      return Type{Type::UInt64{}};
-
-    } else if constexpr (std::is_integral<U>()) {
-      return Type{Type::Integer{}};
-
-    } else if constexpr (std::is_same<U, float>()) {
-      return Type{Type::Float{}};
-
-    } else if constexpr (std::is_floating_point_v<U>) {
-      return Type{Type::Double{}};
-
-    } else if constexpr (std::is_same<U, std::string>()) {
-      return Type{Type::String{}};
-
-    } else {
-      static_assert(rfl::always_false_v<U>, "Unsupported type.");
-    }
-  }
+  static schema::Type to_schema(std::map<std::string, schema::Type>*) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

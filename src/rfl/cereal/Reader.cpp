@@ -28,28 +28,18 @@ SOFTWARE.
 
 namespace rfl::cereal {
 
-bool Reader::is_empty(const InputVarType& _var) const noexcept {
-  return _var.archive_ == nullptr;
-}
+bool Reader::is_empty(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 rfl::Result<Reader::InputArrayType> Reader::to_array(
-    const InputVarType& _var) const noexcept {
-  return InputArrayType{_var.archive_};
-}
+    const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 rfl::Result<Reader::InputObjectType> Reader::to_object(
-    const InputVarType& _var) const noexcept {
-  return InputObjectType{_var.archive_};
-}
+    const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 rfl::Result<Reader::InputMapType> Reader::to_map(
-    const InputVarType& _var) const noexcept {
-  return InputMapType{_var.archive_};
-}
+    const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 rfl::Result<Reader::InputUnionType> Reader::to_union(
-    const InputVarType& _var) const noexcept {
-  return InputUnionType{_var.archive_};
-}
+    const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::cereal

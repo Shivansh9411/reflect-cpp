@@ -26,14 +26,14 @@ struct Reader {
   /// Represents a JSON array during deserialization.
   /// Wraps a pointer to the underlying yyjson value representing the array.
   struct YYJSONInputArray {
-    YYJSONInputArray(yyjson_val* _val) : val_(_val) {}
+    YYJSONInputArray(yyjson_val* _val) : val_(_val) { __builtin_trap() /* STUB: not implemented */; }
     yyjson_val* val_;
   };
 
   /// Represents a JSON object during deserialization.
   /// Wraps a pointer to the underlying yyjson value representing the object.
   struct YYJSONInputObject {
-    YYJSONInputObject(yyjson_val* _val) : val_(_val) {}
+    YYJSONInputObject(yyjson_val* _val) : val_(_val) { __builtin_trap() /* STUB: not implemented */; }
     yyjson_val* val_;
   };
 
@@ -41,8 +41,8 @@ struct Reader {
   /// Can hold any JSON type (array, object, string, number, boolean, null).
   /// Wraps a pointer to the underlying yyjson value.
   struct YYJSONInputVar {
-    YYJSONInputVar() : val_(nullptr) {}
-    YYJSONInputVar(yyjson_val* _val) : val_(_val) {}
+    YYJSONInputVar() : val_(nullptr) { __builtin_trap() /* STUB: not implemented */; }
+    YYJSONInputVar(yyjson_val* _val) : val_(_val) { __builtin_trap() /* STUB: not implemented */; }
     yyjson_val* val_;
   };
 
@@ -61,33 +61,19 @@ struct Reader {
   /// @param _arr The JSON array to read from
   /// @return Result containing the element value, or an error if index is out of bounds
   rfl::Result<InputVarType> get_field_from_array(
-      const size_t _idx, const InputArrayType _arr) const noexcept {
-    const auto var = InputVarType(yyjson_arr_get(_arr.val_, _idx));
-    if (!var.val_) {
-      return error("Index " + std::to_string(_idx) + " of of bounds.");
-    }
-    return var;
-  }
+      const size_t _idx, const InputArrayType _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieves a field from a JSON object by name.
   /// @param _name The name of the field to retrieve
   /// @param _obj The JSON object to read from
   /// @return Result containing the field value, or an error if field is not found
   rfl::Result<InputVarType> get_field_from_object(
-      const std::string& _name, const InputObjectType _obj) const noexcept {
-    const auto var = InputVarType(yyjson_obj_get(_obj.val_, _name.c_str()));
-    if (!var.val_) {
-      return error("Object contains no field named '" + _name + "'.");
-    }
-    return var;
-  }
+      const std::string& _name, const InputObjectType _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Checks if a JSON value is empty or null.
   /// @param _var The JSON value to check
   /// @return true if the value is null or not set, false otherwise
-  bool is_empty(const InputVarType _var) const noexcept {
-    return !_var.val_ || yyjson_is_null(_var.val_);
-  }
+  bool is_empty(const InputVarType _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all elements from a JSON array using a provided array reader.
   /// The array reader's read() method is called for each element in the array.
@@ -97,18 +83,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ArrayReader>
   std::optional<Error> read_array(const ArrayReader& _array_reader,
-                                  const InputArrayType& _arr) const noexcept {
-    yyjson_val* val;
-    yyjson_arr_iter iter;
-    yyjson_arr_iter_init(_arr.val_, &iter);
-    while ((val = yyjson_arr_iter_next(&iter))) {
-      const auto err = _array_reader.read(InputVarType(val));
-      if (err) {
-        return err;
-      }
-    }
-    return std::nullopt;
-  }
+                                  const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all key-value pairs from a JSON object using a provided object reader.
   /// The object reader's read() method is called for each key-value pair.
@@ -118,17 +93,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ObjectReader>
   std::optional<Error> read_object(const ObjectReader& _object_reader,
-                                   const InputObjectType& _obj) const noexcept {
-    yyjson_obj_iter iter;
-    yyjson_obj_iter_init(_obj.val_, &iter);
-    yyjson_val* key;
-    while ((key = yyjson_obj_iter_next(&iter))) {
-      const auto name =
-          std::string_view(yyjson_get_str(key), yyjson_get_len(key));
-      _object_reader.read(name, InputVarType(yyjson_obj_iter_get_val(key)));
-    }
-    return std::nullopt;
-  }
+                                   const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a JSON value to a basic C++ type.
   /// Supports strings, booleans, floating-point numbers, and integers (signed/unsigned).
@@ -136,63 +101,18 @@ struct Reader {
   /// @param _var The JSON value to convert
   /// @return Result containing the converted value, or an error if conversion fails
   template <class T>
-  rfl::Result<T> to_basic_type(const InputVarType _var) const noexcept {
-    if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
-      const auto r = yyjson_get_str(_var.val_);
-      if (r == NULL) {
-        return error("Could not cast to string.");
-      }
-      return std::string(r, yyjson_get_len(_var.val_));
-
-    } else if constexpr (std::is_same<std::remove_cvref_t<T>, bool>()) {
-      if (!yyjson_is_bool(_var.val_)) {
-        return error("Could not cast to boolean.");
-      }
-      return yyjson_get_bool(_var.val_);
-
-    } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
-      if (!yyjson_is_num(_var.val_)) {
-        return error("Could not cast to double.");
-      }
-      return static_cast<T>(yyjson_get_num(_var.val_));
-
-    } else if constexpr (std::is_unsigned<std::remove_cvref_t<T>>()) {
-      if (!yyjson_is_uint(_var.val_)) {
-        return error("Could not cast to uint.");
-      }
-      return static_cast<T>(yyjson_get_uint(_var.val_));
-
-    } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
-      if (!yyjson_is_int(_var.val_)) {
-        return error("Could not cast to int.");
-      }
-      return static_cast<T>(yyjson_get_sint(_var.val_));
-
-    } else {
-      static_assert(rfl::always_false_v<T>, "Unsupported type.");
-    }
-  }
+  rfl::Result<T> to_basic_type(const InputVarType _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a JSON value to an array.
   /// @param _var The JSON value to convert
   /// @return Result containing the array, or an error if value is not an array
-  rfl::Result<InputArrayType> to_array(const InputVarType _var) const noexcept {
-    if (!yyjson_is_arr(_var.val_)) {
-      return error("Could not cast to array!");
-    }
-    return InputArrayType(_var.val_);
-  }
+  rfl::Result<InputArrayType> to_array(const InputVarType _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a JSON value to an object.
   /// @param _var The JSON value to convert
   /// @return Result containing the object, or an error if value is not an object
   rfl::Result<InputObjectType> to_object(
-      const InputVarType _var) const noexcept {
-    if (!yyjson_is_obj(_var.val_)) {
-      return error("Could not cast to object!");
-    }
-    return InputObjectType(_var.val_);
-  }
+      const InputVarType _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Uses a type's custom constructor to deserialize from JSON.
   /// Calls the type's static from_json_obj() method for custom deserialization logic.
@@ -201,13 +121,7 @@ struct Reader {
   /// @return Result containing the constructed object, or an error if construction fails
   template <class T>
   rfl::Result<T> use_custom_constructor(
-      const InputVarType _var) const noexcept {
-    try {
-      return T::from_json_obj(_var);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputVarType _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace json

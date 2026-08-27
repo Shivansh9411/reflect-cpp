@@ -28,9 +28,7 @@ struct wrapper {
 };
 
 template <class T>
-consteval const T& get_fake_object() noexcept {
-  return wrapper<T>::report_if_you_see_a_link_error_with_this_object.value;
-}
+consteval const T& get_fake_object() noexcept { return {}; }
 
 #ifdef __clang__
 #pragma clang diagnostic pop

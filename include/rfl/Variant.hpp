@@ -47,26 +47,19 @@ class Variant {
   /// alternative type.
   /// @details The first alternative type is default-constructed and stored in
   /// the variant.
-  Variant() : index_(IndexType()), data_(DataType()) {
-    using FirstAlternative = internal::nth_element_t<0, AlternativeTypes...>;
-    move_from_type(FirstAlternative());
-  }
+  Variant() : index_(IndexType()), data_(DataType()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy-constructs the Variant from another Variant.
   /// @param _other The Variant to copy from.
   /// @details The contained value is copied from the other Variant, preserving
   /// the alternative type.
-  Variant(const Variant& _other) : index_(IndexType()), data_(DataType()) {
-    copy_from_other(_other);
-  }
+  Variant(const Variant& _other) : index_(IndexType()), data_(DataType()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move-constructs the Variant from another Variant.
   /// @param _other The Variant to move from.
   /// @details The contained value is moved from the other Variant, preserving
   /// the alternative type.
-  Variant(Variant&& _other) noexcept : index_(IndexType()), data_(DataType()) {
-    move_from_other(std::move(_other));
-  }
+  Variant(Variant&& _other) noexcept : index_(IndexType()), data_(DataType()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Constructs the Variant from a value of an alternative type (copy).
   /// @tparam T The type of the value to store.
@@ -74,9 +67,7 @@ class Variant {
   /// @details Only enabled if T is one of the alternative types.
   template <class T>
     requires internal::variant::is_alternative_type_v<T, AlternativeTypes...>
-  Variant(const T& _t) : index_(IndexType()), data_(DataType()) {
-    copy_from_type(_t);
-  }
+  Variant(const T& _t) : index_(IndexType()), data_(DataType()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Constructs the Variant from a value of an alternative type (move).
   /// @tparam T The type of the value to store.
@@ -84,14 +75,12 @@ class Variant {
   /// @details Only enabled if T is one of the alternative types.
   template <class T>
     requires internal::variant::is_alternative_type_v<T, AlternativeTypes...>
-  Variant(T&& _t) noexcept : index_(IndexType()), data_(DataType()) {
-    move_from_type(std::forward<T>(_t));
-  }
+  Variant(T&& _t) noexcept : index_(IndexType()), data_(DataType()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Destroys the contained value if necessary.
   /// @details Calls the destructor of the contained alternative type if it is
   /// destructible.
-  ~Variant() { destroy_if_necessary(); }
+  ~Variant() { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Emplaces a new element of type T into the variant.
   /// @tparam T The type to emplace.
@@ -99,12 +88,7 @@ class Variant {
   /// @param _args The arguments to forward to T's constructor.
   /// @return Reference to the newly emplaced value.
   template <class T, class... Args>
-  constexpr T& emplace(Args&&... _args) {
-    auto t = T{std::forward<Args>(_args)...};
-    destroy_if_necessary();
-    move_from_type(std::move(t));
-    return *internal::ptr_cast<T*>(data_.data());
-  }
+  constexpr T& emplace(Args&&... _args) { return {}; }
 
   /// @brief Emplaces a new element of the N-th alternative type into the
   /// variant.
@@ -113,14 +97,11 @@ class Variant {
   /// @param _args The arguments to forward to the constructor.
   /// @return Reference to the newly emplaced value.
   template <int _i, class... Args>
-  constexpr auto& emplace(Args&&... _args) {
-    using T = internal::nth_element_t<_i, AlternativeTypes...>;
-    return emplace<T>(std::move(_args)...);
-  }
+  constexpr auto& emplace(Args&&... _args) { return {}; }
 
   /// @brief Returns the index of the currently held alternative.
   /// @return The index of the contained alternative type.
-  constexpr int index() const noexcept { return index_; }
+  constexpr int index() const noexcept { return {}; }
 
   /// @brief Assigns a value of an alternative type to the Variant (copy).
   /// @tparam T The type of the value to assign.
@@ -128,12 +109,7 @@ class Variant {
   /// @return Reference to this Variant.
   template <class T>
     requires internal::variant::is_alternative_type_v<T, AlternativeTypes...>
-  Variant& operator=(const T& _t) {
-    auto temp = Variant(_t);
-    destroy_if_necessary();
-    move_from_other(std::move(temp));
-    return *this;
-  }
+  Variant& operator=(const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Assigns a value of an alternative type to the Variant (move).
   /// @tparam T The type of the value to assign.
@@ -141,73 +117,30 @@ class Variant {
   /// @return Reference to this Variant.
   template <class T>
     requires internal::variant::is_alternative_type_v<T, AlternativeTypes...>
-  Variant& operator=(T&& _t) noexcept {
-    destroy_if_necessary();
-    move_from_type(std::forward<T>(_t));
-    return *this;
-  }
+  Variant& operator=(T&& _t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy-assigns from another Variant.
   /// @param _other The Variant to copy from.
   /// @return Reference to this Variant.
-  Variant& operator=(const Variant& _other) {
-    if (this == &_other) {
-      return *this;
-    }
-    auto temp = Variant(_other);
-    destroy_if_necessary();
-    move_from_other(std::move(temp));
-    return *this;
-  }
+  Variant& operator=(const Variant& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move-assigns from another Variant.
   /// @param _other The Variant to move from.
   /// @return Reference to this Variant.
-  Variant& operator=(Variant&& _other) noexcept {
-    if (this == &_other) {
-      return *this;
-    }
-    destroy_if_necessary();
-    move_from_other(std::move(_other));
-    return *this;
-  }
+  Variant& operator=(Variant&& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Swaps the contents of this Variant with another.
   /// @param _other The Variant to swap with.
   /// @details Exchanges the contained values and types between the two
   /// Variants.
-  void swap(Variant& _other) noexcept {
-    if (this == &_other) {
-      return;
-    }
-    auto temp = Variant(std::move(*this));
-    move_from_other(std::move(_other));
-    _other = std::move(temp);
-  }
+  void swap(Variant& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Visits the contained value with a visitor function.
   /// @tparam F The visitor type.
   /// @param _f The visitor function or functor.
   /// @return The result of the visitor, or void.
   template <class F>
-  result_t<F> visit(F&& _f) {
-    using ResultType = result_t<F>;
-    if constexpr (std::is_same_v<ResultType, void>) {
-      bool visited = false;
-      do_visit_no_result(std::forward<F>(_f), &visited,
-                         std::make_integer_sequence<IndexType, size_>());
-    } else if constexpr (std::is_reference_v<ResultType>) {
-      std::remove_reference_t<ResultType>* res = nullptr;
-      do_visit_with_reference(std::forward<F>(_f), &res,
-                              std::make_integer_sequence<IndexType, size_>());
-      return *res;
-    } else {
-      auto res = std::optional<ResultType>();
-      do_visit_with_result(std::forward<F>(_f), &res,
-                           std::make_integer_sequence<IndexType, size_>());
-      return std::move(*res);
-    }
-  }
+  result_t<F> visit(F&& _f) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Visits the contained value with a visitor function (const
   /// overload).
@@ -215,32 +148,12 @@ class Variant {
   /// @param _f The visitor function or functor.
   /// @return The result of the visitor, or void.
   template <class F>
-  result_t<F> visit(F&& _f) const {
-    using ResultType = result_t<F>;
-    if constexpr (std::is_same_v<ResultType, void>) {
-      bool visited = false;
-      do_visit_no_result(std::forward<F>(_f), &visited,
-                         std::make_integer_sequence<IndexType, size_>());
-    } else if constexpr (std::is_reference_v<ResultType>) {
-      std::remove_reference_t<ResultType>* res = nullptr;
-      do_visit_with_reference(std::forward<F>(_f), &res,
-                              std::make_integer_sequence<IndexType, size_>());
-      return *res;
-    } else {
-      auto res = std::optional<ResultType>();
-      do_visit_with_result(std::forward<F>(_f), &res,
-                           std::make_integer_sequence<IndexType, size_>());
-      return std::move(*res);
-    }
-  }
+  result_t<F> visit(F&& _f) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// @brief Copies the value from another Variant.
   /// @param _other The Variant to copy from.
-  void copy_from_other(const Variant& _other) {
-    const auto copy_one = [this](const auto& _t) { this->copy_from_type(_t); };
-    _other.visit(copy_one);
-  }
+  void copy_from_other(const Variant& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copies a value of type T from another type.
   /// @tparam T The type to copy from.
@@ -249,42 +162,16 @@ class Variant {
   /// successful, stores it in the Variant. Only the first successful copy is
   /// performed.
   template <class T>
-  void copy_from_other_type(const T& _t) {
-    bool set = false;
-    const auto copy_one = [&, this]<class AltType>(const T& _t,
-                                                   const TypeWrapper<AltType>) {
-      if constexpr (std::is_convertible_v<T, AltType>) {
-        if (!set) {
-          move_from_type(AltType(_t));
-          set = true;
-        }
-      }
-    };
-    (copy_one(_t, TypeWrapper<AlternativeTypes>{}), ...);
-  }
+  void copy_from_other_type(const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copies a value of type T into the Variant.
   /// @tparam T The type to copy from.
   /// @param _t The value to copy.
   template <class T>
-  void copy_from_type(const T& _t) noexcept {
-    using CurrentType = std::remove_cvref_t<decltype(_t)>;
-    index_ =
-        internal::element_index<CurrentType,
-                                std::remove_cvref_t<AlternativeTypes>...>();
-    new (data_.data()) CurrentType(_t);
-  }
+  void copy_from_type(const T& _t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Destroys the contained value if it is destructible.
-  void destroy_if_necessary() {
-    const auto destroy_one = [](auto& _t) {
-      using T = std::remove_cvref_t<decltype(_t)>;
-      if constexpr (std::is_destructible_v<T>) {
-        _t.~T();
-      }
-    };
-    visit(destroy_one);
-  }
+  void destroy_if_necessary() { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting without result (non-const).
   /// @tparam F The visitor type.
@@ -293,15 +180,7 @@ class Variant {
   /// @param _visited Pointer to visitation flag.
   template <class F, IndexType... _is>
   void do_visit_no_result(F& _f, bool* _visited,
-                          std::integer_sequence<IndexType, _is...>) {
-    auto visit_one = [this]<IndexType _i>(F& _f, bool* _visited, Index<_i>) {
-      if (!*_visited && index_ == _i) {
-        _f(get_alternative<_i>());
-        *_visited = true;
-      }
-    };
-    (visit_one(_f, _visited, Index<_is>{}), ...);
-  }
+                          std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting without result (const).
   /// @tparam F The visitor type.
@@ -310,15 +189,7 @@ class Variant {
   /// @param _visited Pointer to visitation flag.
   template <class F, IndexType... _is>
   void do_visit_no_result(F& _f, bool* _visited,
-                          std::integer_sequence<IndexType, _is...>) const {
-    auto visit_one = [this]<IndexType _i>(F& _f, bool* _visited, Index<_i>) {
-      if (!*_visited && index_ == _i) {
-        _f(get_alternative<_i>());
-        *_visited = true;
-      }
-    };
-    (visit_one(_f, _visited, Index<_is>{}), ...);
-  }
+                          std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting without result (non-const, const visitor).
   /// @tparam F The visitor type.
@@ -327,16 +198,7 @@ class Variant {
   /// @param _visited Pointer to visitation flag.
   template <class F, IndexType... _is>
   void do_visit_no_result(const F& _f, bool* _visited,
-                          std::integer_sequence<IndexType, _is...>) {
-    const auto visit_one = [this]<IndexType _i>(const F& _f, bool* _visited,
-                                                Index<_i>) {
-      if (!*_visited && index_ == _i) {
-        _f(get_alternative<_i>());
-        *_visited = true;
-      }
-    };
-    (visit_one(_f, _visited, Index<_is>{}), ...);
-  }
+                          std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting without result (const, const visitor).
   /// @tparam F The visitor type.
@@ -345,16 +207,7 @@ class Variant {
   /// @param _visited Pointer to visitation flag.
   template <class F, IndexType... _is>
   void do_visit_no_result(const F& _f, bool* _visited,
-                          std::integer_sequence<IndexType, _is...>) const {
-    const auto visit_one = [this]<IndexType _i>(const F& _f, bool* _visited,
-                                                Index<_i>) {
-      if (!*_visited && index_ == _i) {
-        _f(get_alternative<_i>());
-        *_visited = true;
-      }
-    };
-    (visit_one(_f, _visited, Index<_is>{}), ...);
-  }
+                          std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with result (non-const).
   /// @tparam F The visitor type.
@@ -364,15 +217,7 @@ class Variant {
   /// @param _result Pointer to optional result.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_result(F& _f, std::optional<ResultType>* _result,
-                            std::integer_sequence<IndexType, _is...>) {
-    auto visit_one = [this]<IndexType _i>(
-                         F& _f, std::optional<ResultType>* _result, Index<_i>) {
-      if (!*_result && index_ == _i) {
-        _result->emplace(_f(get_alternative<_i>()));
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                            std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with result (const).
   /// @tparam F The visitor type.
@@ -382,15 +227,7 @@ class Variant {
   /// @param _result Pointer to optional result.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_result(F& _f, std::optional<ResultType>* _result,
-                            std::integer_sequence<IndexType, _is...>) const {
-    auto visit_one = [this]<IndexType _i>(
-                         F& _f, std::optional<ResultType>* _result, Index<_i>) {
-      if (!*_result && index_ == _i) {
-        _result->emplace(_f(get_alternative<_i>()));
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                            std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with result (non-const, const visitor).
   /// @tparam F The visitor type.
@@ -400,16 +237,7 @@ class Variant {
   /// @param _result Pointer to optional result.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_result(const F& _f, std::optional<ResultType>* _result,
-                            std::integer_sequence<IndexType, _is...>) {
-    const auto visit_one = [this]<IndexType _i>(
-                               const F& _f, std::optional<ResultType>* _result,
-                               Index<_i>) {
-      if (!*_result && index_ == _i) {
-        _result->emplace(_f(get_alternative<_i>()));
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                            std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with result (const, const visitor).
   /// @tparam F The visitor type.
@@ -419,16 +247,7 @@ class Variant {
   /// @param _result Pointer to optional result.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_result(const F& _f, std::optional<ResultType>* _result,
-                            std::integer_sequence<IndexType, _is...>) const {
-    const auto visit_one = [this]<IndexType _i>(
-                               const F& _f, std::optional<ResultType>* _result,
-                               Index<_i>) {
-      if (!*_result && index_ == _i) {
-        _result->emplace(_f(get_alternative<_i>()));
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                            std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with reference result (non-const).
   /// @tparam F The visitor type.
@@ -438,15 +257,7 @@ class Variant {
   /// @param _result Pointer to result pointer.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_reference(F& _f, ResultType** _result,
-                               std::integer_sequence<IndexType, _is...>) {
-    const auto visit_one = [this]<IndexType _i>(F& _f, ResultType** _result,
-                                                Index<_i>) {
-      if (!*_result && index_ == _i) {
-        *_result = &_f(get_alternative<_i>());
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                               std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with reference result (const).
   /// @tparam F The visitor type.
@@ -456,15 +267,7 @@ class Variant {
   /// @param _result Pointer to result pointer.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_reference(F& _f, ResultType** _result,
-                               std::integer_sequence<IndexType, _is...>) const {
-    const auto visit_one = [this]<IndexType _i>(F& _f, ResultType** _result,
-                                                Index<_i>) {
-      if (!*_result && index_ == _i) {
-        *_result = &_f(get_alternative<_i>());
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                               std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with reference result (non-const, const
   /// visitor).
@@ -475,15 +278,7 @@ class Variant {
   /// @param _result Pointer to result pointer.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_reference(const F& _f, ResultType** _result,
-                               std::integer_sequence<IndexType, _is...>) {
-    const auto visit_one = [this]<IndexType _i>(
-                               const F& _f, ResultType** _result, Index<_i>) {
-      if (!*_result && index_ == _i) {
-        *_result = &_f(get_alternative<_i>());
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                               std::integer_sequence<IndexType, _is...>) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Helper for visiting with reference result (const, const visitor).
   /// @tparam F The visitor type.
@@ -493,56 +288,31 @@ class Variant {
   /// @param _result Pointer to result pointer.
   template <class F, class ResultType, IndexType... _is>
   void do_visit_with_reference(const F& _f, ResultType** _result,
-                               std::integer_sequence<IndexType, _is...>) const {
-    const auto visit_one = [this]<IndexType _i>(
-                               const F& _f, ResultType** _result, Index<_i>) {
-      if (!*_result && index_ == _i) {
-        *_result = &_f(get_alternative<_i>());
-      }
-    };
-    (visit_one(_f, _result, Index<_is>{}), ...);
-  }
+                               std::integer_sequence<IndexType, _is...>) const { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns a reference to the contained value of the _i-th alternative
   /// type.
   /// @tparam _i The index of the alternative type.
   /// @return Reference to the contained value.
   template <IndexType _i>
-  auto& get_alternative() noexcept {
-    using CurrentType = internal::nth_element_t<_i, AlternativeTypes...>;
-    return *internal::ptr_cast<CurrentType*>(data_.data());
-  }
+  auto& get_alternative() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns a const reference to the contained value of the _i-th
   /// alternative type.
   /// @tparam _i The index of the alternative type.
   /// @return Const reference to the contained value.
   template <IndexType _i>
-  const auto& get_alternative() const noexcept {
-    using CurrentType = internal::nth_element_t<_i, AlternativeTypes...>;
-    return *internal::ptr_cast<const CurrentType*>(data_.data());
-  }
+  const auto& get_alternative() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Moves the value from another Variant into this Variant.
   /// @param _other The Variant to move from.
-  void move_from_other(Variant&& _other) noexcept {
-    const auto move_one = [this](auto&& _t) {
-      this->move_from_type(std::forward<std::remove_cvref_t<decltype(_t)>>(_t));
-    };
-    std::move(_other).visit(move_one);
-  }
+  void move_from_other(Variant&& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Moves a value of type T into the Variant.
   /// @tparam T The type to move from.
   /// @param _t The value to move.
   template <class T>
-  void move_from_type(T&& _t) noexcept {
-    using CurrentType = std::remove_cvref_t<decltype(_t)>;
-    index_ =
-        internal::element_index<CurrentType,
-                                std::remove_cvref_t<AlternativeTypes>...>();
-    new (data_.data()) CurrentType(std::forward<T>(_t));
-  }
+  void move_from_type(T&& _t) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Index indicating which of the alternatives is currently contained in the
@@ -567,17 +337,7 @@ concept VariantBased = requires(std::decay_t<V> v) {
 /// @param _v Pointer to the Variant.
 /// @return Pointer to the contained value or nullptr.
 template <class T, class... Types>
-constexpr T* get_if(Variant<Types...>* _v) noexcept {
-  const auto get = [](auto& _v) -> T* {
-    using Type = std::remove_cvref_t<decltype(_v)>;
-    if constexpr (std::is_same<Type, std::remove_cvref_t<T>>()) {
-      return &_v;
-    } else {
-      return nullptr;
-    }
-  };
-  return _v->visit(get);
-}
+constexpr T* get_if(Variant<Types...>* _v) noexcept { return {}; }
 
 /// @brief Returns a const pointer to the contained value if it is of type T,
 /// otherwise nullptr.
@@ -586,17 +346,7 @@ constexpr T* get_if(Variant<Types...>* _v) noexcept {
 /// @param _v Pointer to the Variant.
 /// @return Const pointer to the contained value or nullptr.
 template <class T, class... Types>
-constexpr const T* get_if(const Variant<Types...>* _v) noexcept {
-  const auto get = [](const auto& _v) -> const T* {
-    using Type = std::remove_cvref_t<decltype(_v)>;
-    if constexpr (std::is_same<Type, std::remove_cvref_t<T>>()) {
-      return &_v;
-    } else {
-      return nullptr;
-    }
-  };
-  return _v->visit(get);
-}
+constexpr const T* get_if(const Variant<Types...>* _v) noexcept { return {}; }
 
 /// @brief Returns a pointer to the contained value if it is of the N-th
 /// alternative type, otherwise nullptr.
@@ -605,10 +355,7 @@ constexpr const T* get_if(const Variant<Types...>* _v) noexcept {
 /// @param _v Pointer to the Variant.
 /// @return Pointer to the contained value or nullptr.
 template <int _i, class... Types>
-constexpr auto* get_if(Variant<Types...>* _v) noexcept {
-  using T = internal::nth_element_t<_i, Types...>;
-  return get_if<T>(_v);
-}
+constexpr auto* get_if(Variant<Types...>* _v) noexcept { return {}; }
 
 /// @brief Returns a const pointer to the contained value if it is of the N-th
 /// alternative type, otherwise nullptr.
@@ -617,10 +364,7 @@ constexpr auto* get_if(Variant<Types...>* _v) noexcept {
 /// @param _v Pointer to the Variant.
 /// @return Const pointer to the contained value or nullptr.
 template <int _i, class... Types>
-constexpr auto* get_if(const Variant<Types...>* _v) noexcept {
-  using T = internal::nth_element_t<_i, Types...>;
-  return get_if<T>(_v);
-}
+constexpr auto* get_if(const Variant<Types...>* _v) noexcept { return {}; }
 
 /// @brief Returns a reference to the contained value if it is of type T, throws
 /// otherwise.
@@ -630,13 +374,7 @@ constexpr auto* get_if(const Variant<Types...>* _v) noexcept {
 /// @return Reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of type T.
 template <class T, class... Types>
-constexpr T& get(Variant<Types...>& _v) {
-  auto ptr = get_if<T>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return *ptr;
-}
+constexpr T& get(Variant<Types...>& _v) { return {}; }
 
 /// @brief Returns an rvalue reference to the contained value if it is of type
 /// T, throws otherwise.
@@ -646,13 +384,7 @@ constexpr T& get(Variant<Types...>& _v) {
 /// @return Rvalue reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of type T.
 template <class T, class... Types>
-constexpr T&& get(Variant<Types...>&& _v) {
-  auto ptr = get_if<T>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return std::move(*ptr);
-}
+constexpr T&& get(Variant<Types...>&& _v) { return {}; }
 
 /// @brief Returns a const reference to the contained value if it is of type T,
 /// throws otherwise.
@@ -662,13 +394,7 @@ constexpr T&& get(Variant<Types...>&& _v) {
 /// @return Const reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of type T.
 template <class T, class... Types>
-constexpr const T& get(const Variant<Types...>& _v) {
-  auto ptr = get_if<T>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return *ptr;
-}
+constexpr const T& get(const Variant<Types...>& _v) { return {}; }
 
 /// @brief Returns a reference to the contained value if it is of the N-th
 /// alternative type, throws otherwise.
@@ -678,13 +404,7 @@ constexpr const T& get(const Variant<Types...>& _v) {
 /// @return Reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of the N-th type.
 template <int _i, class... Types>
-constexpr auto& get(Variant<Types...>& _v) {
-  auto ptr = get_if<_i>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return *ptr;
-}
+constexpr auto& get(Variant<Types...>& _v) { return {}; }
 
 /// @brief Returns an rvalue reference to the contained value if it is of the
 /// N-th alternative type, throws otherwise.
@@ -694,13 +414,7 @@ constexpr auto& get(Variant<Types...>& _v) {
 /// @return Rvalue reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of the N-th type.
 template <int _i, class... Types>
-constexpr auto&& get(Variant<Types...>&& _v) {
-  auto ptr = get_if<_i>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return std::move(*ptr);
-}
+constexpr auto&& get(Variant<Types...>&& _v) { return {}; }
 
 /// @brief Returns a const reference to the contained value if it is of the N-th
 /// alternative type, throws otherwise.
@@ -710,13 +424,7 @@ constexpr auto&& get(Variant<Types...>&& _v) {
 /// @return Const reference to the contained value.
 /// @throws std::runtime_error if the contained value is not of the N-th type.
 template <int _i, class... Types>
-constexpr const auto& get(const Variant<Types...>& _v) {
-  auto ptr = get_if<_i>(&_v);
-  if (!ptr) {
-    throw std::runtime_error("Variant does not contain signified type.");
-  }
-  return *ptr;
-}
+constexpr const auto& get(const Variant<Types...>& _v) { return {}; }
 
 /// @brief Checks if the Variant currently holds a value of type T.
 /// @tparam T The type to check for.
@@ -724,12 +432,7 @@ constexpr const auto& get(const Variant<Types...>& _v) {
 /// @param _v Const reference to the Variant.
 /// @return True if the Variant holds T, false otherwise.
 template <class T, class... Types>
-constexpr bool holds_alternative(const Variant<Types...>& _v) noexcept {
-  constexpr auto ix = internal::element_index<std::remove_cvref_t<T>,
-                                              std::remove_cvref_t<Types>...>();
-  static_assert(ix != -1, "Type not supported.");
-  return ix == _v.index();
-}
+constexpr bool holds_alternative(const Variant<Types...>& _v) noexcept { return {}; }
 
 /// @brief Provides the type of the N-th alternative in a Variant.
 /// @tparam N The index of the alternative.
@@ -772,9 +475,7 @@ namespace std {
 /// @param _lhs The first Variant.
 /// @param _rhs The second Variant.
 template <class... Types>
-void swap(rfl::Variant<Types...>& _lhs, rfl::Variant<Types...>& _rhs) noexcept {
-  _lhs.swap(_rhs);
-};
+void swap(rfl::Variant<Types...>& _lhs, rfl::Variant<Types...>& _rhs) noexcept { __builtin_trap() /* STUB: not implemented */; };
 }  // namespace std
 
 #endif

@@ -32,21 +32,7 @@ struct ParserFilepath {
    * @return A Result containing the parsed path or an error.
    */
   static Result<std::filesystem::path> read(const R& _r,
-                                            const InputVarType& _var) noexcept {
-    const auto to_path =
-        [&](std::string&& _str) -> Result<std::filesystem::path> {
-      try {
-        // JSON strings are UTF-8 (RFC 8259); construct the path from UTF-8
-        // explicitly rather than via the locale-dependent narrow constructor.
-        return std::filesystem::path(std::u8string(
-            reinterpret_cast<const char8_t*>(_str.data()), _str.size()));
-      } catch (std::exception& e) {
-        return error(e.what());
-      }
-    };
-    return Parser<R, W, std::string, ProcessorsType>::read(_r, _var).and_then(
-        to_path);
-  }
+                                            const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a std::filesystem::path to the output.
@@ -57,14 +43,7 @@ struct ParserFilepath {
    */
   template <class P>
   static void write(const W& _w, const std::filesystem::path& _p,
-                    const P& _parent) {
-    // Emit the path as UTF-8 (RFC 8259); _p.string() is locale-dependent and
-    // throws / mangles on Windows for non-representable characters.
-    const auto u8 = _p.u8string();
-    return Parser<R, W, std::string, ProcessorsType>::write(
-        _w, std::string(reinterpret_cast<const char*>(u8.c_str()), u8.size()),
-        _parent);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for std::filesystem::path.
@@ -72,9 +51,7 @@ struct ParserFilepath {
    * @return The schema type for std::filesystem::path.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::string, ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

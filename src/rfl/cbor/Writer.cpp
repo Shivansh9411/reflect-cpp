@@ -2,76 +2,42 @@
 
 namespace rfl::cbor {
 
-Writer::Writer(Encoder* _encoder) : encoder_(_encoder) {}
+Writer::Writer(Encoder* _encoder) : encoder_(_encoder) { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::~Writer() = default;
 
-Writer::OutputArrayType Writer::array_as_root(const size_t _size) const {
-  return new_array(_size);
-}
+Writer::OutputArrayType Writer::array_as_root(const size_t _size) const { __builtin_trap() /* STUB: not implemented */; }
 
-Writer::OutputObjectType Writer::object_as_root(const size_t) const {
-  return new_object();
-}
+Writer::OutputObjectType Writer::object_as_root(const size_t) const { __builtin_trap() /* STUB: not implemented */; }
 
-Writer::OutputVarType Writer::null_as_root() const {
-  encoder_->null_value();
-  return OutputVarType{};
-}
+Writer::OutputVarType Writer::null_as_root() const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::add_array_to_array(
-    const size_t _size, OutputArrayType* /*_parent*/) const {
-  return new_array(_size);
-}
+    const size_t _size, OutputArrayType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::add_array_to_object(
     const std::string_view& _name, const size_t _size,
-    OutputObjectType* /*_parent*/) const {
-  encoder_->key(_name);
-  return new_array(_size);
-}
+    OutputObjectType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_array(
-    const size_t, OutputArrayType* /*_parent*/) const {
-  return new_object();
-}
+    const size_t, OutputArrayType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_object(
     const std::string_view& _name, const size_t,
-    OutputObjectType* /*_parent*/) const {
-  encoder_->key(_name);
-  return new_object();
-}
+    OutputObjectType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputVarType Writer::add_null_to_array(
-    OutputArrayType* /*_parent*/) const {
-  encoder_->null_value();
-  return OutputVarType{};
-}
+    OutputArrayType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputVarType Writer::add_null_to_object(
-    const std::string_view& _name, OutputObjectType* /*_parent*/) const {
-  encoder_->key(_name);
-  encoder_->null_value();
-  return OutputVarType{};
-}
+    const std::string_view& _name, OutputObjectType* /*_parent*/) const { __builtin_trap() /* STUB: not implemented */; }
 
-void Writer::end_array(OutputArrayType* /*_arr*/) const {
-  encoder_->end_array();
-}
+void Writer::end_array(OutputArrayType* /*_arr*/) const { __builtin_trap() /* STUB: not implemented */; }
 
-void Writer::end_object(OutputObjectType* /*_obj*/) const {
-  encoder_->end_object();
-}
+void Writer::end_object(OutputObjectType* /*_obj*/) const { __builtin_trap() /* STUB: not implemented */; }
 
-Writer::OutputArrayType Writer::new_array(const size_t _size) const {
-  encoder_->begin_array(_size);
-  return OutputArrayType{};
-}
+Writer::OutputArrayType Writer::new_array(const size_t _size) const { __builtin_trap() /* STUB: not implemented */; }
 
-Writer::OutputObjectType Writer::new_object() const {
-  encoder_->begin_object();
-  return OutputObjectType{};
-}
+Writer::OutputObjectType Writer::new_object() const { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::cbor

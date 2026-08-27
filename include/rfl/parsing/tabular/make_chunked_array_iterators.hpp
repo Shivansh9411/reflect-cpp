@@ -26,26 +26,7 @@ struct MakeChunkedArrayIterators<NamedTuple<FieldTypes...>, _s> {
    * @param _table The arrow table to read from.
    * @return A Result containing the tuple of iterators or an error.
    */
-  Result<TupleType> operator()(const Ref<arrow::Table>& _table) const {
-    const auto get_column =
-        [&](const std::string& _colname) -> Result<Ref<arrow::ChunkedArray>> {
-      const auto col = _table->GetColumnByName(_colname);
-      if (!col) {
-        return error("Column named '" + _colname + "' not found.");
-      }
-      return Ref<arrow::ChunkedArray>::make(col);
-    };
-
-    try {
-      return TupleType(
-          get_column(typename FieldTypes::Name().str())
-              .transform(
-                  ChunkedArrayIterator<typename FieldTypes::Type, _s>::make)
-              .value()...);
-    } catch (const std::exception& e) {
-      return error(e.what());
-    }
-  }
+  Result<TupleType> operator()(const Ref<arrow::Table>& _table) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class NamedTupleType, SerializationType _s>

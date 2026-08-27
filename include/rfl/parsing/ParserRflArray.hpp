@@ -35,12 +35,7 @@ struct ParserRflArray {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed std::array or an error.
    */
-  static Result<ArrType> read(const R& _r, const InputVarType& _var) noexcept {
-    return Parser<R, W, typename ArrType::StdArrayType, ProcessorsType>::read(
-               _r, _var)
-        .transform(
-            [](auto&& _std_arr) { return ArrType(std::move(_std_arr)); });
-  }
+  static Result<ArrType> read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes an rfl::internal::Array to the output.
@@ -50,10 +45,7 @@ struct ParserRflArray {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const ArrType& _arr, const P& _parent) {
-    Parser<R, W, typename ArrType::StdArrayType, ProcessorsType>::write(
-        _w, _arr.arr_, _parent);
-  }
+  static void write(const W& _w, const ArrType& _arr, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for rfl::internal::Array.
@@ -61,10 +53,7 @@ struct ParserRflArray {
    * @return The schema type for std::array.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, typename ArrType::StdArrayType,
-                  ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

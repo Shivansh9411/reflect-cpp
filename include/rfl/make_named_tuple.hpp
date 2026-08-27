@@ -15,10 +15,7 @@ namespace rfl {
 /// @param _args The Field objects to include in the NamedTuple (rvalue references)
 /// @return A NamedTuple containing the specified fields
 template <class... FieldTypes>
-inline auto make_named_tuple(FieldTypes&&... _args) {
-  return NamedTuple<std::remove_cvref_t<FieldTypes>...>(
-      std::forward<FieldTypes>(_args)...);
-}
+inline auto make_named_tuple(FieldTypes&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Convenience constructor for creating NamedTuples from const Field arguments.
 /// Creates a NamedTuple without requiring explicit template parameter specification.
@@ -28,13 +25,11 @@ inline auto make_named_tuple(FieldTypes&&... _args) {
 /// @param _args The Field objects to include in the NamedTuple (const references)
 /// @return A NamedTuple containing the specified fields
 template <class... FieldTypes>
-inline auto make_named_tuple(const FieldTypes&... _args) {
-  return NamedTuple<FieldTypes...>(_args...);
-}
+inline auto make_named_tuple(const FieldTypes&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Creates an empty NamedTuple with no fields.
 /// @return An empty NamedTuple<>
-inline auto make_named_tuple() { return NamedTuple<>(); }
+inline auto make_named_tuple() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

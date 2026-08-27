@@ -26,14 +26,7 @@ using InputVarType = typename Reader::InputVarType;
 /// @param _yaml_str The original YAML string (used for error context)
 /// @return The parsed object of type T
 template <class T, class... Ps>
-auto read(const InputVarType& _var, const std::string& _yaml_str) {
-  const auto r = Reader(_yaml_str);
-  using ProcessorsType = Processors<Ps...>;
-  static_assert(!internal::no_field_names_v<ProcessorsType>,
-                "The NoFieldNames processor is not supported for BSON, XML, "
-                "TOML, or YAML.");
-  return Parser<T, ProcessorsType>::read(r, _var);
-}
+auto read(const InputVarType& _var, const std::string& _yaml_str) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from YAML using reflection.
 /// This function reads a YAML string and constructs a C++ object using compile-time reflection.
@@ -42,14 +35,7 @@ auto read(const InputVarType& _var, const std::string& _yaml_str) {
 /// @param _yaml_str The YAML string to parse
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-Result<internal::wrap_in_rfl_array_t<T>> read(const std::string& _yaml_str) {
-  try {
-    const auto var = InputVarType(YAML::Load(_yaml_str));
-    return read<T, Ps...>(var, _yaml_str);
-  } catch (std::exception& e) {
-    return error(e.what());
-  }
-}
+Result<internal::wrap_in_rfl_array_t<T>> read(const std::string& _yaml_str) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from YAML using reflection (string_view version).
 /// @tparam T The type to parse into
@@ -58,9 +44,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(const std::string& _yaml_str) {
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const std::string_view _yaml_str) {
-  return read<T, Ps...>(std::string(_yaml_str));
-}
+    const std::string_view _yaml_str) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a stringstream containing YAML.
 /// Reads the entire stream content and parses it as YAML.
@@ -69,11 +53,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _stream The input stream containing YAML data
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  const auto yaml_str = std::string(std::istreambuf_iterator<char>(_stream),
-                                    std::istreambuf_iterator<char>());
-  return read<T, Ps...>(yaml_str);
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace yaml
 }  // namespace rfl

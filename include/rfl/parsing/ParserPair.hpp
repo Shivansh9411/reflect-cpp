@@ -33,15 +33,7 @@ struct ParserPair {
    * @return A Result containing the parsed pair or an error.
    */
   static Result<std::pair<FirstType, SecondType>> read(
-      const R& _r, const InputVarType& _var) noexcept {
-    const auto to_pair = [&](auto&& _t) {
-      return std::make_pair(std::move(std::get<0>(_t)),
-                            std::move(std::get<1>(_t)));
-    };
-    return Parser<R, W, std::tuple<FirstType, SecondType>,
-                  ProcessorsType>::read(_r, _var)
-        .transform(to_pair);
-  }
+      const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a pair to the output.
@@ -53,11 +45,7 @@ struct ParserPair {
    */
   template <class P>
   static void write(const W& _w, const std::pair<FirstType, SecondType>& _p,
-                    const P& _parent) {
-    const auto tup = std::make_tuple(&_p.first, &_p.second);
-    Parser<R, W, std::tuple<const FirstType*, const SecondType*>,
-           ProcessorsType>::write(_w, tup, _parent);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the pair.
@@ -66,10 +54,7 @@ struct ParserPair {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::tuple<FirstType, SecondType>,
-                  ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

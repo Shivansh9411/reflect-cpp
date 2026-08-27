@@ -2,17 +2,7 @@
 
 namespace rfl::parsing::schemaful {
 
-std::string to_field_name(const size_t _i) {
-  return std::string({'f', static_cast<char>('0' + ((_i / 100) % 10)),
-                      static_cast<char>('0' + ((_i / 10) % 10)),
-                      static_cast<char>('0' + (_i % 10))});
-}
+std::string to_field_name(const size_t _i) { __builtin_trap() /* STUB: not implemented */; }
 
-schema::Type::Object tuple_to_object(const schema::Type::Tuple& _tup) {
-  auto obj = schema::Type::Object{};
-  for (size_t i = 0; i < _tup.types_.size(); ++i) {
-    obj.types_[to_field_name(i)] = _tup.types_[i];
-  }
-  return obj;
-}
+schema::Type::Object tuple_to_object(const schema::Type::Tuple& _tup) { __builtin_trap() /* STUB: not implemented */; }
 }  // namespace rfl::parsing::schemaful

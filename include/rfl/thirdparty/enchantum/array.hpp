@@ -27,28 +27,16 @@ public:
   using base::operator[];
 
   [[nodiscard]] constexpr reference at(const E index)
-  {
-    if (const auto i = enchantum::enum_to_index(index))
-      return operator[](*i);
-    ENCHANTUM_THROW(std::out_of_range("enchantum::array::at index out of range"), index);
-  }
+  { return {}; }
 
   [[nodiscard]] constexpr const_reference at(const E index) const
-  {
-    if (const auto i = enchantum::enum_to_index(index))
-      return operator[](*i);
-    ENCHANTUM_THROW(std::out_of_range("enchantum::array::at: index out of range"), index);
-  }
+  { return {}; }
 
   [[nodiscard]] constexpr reference operator[](const E index) noexcept
-  {
-    return operator[](*enchantum::enum_to_index(index));
-  }
+  { return {}; }
 
   [[nodiscard]] constexpr const_reference operator[](const E index) const noexcept
-  {
-    return operator[](*enchantum::enum_to_index(index));
-  }
+  { return {}; }
 };
 
 } // namespace enchantum

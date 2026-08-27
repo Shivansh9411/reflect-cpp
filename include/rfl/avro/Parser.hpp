@@ -49,21 +49,13 @@ template <class ProcessorsType>
   requires AreReaderAndWriter<avro::Reader, avro::Writer, Generic>
 struct Parser<avro::Reader, avro::Writer, Generic, ProcessorsType> {
   template <class T>
-  static Result<Generic> read(const avro::Reader&, const T&) {
-    static_assert(always_false_v<T>, "Generics are unsupported in Avro.");
-    return error("Unsupported");
-  }
+  static Result<Generic> read(const avro::Reader&, const T&) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
-  static void write(const avro::Writer&, const Generic&, const P&) {
-    static_assert(always_false_v<P>, "Generics are unsupported in Avro.");
-  }
+  static void write(const avro::Writer&, const Generic&, const P&) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
-  static schema::Type to_schema(T*) {
-    static_assert(always_false_v<T>, "Generics are unsupported in Avro.");
-    return schema::Type{};
-  }
+  static schema::Type to_schema(T*) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T, bool _skip_serialization, bool _skip_deserialization,
@@ -79,24 +71,16 @@ struct Parser<avro::Reader, avro::Writer,
 
   template <class U>
   static Result<internal::Skip<T, _skip_serialization, _skip_deserialization>>
-  read(const R&, const U&) {
-    static_assert(always_false_v<T>, "rfl::Skip is unsupported in Avro.");
-    return Error("Unsupported");
-  }
+  read(const R&, const U&) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
   static void write(const W& /*_w*/,
                     const internal::Skip<T, _skip_serialization,
                                          _skip_deserialization>& /*_skip*/,
-                    const P& /*_parent*/) {
-    static_assert(always_false_v<P>, "rfl::Skip is unsupported in Avro.");
-  }
+                    const P& /*_parent*/) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
-  static schema::Type to_schema(U* /*_definitions*/) {
-    static_assert(always_false_v<U>, "rfl::Skip is unsupported in Avro.");
-    return schema::Type{};
-  }
+  static schema::Type to_schema(U* /*_definitions*/) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace parsing

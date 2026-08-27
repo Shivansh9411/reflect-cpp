@@ -24,15 +24,15 @@ struct Attribute {
   using ReflectionType = T;
 
   /// Default constructor.
-  Attribute() : value_(Type()) {}
+  Attribute() : value_(Type()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a const reference to the value.
   /// @param _value The value to store
-  Attribute(const Type& _value) : value_(_value) {}
+  Attribute(const Type& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from an rvalue reference to the value.
   /// @param _value The value to store (will be moved)
-  Attribute(Type&& _value) noexcept : value_(std::move(_value)) {}
+  Attribute(Type&& _value) noexcept : value_(std::move(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _attr The Attribute to move from
@@ -46,92 +46,86 @@ struct Attribute {
   /// @tparam U Type compatible with T
   /// @param _attr The Attribute to copy the value from
   template <class U>
-  Attribute(const Attribute<U>& _attr) : value_(_attr.get()) {}
+  Attribute(const Attribute<U>& _attr) : value_(_attr.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor from Attribute with compatible type.
   /// @tparam U Type compatible with T
   /// @param _attr The Attribute to move the value from
   template <class U>
-  Attribute(Attribute<U>&& _attr) : value_(_attr.get()) {}
+  Attribute(Attribute<U>&& _attr) : value_(_attr.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (copy).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Attribute(const U& _value) : value_(_value) {}
+  Attribute(const U& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (move).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store (will be moved)
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Attribute(U&& _value) noexcept : value_(std::forward<U>(_value)) {}
+  Attribute(U&& _value) noexcept : value_(std::forward<U>(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from an Attribute with compatible type.
   /// @tparam U Type convertible to T
   /// @param _attr The Attribute to copy the value from
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Attribute(const Attribute<U>& _attr) : value_(_attr.value()) {}
+  Attribute(const Attribute<U>& _attr) : value_(_attr.value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object to its default value using the Default sentinel.
   /// @tparam U The type (must be default constructible)
   /// @param The default sentinel value
   template <class U = Type>
     requires std::is_default_constructible_v<U>
-  Attribute(const Default&) : value_(Type()) {}
+  Attribute(const Default&) : value_(Type()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Attribute() = default;
 
   /// Returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& get() const noexcept { return value_; }
+  const Type& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value.
   /// @return Reference to the stored value
-  Type& get() noexcept { return value_; }
+  Type& get() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator*() noexcept { return value_; }
+  Type& operator*() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator*() const noexcept { return value_; }
+  const Type& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator()() noexcept { return value_; }
+  Type& operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator()() const noexcept { return value_; }
+  const Type& operator()() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value.
   /// @return Pointer to the stored value
-  Type* operator->() noexcept { return &value_; }
+  Type* operator->() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value (const).
   /// @return Const pointer to the stored value
-  const Type* operator->() const noexcept { return &value_; }
+  const Type* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value.
   /// @param _value The value to assign
   /// @return Reference to this Attribute
-  auto& operator=(const Type& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value (move version).
   /// @param _value The value to assign (will be moved)
   /// @return Reference to this Attribute
-  auto& operator=(Type&& _value) noexcept {
-    value_ = std::move(_value);
-    return *this;
-  }
+  auto& operator=(Type&& _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from any type convertible to the underlying type.
   /// @tparam U Type convertible to T
@@ -139,10 +133,7 @@ struct Attribute {
   /// @return Reference to this Attribute
   template <class U>
     requires std::is_convertible_v<U, Type>
-  auto& operator=(const U& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const U& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the value to its default using the Default sentinel.
   /// @tparam U The type (must be default constructible)
@@ -150,10 +141,7 @@ struct Attribute {
   /// @return Reference to this Attribute
   template <class U = Type>
     requires std::is_default_constructible_v<U>
-  auto& operator=(const Default&) {
-    value_ = Type();
-    return *this;
-  }
+  auto& operator=(const Default&) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator.
   /// @param _attr The Attribute to copy from
@@ -170,41 +158,35 @@ struct Attribute {
   /// @param _attr The Attribute to copy the value from
   /// @return Reference to this Attribute
   template <class U>
-  auto& operator=(const Attribute<U>& _attr) {
-    value_ = _attr.get();
-    return *this;
-  }
+  auto& operator=(const Attribute<U>& _attr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from another Attribute with compatible type (move).
   /// @tparam U Type compatible with T
   /// @param _attr The Attribute to move the value from
   /// @return Reference to this Attribute
   template <class U>
-  auto& operator=(Attribute<U>&& _attr) {
-    value_ = std::move(_attr.value_);
-    return *this;
-  }
+  auto& operator=(Attribute<U>&& _attr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value for reflection (used by parsers).
   /// Non-XML parsers treat attributes like normal fields.
   /// @return Const reference to the stored value
-  const ReflectionType& reflection() const { return value_; }
+  const ReflectionType& reflection() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets the value (copy version).
   /// @param _value The value to set
-  void set(const Type& _value) { value_ = _value; }
+  void set(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets the value (move version).
   /// @param _value The value to set (will be moved)
-  void set(Type&& _value) { value_ = std::move(_value); }
+  void set(Type&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value.
   /// @return Reference to the stored value
-  Type& value() noexcept { return value_; }
+  Type& value() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value (const).
   /// @return Const reference to the stored value
-  const Type& value() const noexcept { return value_; }
+  const Type& value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The underlying value.
   Type value_;

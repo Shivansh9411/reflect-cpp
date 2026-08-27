@@ -30,18 +30,7 @@ struct GetName<Literal<_name>> {
  * @return The tag for the type.
  */
 template <class T, bool _remove_namespaces = true>
-consteval auto make_tag() {
-  if constexpr (internal::has_tag_v<T>) {
-    return typename T::Tag();
-  } else if constexpr (std::is_same_v<std::remove_cvref_t<T>, std::string>) {
-    return Literal<"std::string">();
-  } else if constexpr (_remove_namespaces) {
-    return Literal<
-        internal::remove_namespaces<internal::get_type_name<T>()>()>();
-  } else {
-    return Literal<internal::get_type_name<T>()>();
-  }
-}
+consteval auto make_tag() { return {}; }
 
 template <class T, bool _remove_namespaces = true>
 using tag_t = std::invoke_result_t<

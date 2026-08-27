@@ -38,23 +38,13 @@ struct Parser<xml::Reader, xml::Writer, Generic, ProcessorsType> {
   using InputVarType = typename xml::Reader::InputVarType;
 
   static Result<Generic> read(const xml::Reader& _r,
-                              const InputVarType& _var) noexcept {
-    static_assert(always_false_v<ProcessorsType>,
-                  "XML does not support reading generic types.");
-    return error("XML does not support reading generic types.");
-  }
+                              const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   static void write(const xml::Writer& _w, const Generic& _generic,
-                    const auto& _parent) {
-    Parser<xml::Reader, xml::Writer, Generic::ReflectionType,
-           ProcessorsType>::write(_w, _generic.reflection(), _parent);
-  }
+                    const auto& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<xml::Reader, xml::Writer, Generic::ReflectionType,
-                  ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

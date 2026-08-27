@@ -50,7 +50,7 @@ struct Reader {
   /// @param _var The input variable to check.
   /// @return Always returns false, as emptiness is not supported in this
   /// context.
-  bool is_empty(const InputVarType& /*_var*/) const noexcept { return false; }
+  bool is_empty(const InputVarType& /*_var*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Deserializes a basic type from the input variable using the YAS
   /// archive.
@@ -58,56 +58,34 @@ struct Reader {
   /// @param _var The input variable containing the archive pointer.
   /// @return The deserialized value or an error if deserialization fails.
   template <class T>
-  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
-    try {
-      if constexpr (internal::is_literal_v<T>) {
-        std::string str;
-        (*_var.ar) & str;
-        return std::remove_cvref_t<T>::from_string(str);
-      } else {
-        T value;
-        (*_var.ar) & value;
-        return value;
-      }
-    } catch (std::exception& e) {
-      return error(std::string("yas read error: ") + e.what());
-    }
-  }
+  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts an input variable to an array type for further
   /// deserialization.
   /// @param _var The input variable containing the archive pointer.
   /// @return An InputArrayType wrapping the archive pointer.
   rfl::Result<InputArrayType> to_array(
-      const InputVarType& _var) const noexcept {
-    return InputArrayType{_var.ar};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts an input variable to an object type for further
   /// deserialization.
   /// @param _var The input variable containing the archive pointer.
   /// @return An InputObjectType wrapping the archive pointer.
   rfl::Result<InputObjectType> to_object(
-      const InputVarType& _var) const noexcept {
-    return InputObjectType{_var.ar};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts an input variable to a map type for further
   /// deserialization.
   /// @param _var The input variable containing the archive pointer.
   /// @return An InputMapType wrapping the archive pointer.
-  rfl::Result<InputMapType> to_map(const InputVarType& _var) const noexcept {
-    return InputMapType{_var.ar};
-  }
+  rfl::Result<InputMapType> to_map(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts an input variable to a union type for further
   /// deserialization.
   /// @param _var The input variable containing the archive pointer.
   /// @return An InputUnionType wrapping the archive pointer.
   rfl::Result<InputUnionType> to_union(
-      const InputVarType& _var) const noexcept {
-    return InputUnionType{_var.ar};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Reads an array from the archive using the provided ArrayReader.
   /// @tparam ArrayReader The type responsible for reading array elements.
@@ -116,21 +94,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails.
   template <class ArrayReader>
   std::optional<Error> read_array(const ArrayReader& _array_reader,
-                                  const InputArrayType& _arr) const noexcept {
-    try {
-      std::size_t size;
-      (*_arr.ar) & size;
-      for (std::size_t i = 0; i < size; ++i) {
-        const auto err = _array_reader.read(InputVarType{_arr.ar});
-        if (err) {
-          return err;
-        }
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("yas array read error: ") + e.what());
-    }
-  }
+                                  const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Reads a map from the archive using the provided MapReader.
   /// @tparam MapReader The type responsible for reading map entries.
@@ -139,20 +103,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails.
   template <class MapReader>
   std::optional<Error> read_map(const MapReader& _map_reader,
-                                const InputMapType& _map) const noexcept {
-    try {
-      std::size_t size;
-      (*_map.ar) & size;
-      for (std::size_t i = 0; i < size; ++i) {
-        std::string key;
-        (*_map.ar) & key;
-        _map_reader.read(std::string_view(key), InputVarType{_map.ar});
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("yas map read error: ") + e.what());
-    }
-  }
+                                const InputMapType& _map) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Reads an object from the archive using the provided ObjectReader.
   /// @tparam ObjectReader The type responsible for reading object fields.
@@ -161,16 +112,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails.
   template <class ObjectReader>
   std::optional<Error> read_object(const ObjectReader& _object_reader,
-                                   const InputObjectType& _obj) const noexcept {
-    try {
-      for (std::size_t i = 0; i < ObjectReader::size(); ++i) {
-        _object_reader.read(i, InputVarType{_obj.ar});
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("yas object read error: ") + e.what());
-    }
-  }
+                                   const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Reads a union from the archive using the provided UnionReader.
   /// @tparam T The type to deserialize.
@@ -178,15 +120,7 @@ struct Reader {
   /// @param _union The input union type containing the archive pointer.
   /// @return The deserialized union value or an error if reading fails.
   template <class T, class UnionReader>
-  rfl::Result<T> read_union(const InputUnionType& _union) const noexcept {
-    try {
-      std::size_t index;
-      (*_union.ar) & index;
-      return UnionReader::read(*this, index, InputVarType{_union.ar});
-    } catch (std::exception& e) {
-      return error(std::string("yas union read error: ") + e.what());
-    }
-  }
+  rfl::Result<T> read_union(const InputUnionType& _union) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns an error indicating that custom constructors are not
   /// supported.
@@ -195,9 +129,7 @@ struct Reader {
   /// @return An error indicating custom constructors are not supported.
   template <class T>
   rfl::Result<T> use_custom_constructor(
-      const InputVarType& /*_var*/) const noexcept {
-    return rfl::error("Custom constructors are not supported.");
-  }
+      const InputVarType& /*_var*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 static_assert(parsing::schemaful::IsSchemafulReader<Reader>);

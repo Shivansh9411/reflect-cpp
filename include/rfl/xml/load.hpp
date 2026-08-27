@@ -15,12 +15,7 @@ namespace xml {
 /// @param _fname The filename/path of the XML file to load
 /// @return Result containing either the parsed object of type T or an error message
 template <class T, class... Ps>
-Result<T> load(const std::string& _fname) {
-  const auto read_string = [](const auto& _str) {
-    return read<T, Ps...>(_str);
-  };
-  return rfl::io::load_string(_fname).and_then(read_string);
-}
+Result<T> load(const std::string& _fname) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace xml
 }  // namespace rfl

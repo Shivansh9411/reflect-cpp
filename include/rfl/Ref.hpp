@@ -23,32 +23,20 @@ class Ref {
   /// @param _args Arguments to forward to T's constructor
   /// @return A new Ref containing the constructed object
   template <class... Args>
-  static Ref<T> make(Args&&... _args) {
-    return Ref<T>(std::make_shared<T>(std::forward<Args>(_args)...));
-  }
+  static Ref<T> make(Args&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Creates a Ref from a shared_ptr (move version), returns an Error if the shared_ptr is null.
   /// @param _ptr The shared_ptr to convert to a Ref
   /// @return Result containing the Ref or an error if _ptr is nullptr
-  static Result<Ref<T>> make(std::shared_ptr<T>&& _ptr) {
-    if (!_ptr) {
-      return error("std::shared_ptr was a nullptr.");
-    }
-    return Ref<T>(std::move(_ptr));
-  }
+  static Result<Ref<T>> make(std::shared_ptr<T>&& _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Creates a Ref from a shared_ptr (copy version), returns an Error if the shared_ptr is null.
   /// @param _ptr The shared_ptr to convert to a Ref
   /// @return Result containing the Ref or an error if _ptr is nullptr
-  static Result<Ref<T>> make(const std::shared_ptr<T>& _ptr) {
-    if (!_ptr) {
-      return error("std::shared_ptr was a nullptr.");
-    }
-    return Ref<T>(_ptr);
-  }
+  static Result<Ref<T>> make(const std::shared_ptr<T>& _ptr) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Default constructor - creates a Ref containing a default-constructed T.
-  Ref() : ptr_(std::make_shared<T>()) {}
+  Ref() : ptr_(std::make_shared<T>()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy constructor.
   /// @param _other The Ref to copy from
@@ -62,65 +50,59 @@ class Ref {
   /// @tparam U Type convertible to T
   /// @param _other The Ref to copy from
   template <class U>
-  Ref(const Ref<U>& _other) : ptr_(_other.ptr()) {}
+  Ref(const Ref<U>& _other) : ptr_(_other.ptr()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor from a Ref with a different but compatible type.
   /// @tparam U Type convertible to T
   /// @param _other The Ref to move from
   template <class U>
   Ref(Ref<U>&& _other) noexcept
-      : ptr_(std::forward<std::shared_ptr<U>>(_other.ptr())) {}
+      : ptr_(std::forward<std::shared_ptr<U>>(_other.ptr())) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Ref() = default;
 
   /// Returns a pointer to the underlying object.
   /// @return Raw pointer to the contained object
-  T* get() const { return ptr_.get(); }
+  T* get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator - returns the underlying object.
   /// @return Reference to the contained object
-  T& operator*() { return *ptr_; }
+  T& operator*() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator (const) - returns the underlying object.
   /// @return Const reference to the contained object
-  T& operator*() const { return *ptr_; }
+  T& operator*() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Arrow operator - provides access to the underlying object's members.
   /// @return Pointer to the contained object
-  T* operator->() { return ptr_.get(); }
+  T* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Arrow operator (const) - provides access to the underlying object's members.
   /// @return Const pointer to the contained object
-  T* operator->() const { return ptr_.get(); }
+  T* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying shared_ptr.
   /// @return Reference to the internal shared_ptr
-  std::shared_ptr<T>& ptr() { return ptr_; }
+  std::shared_ptr<T>& ptr() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying shared_ptr (const).
   /// @return Const reference to the internal shared_ptr
-  const std::shared_ptr<T>& ptr() const { return ptr_; }
+  const std::shared_ptr<T>& ptr() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator from Ref with different type.
   /// @tparam U Type convertible to T
   /// @param _other The Ref to copy from
   /// @return Reference to this Ref
   template <class U>
-  Ref<T>& operator=(const Ref<U>& _other) {
-    ptr_ = _other.ptr();
-    return *this;
-  }
+  Ref<T>& operator=(const Ref<U>& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move assignment operator from Ref with different type.
   /// @tparam U Type convertible to T
   /// @param _other The Ref to move from
   /// @return Reference to this Ref
   template <class U>
-  Ref<T>& operator=(Ref<U>&& _other) noexcept {
-    ptr_ = std::forward<std::shared_ptr<U>>(_other.ptr());
-    return *this;
-  }
+  Ref<T>& operator=(Ref<U>&& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move assignment operator.
   /// @param _other The Ref to move from
@@ -135,11 +117,11 @@ class Ref {
  private:
   /// Only make() is allowed to use this constructor (move version).
   /// @param _ptr The shared_ptr to wrap
-  explicit Ref(std::shared_ptr<T>&& _ptr) : ptr_(std::move(_ptr)) {}
+  explicit Ref(std::shared_ptr<T>&& _ptr) : ptr_(std::move(_ptr)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Only make() is allowed to use this constructor (copy version).
   /// @param _ptr The shared_ptr to wrap
-  explicit Ref(const std::shared_ptr<T>& _ptr) : ptr_(_ptr) {}
+  explicit Ref(const std::shared_ptr<T>& _ptr) : ptr_(_ptr) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// The underlying shared_ptr.
@@ -152,9 +134,7 @@ class Ref {
 /// @param _args Arguments to forward to T's constructor
 /// @return A new Ref<T>
 template <class T, class... Args>
-auto make_ref(Args&&... _args) {
-  return Ref<T>::make(std::forward<Args>(_args)...);
-}
+auto make_ref(Args&&... _args) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Three-way comparison operator for Refs.
 /// @tparam T1 Type of the first Ref
@@ -163,9 +143,7 @@ auto make_ref(Args&&... _args) {
 /// @param _t2 The second Ref to compare
 /// @return The ordering relationship between the underlying pointers
 template <class T1, class T2>
-inline auto operator<=>(const Ref<T1>& _t1, const Ref<T2>& _t2) {
-  return _t1.ptr() <=> _t2.ptr();
-}
+inline auto operator<=>(const Ref<T1>& _t1, const Ref<T2>& _t2) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Stream insertion operator for Ref.
 /// @tparam CharT Character type
@@ -176,10 +154,7 @@ inline auto operator<=>(const Ref<T1>& _t1, const Ref<T2>& _t2) {
 /// @return The output stream
 template <class CharT, class Traits, class T>
 inline std::basic_ostream<CharT, Traits>& operator<<(
-    std::basic_ostream<CharT, Traits>& _os, const Ref<T>& _b) {
-  _os << _b.get();
-  return _os;
-}
+    std::basic_ostream<CharT, Traits>& _os, const Ref<T>& _b) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 
@@ -193,9 +168,7 @@ struct hash<rfl::Ref<T>> {
   /// Computes hash of the Ref by hashing its underlying shared_ptr.
   /// @param _r The Ref to hash
   /// @return The hash value
-  size_t operator()(const rfl::Ref<T>& _r) const {
-    return std::hash<std::shared_ptr<T>>{}(_r.ptr());
-  }
+  size_t operator()(const rfl::Ref<T>& _r) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// Specialization of std::swap for Ref.
@@ -203,9 +176,7 @@ struct hash<rfl::Ref<T>> {
 /// @param _r1 The first Ref to swap
 /// @param _r2 The second Ref to swap
 template <class T>
-inline void swap(rfl::Ref<T>& _r1, rfl::Ref<T>& _r2) {
-  return swap(_r1.ptr(), _r2.ptr());
-}
+inline void swap(rfl::Ref<T>& _r1, rfl::Ref<T>& _r2) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace std
 

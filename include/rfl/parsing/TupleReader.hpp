@@ -28,7 +28,7 @@ class TupleReader {
    * @param _tuple The tuple to read into.
    */
   TupleReader(const R* _r, TupleType* _tuple)
-      : num_set_(0), r_(_r), tuple_(_tuple) {}
+      : num_set_(0), r_(_r), tuple_(_tuple) { __builtin_trap() /* STUB: not implemented */; }
 
   ~TupleReader() = default;
 
@@ -37,20 +37,14 @@ class TupleReader {
    *
    * @return An optional error.
    */
-  std::optional<Error> handle_missing_fields() const {
-    std::optional<Error> err;
-    if (num_set_ < size_) {
-      handle_missing_fields_impl(&err);
-    }
-    return err;
-  }
+  std::optional<Error> handle_missing_fields() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Returns the number of fields that have been set.
    *
    * @return The number of fields set.
    */
-  size_t num_set() const { return num_set_; }
+  size_t num_set() const { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Reads a single variable from the input.
@@ -58,80 +52,17 @@ class TupleReader {
    * @param _var The input variable to read from.
    * @return An optional error.
    */
-  std::optional<Error> read(const InputVarType& _var) const {
-    std::optional<Error> err;
-    read_impl(_var, &err);
-    return err;
-  }
+  std::optional<Error> read(const InputVarType& _var) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <int _i = 0>
-  void handle_missing_fields_impl(std::optional<Error>* _err) const noexcept {
-    if constexpr (_i < size_) {
-      if (num_set_ == _i) {
-        using CurrentType =
-            std::remove_cvref_t<rfl::tuple_element_t<_i, TupleType>>;
-
-        if constexpr (_all_required ||
-                      is_required<CurrentType, _ignore_empty_containers>()) {
-          *_err = Error("Field " + std::to_string(_i) +
-                        " was required, but missing.");
-          return;
-        } else {
-          ::new (&(rfl::get<_i>(*tuple_))) CurrentType();
-          ++num_set_;
-        }
-      }
-      handle_missing_fields_impl<_i + 1>(_err);
-    }
-  }
+  void handle_missing_fields_impl(std::optional<Error>* _err) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <size_t _i = 0>
-  void read_impl(const InputVarType& _var, std::optional<Error>* _err) const {
-    if constexpr (_i < size_) {
-      if (num_set_ == _i) {
-        using CurrentType =
-            std::remove_cvref_t<rfl::tuple_element_t<_i, TupleType>>;
-
-        auto res = Parser<R, W, CurrentType, ProcessorsType>::read(*r_, _var);
-
-        if (res) {
-          move_to(&(rfl::get<_i>(*tuple_)), &(*res));
-          ++num_set_;
-        } else {
-          std::stringstream stream;
-          stream << "Failed to parse field " << _i << ": "
-                 << res.error().what();
-          *_err = Error(stream.str());
-        }
-        return;
-      }
-      read_impl<_i + 1>(_var, _err);
-    } else {
-      std::stringstream stream;
-      stream << "Expected " << size_ << " fields, but got at least one more.";
-      *_err = Error(stream.str());
-      return;
-    }
-  }
+  void read_impl(const InputVarType& _var, std::optional<Error>* _err) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class Target, class Source>
-  void move_to(Target* _t, Source* _s) const {
-    if constexpr (std::is_const_v<Target>) {
-      return move_to(const_cast<std::remove_const_t<Target>*>(_t), _s);
-    } else if constexpr (!internal::is_array_v<Source> &&
-                         !std::is_array_v<Target>) {
-      ::new (_t) Target(std::move(*_s));
-    } else if constexpr (internal::is_array_v<Source>) {
-      for (size_t i = 0; i < _s->arr_.size(); ++i) {
-        move_to(&((*_t)[i]), &(_s->arr_[i]));
-      }
-    } else {
-      for (size_t i = 0; i < _s->size(); ++i) {
-        move_to(&((*_t)[i]), &((*_s)[i]));
-      }
-    }
-  }
+  void move_to(Target* _t, Source* _s) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Indicates the last field that was set.

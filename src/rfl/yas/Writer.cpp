@@ -30,66 +30,35 @@ namespace rfl::yas {
 
 Writer::OutputArrayType Writer::add_array_to_map(
     const std::string_view& _name, const size_t _size,
-    OutputMapType* _parent) const noexcept {
-  add_string_view(_name);
-  (*_parent->ar) & _size;
-  return OutputArrayType{_parent->ar};
-}
+    OutputMapType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::add_array_to_union(
     const size_t _index, const size_t _size,
-    OutputUnionType* _parent) const noexcept {
-  (*_parent->ar) & _index;
-  (*_parent->ar) & _size;
-  return OutputArrayType{_parent->ar};
-}
+    OutputUnionType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputMapType Writer::add_map_to_map(
     const std::string_view& _name, const size_t _size,
-    OutputMapType* _parent) const noexcept {
-  add_string_view(_name);
-  (*_parent->ar) & _size;
-  return OutputMapType{_parent->ar};
-}
+    OutputMapType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputMapType Writer::add_map_to_union(
     const size_t _index, const size_t _size,
-    OutputUnionType* _parent) const noexcept {
-  (*_parent->ar) & _index;
-  (*_parent->ar) & _size;
-  return OutputMapType{_parent->ar};
-}
+    OutputUnionType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_map(
     const std::string_view& _name, const size_t,
-    OutputMapType* _parent) const noexcept {
-  add_string_view(_name);
-  return OutputObjectType{_parent->ar};
-}
+    OutputMapType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_union(
     const size_t _index, const size_t,
-    OutputUnionType* _parent) const noexcept {
-  (*_parent->ar) & _index;
-  return OutputObjectType{_parent->ar};
-}
+    OutputUnionType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputUnionType Writer::add_union_to_map(
-    const std::string_view& _name, OutputMapType* _parent) const noexcept {
-  add_string_view(_name);
-  return OutputUnionType{_parent->ar};
-}
+    const std::string_view& _name, OutputMapType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputUnionType Writer::add_union_to_union(
-    const size_t _index, OutputUnionType* _parent) const noexcept {
-  (*_parent->ar) & _index;
-  return OutputUnionType{_parent->ar};
-}
+    const size_t _index, OutputUnionType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputVarType Writer::add_null_to_union(
-    const size_t _index, OutputUnionType* _parent) const noexcept {
-  (*_parent->ar) & _index;
-  return OutputVarType{};
-}
+    const size_t _index, OutputUnionType* _parent) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::yas

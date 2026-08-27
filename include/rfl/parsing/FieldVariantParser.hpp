@@ -37,31 +37,7 @@ struct FieldVariantParser {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed field variant or an error.
    */
-  static ResultType read(const R& _r, const InputVarType& _var) noexcept {
-    static_assert(
-        internal::no_duplicate_field_names<rfl::Tuple<FieldTypes...>>(),
-        "Externally tagged variants cannot have duplicate field "
-        "names.");
-
-    const auto to_result = [&](const auto _obj) -> ResultType {
-      auto field_variant = std::optional<Result<FieldVariantType>>();
-      const auto reader =
-          FieldVariantReader<R, W, ProcessorsType, FieldTypes...>(
-              &_r, &field_variant);
-      auto err = _r.read_object(reader, _obj);
-      if (err) {
-        return error(*err);
-      }
-      if (!field_variant) {
-        return error(
-            "Could not parse: Expected the object to have "
-            "exactly one field, but found none.");
-      }
-      return std::move(*field_variant);
-    };
-
-    return _r.to_object(_var).and_then(to_result);
-  }
+  static ResultType read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a field variant to the output.
@@ -73,19 +49,7 @@ struct FieldVariantParser {
    */
   template <class P>
   static void write(const W& _w, const rfl::Variant<FieldTypes...>& _v,
-                    const P& _parent) {
-    static_assert(
-        internal::no_duplicate_field_names<rfl::Tuple<FieldTypes...>>(),
-        "Externally tagged variants cannot have duplicate field "
-        "names.");
-
-    _v.visit([&](const auto& _field) {
-      const auto named_tuple = make_named_tuple(internal::to_ptr_field(_field));
-      using NamedTupleType = std::remove_cvref_t<decltype(named_tuple)>;
-      Parser<R, W, NamedTupleType, ProcessorsType>::write(_w, named_tuple,
-                                                          _parent);
-    });
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the field variant.
@@ -94,20 +58,12 @@ struct FieldVariantParser {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return schema::Type{schema::Type::AnyOf{
-        .types_ = std::vector<schema::Type>(
-            {one_field_to_type<FieldTypes>(_definitions)...})}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class FieldType>
   static schema::Type one_field_to_type(
-      std::map<std::string, schema::Type>* _definitions) noexcept {
-    using NamedTupleType = NamedTuple<std::remove_cvref_t<FieldType>>;
-    return Parser<R, W, NamedTupleType, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 }  // namespace rfl::parsing
 

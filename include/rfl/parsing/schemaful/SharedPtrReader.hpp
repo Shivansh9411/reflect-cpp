@@ -21,13 +21,7 @@ struct SharedPtrReader {
    */
   static Result<std::shared_ptr<T>> read(
       const R& _r, const size_t _index,
-      const typename R::InputVarType& _var) noexcept {
-    if (_index == 1) {
-      return std::shared_ptr<T>();
-    }
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-        .transform([](T&& _t) { return std::make_shared<T>(std::move(_t)); });
-  }
+      const typename R::InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing::schemaful

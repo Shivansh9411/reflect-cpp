@@ -26,33 +26,19 @@ struct ArrowBuildersType<NamedTuple<FieldTypes...>, _s> {
    * @brief Returns the data types for the fields in the named tuple.
    * @return An array of shared pointers to the data types.
    */
-  static auto data_types() {
-    return [&]<size_t... _is>(std::integer_sequence<size_t, _is...>) {
-      return std::array<std::shared_ptr<arrow::DataType>,
-                        sizeof...(FieldTypes)>(
-          {ArrowTypes<typename FieldTypes::Type, _s>::data_type()...});
-    }(std::make_integer_sequence<size_t, sizeof...(FieldTypes)>());
-  }
+  static auto data_types() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Creates the builders for the fields in the named tuple.
    * @return A tuple of arrow builders.
    */
-  static Type make_builders() {
-    return Type(ArrowTypes<typename FieldTypes::Type, _s>::make_builder()...);
-  }
+  static Type make_builders() { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the arrow schema for the fields in the named tuple.
    * @return A shared pointer to the arrow schema.
    */
-  static auto schema() {
-    const auto fields =
-        std::vector<std::shared_ptr<arrow::Field>>({arrow::field(
-            typename FieldTypes::Name().str(),
-            ArrowTypes<typename FieldTypes::Type, _s>::data_type())...});
-    return arrow::schema(fields);
-  }
+  static auto schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -62,9 +48,7 @@ struct ArrowBuildersType<NamedTuple<FieldTypes...>, _s> {
  * @return A tuple of arrow builders.
  */
 template <class T, SerializationType _s>
-auto make_arrow_builders() {
-  return ArrowBuildersType<std::remove_cvref_t<T>, _s>::make_builders();
-}
+auto make_arrow_builders() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parsing::tabular
 

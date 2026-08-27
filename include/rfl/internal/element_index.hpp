@@ -6,23 +6,13 @@
 namespace rfl::internal {
 
 template <int _i, class T>
-consteval int find_element_index() {
-  return -1;
-}
+consteval int find_element_index() { return {}; }
 
 template <int _i, class T, class Head, class... Tail>
-consteval int find_element_index() {
-  if constexpr (std::is_same_v<T, Head>) {
-    return _i;
-  } else {
-    return find_element_index<_i + 1, T, Tail...>();
-  }
-}
+consteval int find_element_index() { return {}; }
 
 template <class T, class... AlternativeTypes>
-consteval int element_index() {
-  return find_element_index<0, T, AlternativeTypes...>();
-}
+consteval int element_index() { return {}; }
 
 }  // namespace rfl::internal
 

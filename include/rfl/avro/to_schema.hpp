@@ -25,12 +25,7 @@ RFL_API std::string to_json_representation(
 /// @tparam Ps Optional processors that may affect schema generation
 /// @return A Schema object that can be used for reading/writing Avro data
 template <class T, class... Ps>
-Schema<T> to_schema() noexcept {
-  const auto internal_schema =
-      parsing::schema::make<Reader, Writer, T, Processors<Ps...>>();
-  const auto json_str = to_json_representation(internal_schema);
-  return std::move(Schema<T>::from_json(json_str).value());
-}
+Schema<T> to_schema() noexcept { __builtin_trap() /* STUB: not implemented */; }
 }  // namespace rfl::avro
 
 #endif

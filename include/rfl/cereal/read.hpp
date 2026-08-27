@@ -23,11 +23,7 @@ using InputVarType = Reader::InputVarType;
 /// @param _archive The Cereal input archive to read from
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(Reader::CerealArchive& _archive) {
-  const auto r = Reader();
-  auto var = InputVarType{&_archive};
-  return Parser<T, Processors<Ps...>>::read(r, var);
-}
+auto read(Reader::CerealArchive& _archive) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from raw bytes using Cereal portable binary format.
 /// Creates a memory stream and deserializes using Cereal.
@@ -38,16 +34,7 @@ auto read(Reader::CerealArchive& _archive) {
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ByteLike auto* _bytes, const size_t _size) {
-  try {
-    std::stringstream ss(
-        std::string(reinterpret_cast<const char*>(_bytes), _size));
-    ::cereal::PortableBinaryInputArchive archive(ss);
-    return read<T, Ps...>(archive);
-  } catch (std::exception& e) {
-    return error(std::string("Cereal read error: ") + e.what());
-  }
-}
+    const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a byte container using Cereal portable binary format.
 /// @tparam T The type to deserialize into
@@ -55,9 +42,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _bytes A contiguous container containing the Cereal binary data
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from an input stream using Cereal portable binary format.
 /// @tparam T The type to deserialize into
@@ -65,15 +50,7 @@ auto read(const concepts::ContiguousByteContainer auto& _bytes) {
 /// @param _stream The input stream to read from
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  try {
-    ::cereal::PortableBinaryInputArchive archive(_stream);
-    return read<T, Ps...>(archive);
-  } catch (std::exception& e) {
-    return Result<internal::wrap_in_rfl_array_t<T>>(
-        error(std::string("Cereal read error: ") + e.what()));
-  }
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::cereal
 

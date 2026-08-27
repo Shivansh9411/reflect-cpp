@@ -20,12 +20,7 @@ namespace rfl::parquet {
  * @return Result<T> The result of loading and deserializing the file contents.
  */
 template <class T, class... Ps>
-Result<T> load(const std::string& _fname) {
-  const auto read_bytes = [](const auto& _bytes) {
-    return read<T, Ps...>(_bytes);
-  };
-  return rfl::io::load_bytes(_fname).and_then(read_bytes);
-}
+Result<T> load(const std::string& _fname) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parquet
 

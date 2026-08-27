@@ -72,10 +72,7 @@ class Writer {
   OutputVarType null_as_root() const;
 
   template <class T>
-  OutputVarType value_as_root(const T& _var) const {
-    (*archive_)(_var);
-    return OutputVarType{};
-  }
+  OutputVarType value_as_root(const T& _var) const { __builtin_trap() /* STUB: not implemented */; }
 
   OutputArrayType add_array_to_array(const size_t _size,
                                      OutputArrayType* _parent) const;
@@ -131,33 +128,19 @@ class Writer {
                                      OutputUnionType* _parent) const;
 
   template <class T>
-  OutputVarType add_value_to_array(const T& _var, OutputArrayType*) const {
-    add_value(_var);
-    return OutputVarType{};
-  }
+  OutputVarType add_value_to_array(const T& _var, OutputArrayType*) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   OutputVarType add_value_to_map(const std::string_view& _name, const T& _var,
-                                 OutputMapType* _parent) const {
-    add_string_view(_name);
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                 OutputMapType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   OutputVarType add_value_to_object(const std::string_view& _name,
-                                    const T& _var, OutputObjectType*) const {
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                    const T& _var, OutputObjectType*) const { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
   OutputVarType add_value_to_union(const size_t _index, const T& _var,
-                                   OutputUnionType* _parent) const {
-    (*archive_)(_index);
-    add_value(_var);
-    return OutputVarType{};
-  }
+                                   OutputUnionType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
   OutputVarType add_null_to_array(OutputArrayType* _parent) const;
 
@@ -180,20 +163,7 @@ class Writer {
   void add_string_view(const std::string_view& _str) const;
 
   template <class T>
-  void add_value(const T& _var) const noexcept {
-    using Type = std::remove_cvref_t<T>;
-    if constexpr (internal::is_literal_v<Type>) {
-      add_value(_var.str());
-
-    } else if constexpr (std::is_same<Type, rfl::Bytestring>() ||
-                         std::is_same<Type, rfl::Vectorstring>()) {
-      (*archive_)(::cereal::make_size_tag(_var.size()));
-      (*archive_)(::cereal::binary_data(_var.data(), _var.size()));
-
-    } else {
-      (*archive_)(_var);
-    }
-  }
+  void add_value(const T& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   CerealArchive* archive_;

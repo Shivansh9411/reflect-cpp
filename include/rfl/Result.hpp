@@ -23,11 +23,11 @@ class Error {
 
   /// Constructs an error with a message (copy).
   /// @param _what The error message describing what went wrong
-  Error(const std::string& _what) : what_(_what) {}
+  Error(const std::string& _what) : what_(_what) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs an error with a message (move).
   /// @param _what The error message describing what went wrong (will be moved)
-  Error(std::string&& _what) : what_(std::move(_what)) {}
+  Error(std::string&& _what) : what_(std::move(_what)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Error() = default;
@@ -51,10 +51,10 @@ class Error {
   Error& operator=(Error&& _other) noexcept = default;
 
   /// Returns the error message, equivalent to .what() in std::exception.
-  const std::string& what() const& { return what_; }
+  const std::string& what() const& { __builtin_trap() /* STUB: not implemented */; }
   /// Moves the error message out of Error object and leaves what_ in a moved
   /// from state
-  std::string what() && { return std::move(what_); }
+  std::string what() && { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// Documents what went wrong
@@ -80,11 +80,11 @@ template <class E>
 struct Unexpected {
   /// Constructs an Unexpected object with the given error (perfect forwarding).
   /// @param _err The error to store in this Unexpected object.
-  Unexpected(E&& _err) : err_{std::forward<E>(_err)} {}
+  Unexpected(E&& _err) : err_{std::forward<E>(_err)} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs an Unexpected object with the given error (copy).
   /// @param _err The error to store in this Unexpected object (copy)
-  Unexpected(const E& _err) : err_{_err} {}
+  Unexpected(const E& _err) : err_{_err} { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _other The Unexpected object to move from
@@ -103,13 +103,13 @@ struct Unexpected {
   Unexpected& operator=(const Unexpected&) = default;
 
   /// Returns the error stored in this Unexpected object (const reference).
-  const E& error() const& { return err_; }
+  const E& error() const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the error stored in this Unexpected object (rvalue reference).
-  E&& error() && { return std::move(err_); }
+  E&& error() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the error stored in this Unexpected object (lvalue reference).
-  E& error() & { return err_; }
+  E& error() & { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   E err_;
@@ -130,42 +130,32 @@ class Result {
   using error_type = rfl::Error;
   /// @brief Constructs a successful Result holding a copy of the given value.
   /// @param _val The value to copy into the Result.
-  Result(const T& _val) : success_(true) { new (&get_t()) T(_val); }
+  Result(const T& _val) : success_(true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Constructs a successful Result by moving the given value.
   /// @param _val The value to move into the Result.
-  Result(T&& _val) noexcept : success_(true) {
-    new (&get_t()) T(std::move(_val));
-  }
+  Result(T&& _val) noexcept : success_(true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Constructs an unsuccessful Result holding a copy of the given
   /// error.
   /// @param _err The Unexpected error to copy into the Result.
-  Result(const Unexpected<Error>& _err) : success_(false) {
-    new (&get_err()) Error(_err.error());
-  }
+  Result(const Unexpected<Error>& _err) : success_(false) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Constructs an unsuccessful Result by moving the given error.
   /// @param _err The Unexpected error to move into the Result.
-  Result(Unexpected<Error>&& _err) : success_(false) {
-    new (&get_err()) Error(std::move(_err.error()));
-  }
+  Result(Unexpected<Error>&& _err) : success_(false) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move constructor. Transfers ownership of the value or error from
   /// another Result.
   /// @param _other The Result to move from. After the move, _other is in a
   /// valid but unspecified state.
-  Result(Result<T>&& _other) noexcept : success_(_other.success_) {
-    move_from_other(_other);
-  }
+  Result(Result<T>&& _other) noexcept : success_(_other.success_) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy constructor for Result.
   /// @param _other The other Result object to copy from.
   /// @details Copies the success state and the contained value (if any) from
   /// another Result of the same type.
-  Result(const Result<T>& _other) : success_(_other.success_) {
-    copy_from_other(_other);
-  }
+  Result(const Result<T>& _other) : success_(_other.success_) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move constructor template for Result from a convertible type.
   /// @tparam U The type of the value contained in the other Result.
@@ -176,11 +166,7 @@ class Result {
   /// the error is propagated to this Result.
   template <class U>
     requires std::is_convertible_v<U, T>
-  Result(Result<U>&& _other) : success_(_other && true) {
-    auto temp = std::forward<Result<U> >(_other).transform(
-        [](U&& _u) { return T(std::forward<U>(_u)); });
-    move_from_other(temp);
-  }
+  Result(Result<U>&& _other) : success_(_other && true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy constructor template for Result from a convertible type.
   /// @tparam U The type of the value contained in the other Result.
@@ -191,15 +177,12 @@ class Result {
   /// to this Result.
   template <class U>
     requires std::is_convertible_v<U, T>
-  Result(const Result<U>& _other) : success_(_other && true) {
-    auto temp = _other.transform([](const U& _u) { return T(_u); });
-    move_from_other(temp);
-  }
+  Result(const Result<U>& _other) : success_(_other && true) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Destructor for Result.
   /// @details Destroys the contained value (if any) and releases any resources
   /// held by the Result.
-  ~Result() { destroy(); }
+  ~Result() { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Monadic operation that applies a function to the contained value if
   /// the result is successful.
@@ -215,15 +198,7 @@ class Result {
   /// @return Result<U> The result of applying _f to the value, or propagating
   /// the error.
   template <class F>
-  auto and_then(const F& _f) && {
-    /// Result_U is expected to be of type Result<U>.
-    using Result_U = typename std::invoke_result<F, T>::type;
-    if (success_) {
-      return Result_U(_f(std::move(*this).get_t()));
-    } else {
-      return Result_U(std::move(*this).get_err());
-    }
-  }
+  auto and_then(const F& _f) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Monadic operation that applies a function to the contained value if
   /// the result is successful.
@@ -239,30 +214,22 @@ class Result {
   /// @return Result<U> The result of applying _f to the value, or propagating
   /// the error.
   template <class F>
-  auto and_then(const F& _f) const& {
-    /// Result_U is expected to be of type Result<U>.
-    using Result_U = typename std::invoke_result<F, T>::type;
-    if (success_) {
-      return Result_U(_f(get_t()));
-    } else {
-      return Result_U(get_err());
-    }
-  }
+  auto and_then(const F& _f) const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns true if the result contains a value, false otherwise.
-  operator bool() const noexcept { return success_; }
+  operator bool() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allows access to the underlying value. Careful: Will result in undefined
   /// behavior, if the result contains an error.
-  T&& operator*() && noexcept { return std::move(*this).get_t(); }
+  T&& operator*() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allows access to the underlying value. Careful: Will result in undefined
   /// behavior, if the result contains an error.
-  T& operator*() & noexcept { return get_t(); }
+  T& operator*() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Allows read access to the underlying value. Careful: Will result in
   /// undefined behavior, if the result contains an error.
-  const T& operator*() const& noexcept { return get_t(); }
+  const T& operator*() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy assignment operator.
   ///
@@ -273,15 +240,7 @@ class Result {
   ///
   /// @param _other The Result<T> object to copy from.
   /// @return Reference to this Result<T>.
-  Result<T>& operator=(const Result<T>& _other) {
-    if (this == &_other) {
-      return *this;
-    }
-    destroy();
-    success_ = _other.success_;
-    copy_from_other(_other);
-    return *this;
-  }
+  Result<T>& operator=(const Result<T>& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move assignment operator.
   ///
@@ -292,15 +251,7 @@ class Result {
   ///
   /// @param _other The Result<T> object to move from.
   /// @return Reference to this Result<T>.
-  Result<T>& operator=(Result<T>&& _other) noexcept {
-    if (this == &_other) {
-      return *this;
-    }
-    destroy();
-    success_ = _other.success_;
-    move_from_other(_other);
-    return *this;
-  }
+  Result<T>& operator=(Result<T>&& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Move assignment from Unexpected<Error>.
   ///
@@ -310,12 +261,7 @@ class Result {
   ///
   /// @param _err The Unexpected<Error> object to move the error from.
   /// @return Reference to this Result<T>.
-  Result<T>& operator=(Unexpected<Error>&& _err) noexcept {
-    destroy();
-    success_ = false;
-    new (&get_err()) Error(_err.error());
-    return *this;
-  }
+  Result<T>& operator=(Unexpected<Error>&& _err) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Copy assignment from Unexpected<Error>.
   ///
@@ -325,12 +271,7 @@ class Result {
   ///
   /// @param _err The Unexpected<Error> object to copy the error from.
   /// @return Reference to this Result<T>.
-  Result<T>& operator=(const Unexpected<Error>& _err) noexcept {
-    destroy();
-    success_ = false;
-    new (&get_err()) Error(_err.error());
-    return *this;
-  }
+  Result<T>& operator=(const Unexpected<Error>& _err) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Assigns the underlying object from another Result<U>.
   /// @tparam U The type of the value in the other Result.
@@ -341,14 +282,7 @@ class Result {
   /// to T, destroys the current value, and moves the result.
   template <class U>
     requires std::is_convertible_v<U, T>
-  auto& operator=(const Result<U>& _other) {
-    const auto to_t = [](const U& _u) -> T { return _u; };
-    auto temp = _other.transform(to_t);
-    destroy();
-    success_ = temp.success_;
-    move_from_other(temp);
-    return *this;
-  }
+  auto& operator=(const Result<U>& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Applies a recovery function if the Result is an error (rvalue
   /// overload).
@@ -360,13 +294,7 @@ class Result {
   /// Result is successful, it returns the value. If it contains an error, it
   /// calls the provided function with the error and returns its result.
   template <class F>
-  Result<T> or_else(const F& _f) && {
-    if (success_) {
-      return std::move(*this).get_t();
-    } else {
-      return _f(std::move(*this).get_err());
-    }
-  }
+  Result<T> or_else(const F& _f) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Applies a recovery function if the Result is an error (const lvalue
   /// overload).
@@ -378,13 +306,7 @@ class Result {
   /// Result is successful, it returns the value. If it contains an error, it
   /// calls the provided function with the error and returns its result.
   template <class F>
-  Result<T> or_else(const F& _f) const& {
-    if (success_) {
-      return get_t();
-    } else {
-      return _f(get_err());
-    }
-  }
+  Result<T> or_else(const F& _f) const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Applies a transformation function to the contained value if
   /// successful, moving the value.
@@ -396,15 +318,7 @@ class Result {
   /// @note This overload is for rvalue references (&&), so the contained value
   /// is moved.
   template <class F>
-  auto transform(const F& _f) && {
-    /// Result_U is expected to be of type Result<U>.
-    using U = std::invoke_result_t<F, T>;
-    if (success_) {
-      return rfl::Result<U>(_f(std::move(*this).get_t()));
-    } else {
-      return rfl::Result<U>(rfl::Unexpected(std::move(*this).get_err()));
-    }
-  }
+  auto transform(const F& _f) && { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Applies a transformation function to the contained value if
   /// successful, without moving the value.
@@ -416,15 +330,7 @@ class Result {
   /// @note This overload is for const lvalue references (const&), so the
   /// contained value is not moved.
   template <class F>
-  auto transform(const F& _f) const& {
-    /// Result_U is expected to be of type Result<U>.
-    using U = typename std::invoke_result<F, T>::type;
-    if (success_) {
-      return rfl::Result<U>(_f(get_t()));
-    } else {
-      return rfl::Result<U>(get_err());
-    }
-  }
+  auto transform(const F& _f) const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the value if the result does not contain an error.
   ///
@@ -438,13 +344,7 @@ class Result {
   ///
   /// @return T&& The contained value, moved from the result object.
   /// @throws std::runtime_error if the result contains an error.
-  T&& value() && {
-    if (success_) {
-      return std::move(*this).get_t();
-    } else {
-      throw std::runtime_error(get_err().what());
-    }
-  }
+  T&& value() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the value if the result does not contain an error.
   ///
@@ -457,13 +357,7 @@ class Result {
   ///
   /// @return T& Reference to the contained value.
   /// @throws std::runtime_error if the result contains an error.
-  T& value() & {
-    if (success_) {
-      return get_t();
-    } else {
-      throw std::runtime_error(get_err().what());
-    }
-  }
+  T& value() & { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the value if the result does not contain an error.
   ///
@@ -476,13 +370,7 @@ class Result {
   ///
   /// @return const T& Const reference to the contained value.
   /// @throws std::runtime_error if the result contains an error.
-  const T& value() const& {
-    if (success_) {
-      return get_t();
-    } else {
-      throw std::runtime_error(get_err().what());
-    }
-  }
+  const T& value() const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained value if present, otherwise returns the
   /// provided default value.
@@ -492,13 +380,7 @@ class Result {
   /// value.
   /// @note This overload is for rvalue-qualified objects and moves the
   /// contained value.
-  T value_or(T&& _default) && noexcept {
-    if (success_) {
-      return std::move(*this).get_t();
-    } else {
-      return std::forward<T>(_default);
-    }
-  }
+  T value_or(T&& _default) && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained value if present, otherwise returns the
   /// provided default value.
@@ -508,13 +390,7 @@ class Result {
   /// value.
   /// @note This overload is for const lvalue-qualified objects and copies the
   /// contained value.
-  T value_or(const T& _default) const& noexcept {
-    if (success_) {
-      return get_t();
-    } else {
-      return _default;
-    }
-  }
+  T value_or(const T& _default) const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained error if present, otherwise returns the
   /// provided default error.
@@ -525,13 +401,7 @@ class Result {
   /// @note This overload is for rvalue-qualified objects and moves the
   /// contained error.
   template <class G = rfl::Error>
-  rfl::Error error_or(G&& _default) && {
-    if (success_) {
-      return std::forward<G>(_default);
-    } else {
-      return std::move(*this).get_err();
-    }
-  }
+  rfl::Error error_or(G&& _default) && { __builtin_trap() /* STUB: not implemented */; }
 
   //  As specified by the standard :
   //  https://en.cppreference.com/w/cpp/utility/expected
@@ -546,54 +416,39 @@ class Result {
   /// @note This overload is for const lvalue-qualified objects and copies the
   /// contained error.
   template <class G = rfl::Error>
-  rfl::Error error_or(G&& _default) const& {
-    if (success_) {
-      return std::forward<G>(_default);
-    } else {
-      return get_err();
-    }
-  }
+  rfl::Error error_or(G&& _default) const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Checks whether the Expected contains a value.
   /// @return true if the Expected contains a value, false if it contains an
   /// error.
-  bool has_value() const noexcept { return success_; }
+  bool has_value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained error, moving it if present.
   /// @return The contained error, moved from the Expected.
   /// @throws std::runtime_error if the Expected contains a value instead of an
   /// error.
-  Error&& error() && {
-    if (success_) throw std::runtime_error("Expected does not contain value");
-    return std::move(*this).get_err();
-  }
+  Error&& error() && { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained error by reference.
   /// @return Reference to the contained error.
   /// @throws std::runtime_error if the Expected contains a value instead of an
   /// error.
-  Error& error() & {
-    if (success_) throw std::runtime_error("Expected does not contain value");
-    return get_err();
-  }
+  Error& error() & { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns the contained error by const reference.
   /// @return Const reference to the contained error.
   /// @throws std::runtime_error if the Expected contains a value instead of an
   /// error.
-  const Error& error() const& {
-    if (success_) throw std::runtime_error("Expected does not contain value");
-    return get_err();
-  }
+  const Error& error() const& { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Provides pointer-like access to the contained value.
   /// @return Pointer to the contained value of type T.
-  T* operator->() noexcept { return &get_t(); }
+  T* operator->() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Provides pointer-like access to the contained value (const
   /// overload).
   /// @return Const pointer to the contained value of type T.
-  const T* operator->() const noexcept { return &get_t(); }
+  const T* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Transforms the error contained in this Result using the provided
@@ -613,16 +468,7 @@ class Result {
    * original value.
    */
   template <class F>
-  rfl::Result<T> transform_error(F&& f) && {
-    static_assert(
-        std::is_same<std::invoke_result_t<F, rfl::Error>, rfl::Error>(),
-        "A function passed to transform_error must return an error.");
-    if (!has_value()) {
-      return rfl::Result<T>{std::invoke(f, std::move(*this).get_err())};
-    } else {
-      return rfl::Result<T>{std::move(*this).value()};
-    }
-  }
+  rfl::Result<T> transform_error(F&& f) && { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Transforms the error contained in this Result using the provided
@@ -642,84 +488,49 @@ class Result {
    * original value.
    */
   template <class F>
-  rfl::Result<T> transform_error(F&& f) const& {
-    static_assert(
-        std::is_same<std::invoke_result_t<F, rfl::Error>, rfl::Error>(),
-        "A function passed to transform_error must return an error.");
-    if (!has_value()) {
-      return rfl::Result<T>{std::invoke(f, get_err())};
-    } else {
-      return rfl::Result<T>{value()};
-    }
-  }
+  rfl::Result<T> transform_error(F&& f) const& { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// @brief Copies the value or error from another Result<T> instance.
   /// @param _other The other Result<T> to copy from.
   /// @details If this Result holds a value, constructs a new T from the other's
   /// value. Otherwise, constructs a new Error from the other's error.
-  void copy_from_other(const Result<T>& _other) {
-    if (success_) {
-      new (&get_t()) T(_other.get_t());
-    } else {
-      new (&get_err()) Error(_other.get_err());
-    }
-  }
+  void copy_from_other(const Result<T>& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Destroys the contained value or error.
   /// @details If this Result holds a value and T is destructible, calls the
   /// destructor for T. Otherwise, calls the destructor for Error.
-  void destroy() {
-    if (success_) {
-      if constexpr (std::is_destructible_v<std::remove_cv_t<T> >) {
-        get_t().~T();
-      }
-    } else {
-      get_err().~Error();
-    }
-  }
+  void destroy() { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained value as an rvalue reference.
   /// @return Rvalue reference to the contained T.
   /// @note Only call if this Result holds a value.
-  T&& get_t() && noexcept {
-    return std::move(*std::launder(reinterpret_cast<T*>(t_or_err_.data())));
-  }
+  T&& get_t() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained value as an lvalue reference.
   /// @return Lvalue reference to the contained T.
   /// @note Only call if this Result holds a value.
-  T& get_t() & noexcept {
-    return *std::launder(reinterpret_cast<T*>(t_or_err_.data()));
-  }
+  T& get_t() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained value as a const lvalue reference.
   /// @return Const lvalue reference to the contained T.
   /// @note Only call if this Result holds a value.
-  const T& get_t() const& noexcept {
-    return *std::launder(reinterpret_cast<const T*>(t_or_err_.data()));
-  }
+  const T& get_t() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained error as an rvalue reference.
   /// @return Rvalue reference to the contained Error.
   /// @note Only call if this Result holds an error.
-  Error&& get_err() && noexcept {
-    return std::move(*std::launder(reinterpret_cast<Error*>(t_or_err_.data())));
-  }
+  Error&& get_err() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained error as an lvalue reference.
   /// @return Lvalue reference to the contained Error.
   /// @note Only call if this Result holds an error.
-  Error& get_err() & noexcept {
-    return *std::launder(reinterpret_cast<Error*>(t_or_err_.data()));
-  }
+  Error& get_err() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Retrieves the contained error as a const lvalue reference.
   /// @return Const lvalue reference to the contained Error.
   /// @note Only call if this Result holds an error.
-  const Error& get_err() const& noexcept {
-    return *std::launder(reinterpret_cast<const Error*>(t_or_err_.data()));
-  }
+  const Error& get_err() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Moves the contents from another Result<T> instance.
   ///
@@ -732,13 +543,7 @@ class Result {
   /// @param _other Reference to another Result<T> to move from.
   /// @note After this operation, the state of _other is valid but unspecified.
   /// @note This function is noexcept and should not throw exceptions.
-  void move_from_other(Result<T>& _other) noexcept {
-    if (success_) {
-      new (&get_t()) T(std::move(_other.get_t()));
-    } else {
-      new (&get_err()) Error(std::move(_other.get_err()));
-    }
-  }
+  void move_from_other(Result<T>& _other) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Signifies whether this was a success.
   bool success_;
@@ -750,18 +555,12 @@ class Result {
 #endif
 
 /// Shorthand for unexpected error.
-inline Unexpected<Error> error(const std::string& _what) {
-  return Unexpected<Error>(Error(_what));
-}
+inline Unexpected<Error> error(const std::string& _what) { __builtin_trap() /* STUB: not implemented */; }
 
-inline Unexpected<Error> error(std::string&& _what) {
-  return Unexpected<Error>(Error(std::move(_what)));
-}
+inline Unexpected<Error> error(std::string&& _what) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Shorthand for unexpected error.
-inline Unexpected<Error> error(const Error& _err) {
-  return Unexpected<Error>(_err);
-}
+inline Unexpected<Error> error(const Error& _err) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 
@@ -771,31 +570,29 @@ class std::bad_expected_access<rfl::Error> : public bad_expected_access<void> {
  public:
   /// @brief Constructs a bad_expected_access exception with the given error.
   /// @param er The rfl::Error object to store in this exception.
-  explicit constexpr bad_expected_access(rfl::Error er) : err_(std::move(er)) {}
+  explicit constexpr bad_expected_access(rfl::Error er) : err_(std::move(er)) { }
 
   /// @brief Returns a C-string describing the error.
   /// @return A pointer to a null-terminated string with the error message.
   /// @note Overrides std::exception::what(). The string is owned by the
   /// underlying rfl::Error.
-  const char* what() const noexcept override { return err_.what().c_str(); }
+  const char* what() const noexcept override { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns a reference to the contained error object.
   /// @return Reference to the stored rfl::Error.
-  [[nodiscard]] rfl::Error& error() & noexcept { return err_; }
+  [[nodiscard]] rfl::Error& error() & noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Returns a const reference to the contained error object.
   /// @return Const reference to the stored rfl::Error.
-  [[nodiscard]] const rfl::Error& error() const& noexcept { return err_; }
+  [[nodiscard]] const rfl::Error& error() const& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Moves and returns the contained error object.
   /// @return Rvalue reference to the stored rfl::Error.
-  [[nodiscard]] rfl::Error&& error() && noexcept { return std::move(err_); }
+  [[nodiscard]] rfl::Error&& error() && noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Moves and returns the contained error object from a const rvalue.
   /// @return Const rvalue reference to the stored rfl::Error.
-  [[nodiscard]] const rfl::Error&& error() const&& noexcept {
-    return std::move(err_);
-  }
+  [[nodiscard]] const rfl::Error&& error() const&& noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   rfl::Error err_;

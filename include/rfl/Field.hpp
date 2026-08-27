@@ -28,11 +28,11 @@ struct Field {
 
   /// Constructs a Field from a const reference to the value.
   /// @param _value The value to store in the field
-  Field(const Type& _value) : value_(_value) {}
+  Field(const Type& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs a Field from an rvalue reference to the value.
   /// @param _value The value to store in the field (will be moved)
-  Field(Type&& _value) noexcept : value_(std::move(_value)) {}
+  Field(Type&& _value) noexcept : value_(std::move(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _field The field to move from
@@ -46,34 +46,34 @@ struct Field {
   /// @tparam U The type of the other field
   /// @param _field The field to copy from
   template <class U>
-  Field(const Field<_name, U>& _field) : value_(_field.get()) {}
+  Field(const Field<_name, U>& _field) : value_(_field.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor from a Field with the same name but different type.
   /// @tparam U The type of the other field
   /// @param _field The field to move from
   template <class U>
-  Field(Field<_name, U>&& _field) : value_(std::move(_field.get())) {}
+  Field(Field<_name, U>&& _field) : value_(std::move(_field.get())) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (copy).
   /// @tparam U Type convertible to the field's type
   /// @param _value The value to convert and store
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Field(const U& _value) : value_(_value) {}
+  Field(const U& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (move).
   /// @tparam U Type convertible to the field's type
   /// @param _value The value to convert and store (will be moved)
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Field(U&& _value) noexcept : value_(std::forward<U>(_value)) {}
+  Field(U&& _value) noexcept : value_(std::forward<U>(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a Field with compatible type.
   /// @tparam U Type convertible to the field's type
   /// @param _field The field to copy the value from
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Field(const Field<_name, U>& _field) : value_(_field.value()) {}
+  Field(const Field<_name, U>& _field) : value_(_field.value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object to its default value.
   /// This constructor allows using rfl::default_value to initialize fields.
@@ -81,7 +81,7 @@ struct Field {
   /// @param The default sentinel value
   template <class U = Type>
     requires std::is_default_constructible_v<U>
-  Field(const Default&) : value_(Type()) {}
+  Field(const Default&) : value_(Type()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Field() = default;
@@ -91,55 +91,49 @@ struct Field {
 
   /// Returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& get() const noexcept { return value_; }
+  const Type& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value.
   /// @return Reference to the stored value
-  Type& get() noexcept { return value_; }
+  Type& get() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator*() noexcept { return value_; }
+  Type& operator*() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator*() const noexcept { return value_; }
+  const Type& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the name of the field as a string_view.
   /// @return The field's name
-  constexpr static std::string_view name() { return name_.string_view(); }
+  constexpr static std::string_view name() { return {}; }
 
   /// Function call operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator()() noexcept { return value_; }
+  Type& operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator()() const noexcept { return value_; }
+  const Type& operator()() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value.
   /// @return Pointer to the stored value
-  Type* operator->() noexcept { return &value_; }
+  Type* operator->() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value (const).
   /// @return Const pointer to the stored value
-  const Type* operator->() const noexcept { return &value_; }
+  const Type* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value to the field.
   /// @param _value The value to assign
   /// @return Reference to this field
-  auto& operator=(const Type& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value to the field (move version).
   /// @param _value The value to assign (will be moved)
   /// @return Reference to this field
-  auto& operator=(Type&& _value) noexcept {
-    value_ = std::move(_value);
-    return *this;
-  }
+  auto& operator=(Type&& _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from any type convertible to the field's type.
   /// @tparam U Type convertible to the field's type
@@ -147,10 +141,7 @@ struct Field {
   /// @return Reference to this field
   template <class U>
     requires std::is_convertible_v<U, Type>
-  auto& operator=(const U& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const U& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the field to its default value using the Default sentinel.
   /// @tparam U The type (must be default constructible)
@@ -158,10 +149,7 @@ struct Field {
   /// @return Reference to this field
   template <class U = Type>
     requires std::is_default_constructible_v<U>
-  auto& operator=(const Default&) {
-    value_ = Type();
-    return *this;
-  }
+  auto& operator=(const Default&) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator.
   /// @param _field The field to copy from
@@ -178,43 +166,30 @@ struct Field {
   /// @param _field The field to copy the value from
   /// @return Reference to this field
   template <class U>
-  auto& operator=(const Field<_name, U>& _field) {
-    value_ = _field.get();
-    return *this;
-  }
+  auto& operator=(const Field<_name, U>& _field) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
   template <class U>
-  auto& operator=(Field<_name, U>&& _field) {
-    value_ = std::forward<T>(_field.value_);
-    return *this;
-  }
+  auto& operator=(Field<_name, U>&& _field) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
-  void set(const Type& _value) { value_ = _value; }
+  void set(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object.
-  void set(Type&& _value) { value_ = std::move(_value); }
+  void set(Type&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  Type& value() noexcept { return value_; }
+  Type& value() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying object.
-  const Type& value() const noexcept { return value_; }
+  const Type& value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The underlying value.
   Type value_;
 };
 
 template <internal::StringLiteral _name, class T>
-inline auto make_field(T&& _value) {
-  using T0 = std::remove_cvref_t<T>;
-  if constexpr (std::is_array_v<T0>) {
-    return Field<_name, T0>(internal::Array<T0>(std::forward<T>(_value)));
-  } else {
-    return Field<_name, T0>(std::forward<T>(_value));
-  }
-}
+inline auto make_field(T&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

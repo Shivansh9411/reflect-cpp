@@ -51,7 +51,7 @@ struct Reader {
   /// Always returns false for Boost.Serialization as it doesn't have a null concept.
   /// @param _var The archive variable (unused)
   /// @return Always false
-  bool is_empty(const InputVarType& /*_var*/) const noexcept { return false; }
+  bool is_empty(const InputVarType& /*_var*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a value from the Boost archive to a basic C++ type.
   /// Supports strings, booleans, floating-point numbers, integers, and literal types.
@@ -59,92 +59,33 @@ struct Reader {
   /// @param _var The archive variable containing the value
   /// @return A Result containing the converted value or an error
   template <class T>
-  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
-    try {
-      if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
-        std::string val;
-        *_var.ar >> val;
-        return val;
-      } else if constexpr (std::is_same<std::remove_cvref_t<T>, bool>()) {
-        bool val = false;
-        *_var.ar >> val;
-        return val;
-      } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
-        double val = 0.0;
-        *_var.ar >> val;
-        return static_cast<T>(val);
-      } else if constexpr (std::is_unsigned<std::remove_cvref_t<T>>()) {
-        std::uint64_t val = 0;
-        *_var.ar >> val;
-        return static_cast<T>(val);
-      } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
-        std::int64_t val = 0;
-        *_var.ar >> val;
-        return static_cast<T>(val);
-      } else if constexpr (internal::is_literal_v<T>) {
-        std::int64_t val = 0;
-        *_var.ar >> val;
-        return T::from_value(
-            static_cast<typename std::remove_cvref_t<T>::ValueType>(val));
-      } else {
-        static_assert(rfl::always_false_v<T>, "Unsupported type.");
-      }
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts an archive value to an array type.
   /// Reads the size first, then prepares to read array elements.
   /// @param _var The archive variable
   /// @return A Result containing an InputArrayType or an error
   rfl::Result<InputArrayType> to_array(
-      const InputVarType& _var) const noexcept {
-    try {
-      std::uint64_t size = 0;
-      *_var.ar >> size;
-      return InputArrayType{_var.ar, static_cast<size_t>(size)};
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts an archive value to an object type.
   /// Reads the size first, then prepares to read object fields.
   /// @param _var The archive variable
   /// @return A Result containing an InputObjectType or an error
   rfl::Result<InputObjectType> to_object(
-      const InputVarType& _var) const noexcept {
-    try {
-      std::uint64_t size = 0;
-      *_var.ar >> size;
-      return InputObjectType{_var.ar, static_cast<size_t>(size)};
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts an archive value to a map type.
   /// Reads the size first, then prepares to read key-value pairs.
   /// @param _var The archive variable
   /// @return A Result containing an InputMapType or an error
-  rfl::Result<InputMapType> to_map(const InputVarType& _var) const noexcept {
-    try {
-      std::uint64_t size = 0;
-      *_var.ar >> size;
-      return InputMapType{_var.ar, static_cast<size_t>(size)};
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+  rfl::Result<InputMapType> to_map(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts an archive value to a union (variant) type.
   /// @param _var The archive variable
   /// @return A Result containing an InputUnionType
   rfl::Result<InputUnionType> to_union(
-      const InputVarType& _var) const noexcept {
-    return InputUnionType{_var.ar};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all elements from an array using the provided array reader.
   /// @tparam ArrayReader The type of reader that processes individual array elements
@@ -153,16 +94,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ArrayReader>
   std::optional<Error> read_array(const ArrayReader& _array_reader,
-                                  const InputArrayType& _arr) const noexcept {
-    for (size_t i = 0; i < _arr.size; ++i) {
-      auto var = InputVarType{_arr.ar};
-      const auto err = _array_reader.read(var);
-      if (err) {
-        return err;
-      }
-    }
-    return std::nullopt;
-  }
+                                  const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all key-value pairs from a map using the provided map reader.
   /// Keys are read as strings from the archive.
@@ -172,19 +104,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class MapReader>
   std::optional<Error> read_map(const MapReader& _map_reader,
-                                const InputMapType& _map) const noexcept {
-    try {
-      for (size_t i = 0; i < _map.size; ++i) {
-        std::string key;
-        *_map.ar >> key;
-        auto var = InputVarType{_map.ar};
-        _map_reader.read(std::string_view(key), var);
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(e.what());
-    }
-  }
+                                const InputMapType& _map) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all fields from an object using the provided object reader.
   /// Fields are accessed by their index.
@@ -194,13 +114,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ObjectReader>
   std::optional<Error> read_object(const ObjectReader& _object_reader,
-                                   const InputObjectType& _obj) const noexcept {
-    for (size_t i = 0; i < _obj.size; ++i) {
-      auto var = InputVarType{_obj.ar};
-      _object_reader.read(static_cast<int>(i), var);
-    }
-    return std::nullopt;
-  }
+                                   const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads a union (variant) value and converts it to the appropriate variant type.
   /// Reads the discriminant first to determine which alternative is active.
@@ -210,16 +124,7 @@ struct Reader {
   /// @return A Result containing the variant or an error
   template <class VariantType, class UnionReaderType>
   rfl::Result<VariantType> read_union(
-      const InputUnionType& _union) const noexcept {
-    try {
-      std::uint64_t disc = 0;
-      *_union.ar >> disc;
-      auto var = InputVarType{_union.ar};
-      return UnionReaderType::read(*this, static_cast<size_t>(disc), var);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputUnionType& _union) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Custom constructors are not supported for Boost.Serialization.
   /// @tparam T The type to construct (unused)
@@ -227,9 +132,7 @@ struct Reader {
   /// @return Always returns an error
   template <class T>
   rfl::Result<T> use_custom_constructor(
-      const InputVarType& /*_var*/) const noexcept {
-    return rfl::error("Custom constructors are not supported.");
-  }
+      const InputVarType& /*_var*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::boost_serialization

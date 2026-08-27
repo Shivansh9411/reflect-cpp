@@ -73,27 +73,16 @@ struct Parser<boost_serialization::Reader<IArchive>,
 
   template <class U>
   static Result<internal::Skip<T, _skip_serialization, _skip_deserialization>>
-  read(const R&, const U&) noexcept {
-    static_assert(always_false_v<T>,
-                  "rfl::Skip is unsupported in Boost.Serialization.");
-    return error("Unsupported");
-  }
+  read(const R&, const U&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
   static void write(const W& /*_w*/,
                     const internal::Skip<T, _skip_serialization,
                                          _skip_deserialization>& /*_skip*/,
-                    const P& /*_parent*/) noexcept {
-    static_assert(always_false_v<P>,
-                  "rfl::Skip is unsupported in Boost.Serialization.");
-  }
+                    const P& /*_parent*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
-  static schema::Type to_schema(U* /*_definitions*/) {
-    static_assert(always_false_v<U>,
-                  "rfl::Skip is unsupported in Boost.Serialization.");
-    return schema::Type{};
-  }
+  static schema::Type to_schema(U* /*_definitions*/) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace parsing

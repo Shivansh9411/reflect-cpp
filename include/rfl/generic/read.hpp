@@ -17,10 +17,7 @@ namespace generic {
 /// @param _g The Generic value to parse
 /// @return A Result containing the deserialized object or an error
 template <class T, class... Ps>
-auto read(const Generic& _g) {
-  const auto r = Reader();
-  return Parser<T, Processors<Ps...>>::read(r, _g);
-}
+auto read(const Generic& _g) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace generic
 }  // namespace rfl

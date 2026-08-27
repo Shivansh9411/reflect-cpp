@@ -19,21 +19,7 @@ namespace rfl::parsing {
  */
 template <class TupleType, unsigned long _size, int _i>
 void call_destructor_on_one_tuple_element_if_necessary(const size_t _num_set,
-                                                       TupleType* _tup) {
-  using FieldType = tuple_element_t<_i, TupleType>;
-  using ValueType = std::remove_cv_t<std::remove_pointer_t<FieldType>>;
-  if constexpr (!std::is_array_v<ValueType> &&
-                std::is_destructible_v<ValueType>) {
-    if (_i < _num_set) {
-      rfl::get<_i>(*_tup).~ValueType();
-    }
-  } else if constexpr (std::is_array_v<ValueType>) {
-    if (_i < _num_set) {
-      auto ptr = rfl::get<_i>(*_tup);
-      call_destructor_on_array(sizeof(*ptr) / sizeof(**ptr), *ptr);
-    }
-  }
-}
+                                                       TupleType* _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /**
  * @brief Calls the destructors on the elements of a tuple, if necessary.
@@ -44,14 +30,7 @@ void call_destructor_on_one_tuple_element_if_necessary(const size_t _num_set,
  */
 template <class TupleType>
 void call_destructors_on_tuple_where_necessary(const size_t _num_set,
-                                               TupleType* _tup) {
-  [&]<int... is>(std::integer_sequence<int, is...>) {
-    (call_destructor_on_one_tuple_element_if_necessary<
-         TupleType, rfl::tuple_size_v<TupleType>, is>(_num_set, _tup),
-     ...);
-  }
-  (std::make_integer_sequence<int, rfl::tuple_size_v<TupleType>>());
-}
+                                               TupleType* _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parsing
 

@@ -26,29 +26,7 @@ struct ParserPtr {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed pointer or an error.
    */
-  static Result<T*> read(const R& _r, const InputVarType& _var) noexcept {
-    if constexpr (!internal::allow_raw_ptrs_v<ProcessorsType>) {
-      static_assert(
-          always_false_v<T>,
-          "Reading into raw pointers is dangerous and "
-          "therefore unsupported by default. "
-          "Please consider using std::unique_ptr, rfl::Box, "
-          "std::shared_ptr, "
-          "rfl::Ref or std::optional instead. "
-          "If you absolutely must use raw pointers, "
-          "you can pass the rfl::AllowRawPtrs processor. "
-          "Please note that it is then YOUR responsibility "
-          "to delete the allocated memory. Please also refer "
-          "to the related documentation (in the section on processors).");
-      return error("Unsupported.");
-    } else {
-      if (_r.is_empty(_var)) {
-        return nullptr;
-      }
-      return Parser<R, W, T, ProcessorsType>::read(_r, _var).transform(
-          [](T&& _t) { return new T(std::move(_t)); });
-    }
-  }
+  static Result<T*> read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a value from a raw pointer to the output.
@@ -59,14 +37,7 @@ struct ParserPtr {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const T* _ptr, const P& _parent) {
-    if (!_ptr) {
-      ParentType::add_null(_w, _parent);
-      return;
-    }
-    Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, *_ptr,
-                                                                _parent);
-  }
+  static void write(const W& _w, const T* _ptr, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the pointer.
@@ -75,10 +46,7 @@ struct ParserPtr {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::to_schema(
-        _definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

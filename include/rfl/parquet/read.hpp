@@ -22,35 +22,7 @@ namespace rfl::parquet {
 /// @return Result containing the parsed object or an error message.
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ByteLike auto* _bytes, const size_t _size) {
-  arrow::MemoryPool* pool = arrow::default_memory_pool();
-
-  const auto buffer = std::make_shared<arrow::Buffer>(
-      internal::ptr_cast<const uint8_t*>(_bytes), _size);
-
-  const auto input = std::make_shared<arrow::io::BufferReader>(buffer);
-
-  auto arrow_reader = ::parquet::arrow::OpenFile(input, pool);
-
-  if (!arrow_reader.ok()) {
-    return error(std::string("Could not generate the arrow reader: ") +
-                 arrow_reader.status().message());
-  }
-
-  const auto table_or = arrow_reader.ValueOrDie()->ReadTable();
-
-  if (!table_or.ok()) {
-    return error("Could not read table: " + table_or.status().message());
-  }
-
-  auto& table = table_or.ValueOrDie();
-
-  using ArrowReader = parsing::tabular::ArrowReader<
-      T, parsing::tabular::SerializationType::parquet, Ps...>;
-
-  return ArrowReader::make(table).and_then(
-      [](const auto& _r) { return _r.read(); });
-}
+    const concepts::ByteLike auto* _bytes, const size_t _size) { __builtin_trap() /* STUB: not implemented */; }
 
 /// @brief Parses an object from PARQUET using reflection.
 /// @tparam T The type to parse.
@@ -58,9 +30,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _bytes Contiguous byte container holding the PARQUET data.
 /// @return Result containing the parsed object or an error message.
 template <class T, class... Ps>
-auto read(const concepts::ContiguousByteContainer auto& _bytes) {
-  return read<T, Ps...>(_bytes.data(), _bytes.size());
-}
+auto read(const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// @brief Parses an object from a stream.
 /// @tparam T The type to parse.
@@ -68,11 +38,7 @@ auto read(const concepts::ContiguousByteContainer auto& _bytes) {
 /// @param _stream Input stream containing the PARQUET data.
 /// @return Result containing the parsed object or an error message.
 template <class T, class... Ps>
-auto read(std::istream& _stream) {
-  std::istreambuf_iterator<char> begin(_stream), end;
-  auto bytes = std::vector<char>(begin, end);
-  return read<T, Ps...>(bytes.data(), bytes.size());
-}
+auto read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::parquet
 

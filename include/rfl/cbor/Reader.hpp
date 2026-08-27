@@ -46,7 +46,7 @@ class Reader {
   using InputVarType = CBORInputVar;
 
   /// Constructs a new CBOR Reader.
-  Reader() {}
+  Reader() { __builtin_trap() /* STUB: not implemented */; }
 
   ~Reader() = default;
 
@@ -61,33 +61,19 @@ class Reader {
   /// @param _arr The CBOR array to read from
   /// @return Result containing the field value, or an error if index is out of bounds
   rfl::Result<InputVarType> get_field_from_array(
-      const size_t _idx, const InputArrayType& _arr) const noexcept {
-    if (_idx >= _arr.val_->size()) {
-      return error("Index out of range.");
-    }
-    return InputVarType{&_arr.val_->at(_idx)};
-  }
+      const size_t _idx, const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Retrieves a field from a CBOR object by name.
   /// @param _name The name of the field to retrieve
   /// @param _obj The CBOR object to read from
   /// @return Result containing the field value, or an error if field is not found
   rfl::Result<InputVarType> get_field_from_object(
-      const std::string& _name, const InputObjectType& _obj) const noexcept {
-    for (auto& kv : _obj.val_->object_range()) {
-      if (kv.key() == _name) {
-        return InputVarType{&kv.value()};
-      };
-    }
-    return error("Field name '" + _name + "' not found.");
-  }
+      const std::string& _name, const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Checks if a CBOR value is empty or null.
   /// @param _var The CBOR value to check
   /// @return true if the value is null, false otherwise
-  bool is_empty(const InputVarType& _var) const noexcept {
-    return _var.val_->is_null();
-  }
+  bool is_empty(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a CBOR value to a basic C++ type.
   /// Supports strings, bytesstrings, booleans, floating-point numbers, and integers.
@@ -95,78 +81,19 @@ class Reader {
   /// @param _var The CBOR value to convert
   /// @return Result containing the converted value, or an error if conversion fails
   template <class T>
-  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
-    if constexpr (std::is_same<std::remove_cvref_t<T>, std::string>()) {
-      if (!_var.val_->is_string()) {
-        return error("Could not cast to string.");
-      }
-      return _var.val_->as<std::string>();
-
-    } else if constexpr (std::is_same<std::remove_cvref_t<T>,
-                                      rfl::Bytestring>() ||
-                         std::is_same<std::remove_cvref_t<T>,
-                                      rfl::Vectorstring>()) {
-      using VectorType = std::remove_cvref_t<T>;
-      using ValueType = typename VectorType::value_type;
-      if (!_var.val_->is_byte_string()) {
-        if constexpr (std::is_same<std::remove_cvref_t<T>,
-                                      rfl::Bytestring>()) {
-          return error("Could not cast to bytestring.");
-        } else {
-          return error("Could not cast to vectorstring.");
-        }
-      }
-      const auto vec = _var.val_->as<std::vector<uint8_t>>();
-      const auto data = internal::ptr_cast<const ValueType*>(vec.data());
-      return VectorType(data, data + vec.size());
-
-    } else if constexpr (std::is_same<std::remove_cvref_t<T>, bool>()) {
-      if (!_var.val_->is_bool()) {
-        return error("Could not cast to boolean.");
-      }
-      return _var.val_->as<bool>();
-
-    } else if constexpr (std::is_floating_point<std::remove_cvref_t<T>>()) {
-      if (_var.val_->is_double()) {
-        return static_cast<T>(_var.val_->as<double>());
-      }
-      return error("Could not cast to double.");
-
-    } else if constexpr (std::is_integral<std::remove_cvref_t<T>>()) {
-      if (_var.val_->is_int64()) {
-        return static_cast<T>(_var.val_->as<int64_t>());
-      }
-      if (_var.val_->is_uint64()) {
-        return static_cast<T>(_var.val_->as<uint64_t>());
-      }
-      return error("Could not cast to integer.");
-
-    } else {
-      static_assert(rfl::always_false_v<T>, "Unsupported type.");
-    }
-  }
+  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a CBOR value to an array.
   /// @param _var The CBOR value to convert
   /// @return Result containing the array, or an error if value is not an array
   rfl::Result<InputArrayType> to_array(
-      const InputVarType& _var) const noexcept {
-    if (!_var.val_->is_array()) {
-      return error("Could not cast to an array.");
-    }
-    return InputArrayType{_var.val_};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a CBOR value to an object.
   /// @param _var The CBOR value to convert
   /// @return Result containing the object, or an error if value is not an object
   rfl::Result<InputObjectType> to_object(
-      const InputVarType& _var) const noexcept {
-    if (!_var.val_->is_object()) {
-      return error("Could not cast to an object.");
-    }
-    return InputObjectType{_var.val_};
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all elements from a CBOR array using a provided array reader.
   /// The array reader's read() method is called for each element in the array.
@@ -176,15 +103,7 @@ class Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ArrayReader>
   std::optional<Error> read_array(const ArrayReader& _array_reader,
-                                  const InputArrayType& _arr) const noexcept {
-    for (auto& val : _arr.val_->array_range()) {
-      const auto err = _array_reader.read(InputVarType{&val});
-      if (err) {
-        return err;
-      }
-    }
-    return std::nullopt;
-  }
+                                  const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all key-value pairs from a CBOR object using a provided object reader.
   /// The object reader's read() method is called for each key-value pair.
@@ -194,12 +113,7 @@ class Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ObjectReader>
   std::optional<Error> read_object(const ObjectReader& _object_reader,
-                                   const InputObjectType& _obj) const noexcept {
-    for (auto& kv : _obj.val_->object_range()) {
-      _object_reader.read(kv.key(), InputVarType{&kv.value()});
-    }
-    return std::nullopt;
-  }
+                                   const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Uses a type's custom constructor to deserialize from CBOR.
   /// Calls the type's static from_cbor_obj() method for custom deserialization logic.
@@ -208,13 +122,7 @@ class Reader {
   /// @return Result containing the constructed object, or an error if construction fails
   template <class T>
   rfl::Result<T> use_custom_constructor(
-      const InputVarType& _var) const noexcept {
-    try {
-      return T::from_cbor_obj(_var);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::cbor

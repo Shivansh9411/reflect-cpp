@@ -230,47 +230,35 @@ class RFL_API Generic {
 
 /// Casts the underlying value to an rfl::Generic::Array or returns an
 /// rfl::Error, if the underlying value is not an rfl::Generic::Array.
-inline Result<Generic::Array> to_array(const Generic& _g) noexcept {
-  return _g.to_array();
-}
+inline Result<Generic::Array> to_array(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to a boolean or returns an rfl::Error, if the
 /// underlying value is not a boolean.
-inline Result<bool> to_bool(const Generic& _g) noexcept { return _g.to_bool(); }
+inline Result<bool> to_bool(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to a double or returns an rfl::Error, if the
 /// underlying value is not a double.
-inline Result<double> to_double(const Generic& _g) noexcept {
-  return _g.to_double();
-}
+inline Result<double> to_double(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to an integer or returns an rfl::Error, if the
 /// underlying value is not an integer.
-inline Result<int> to_int(const Generic& _g) noexcept { return _g.to_int(); }
+inline Result<int> to_int(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to an int64 or returns an rfl::Error, if the
 /// underlying value is not an integer.
-inline Result<long> to_int64(const Generic& _g) noexcept {
-  return _g.to_int64();
-}
+inline Result<long> to_int64(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to an rfl::Generic::Object or returns an
 /// rfl::Error, if the underlying value is not an rfl::Generic::Object.
-inline Result<Generic::Object> to_object(const Generic& _g) noexcept {
-  return _g.to_object();
-}
+inline Result<Generic::Object> to_object(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to a double or returns an rfl::Error, if the
 /// underlying value is not a double.
-inline Result<std::nullopt_t> to_null(const Generic& _g) noexcept {
-  return _g.to_null();
-}
+inline Result<std::nullopt_t> to_null(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 /// Casts the underlying value to a string or returns an rfl::Error, if the
 /// underlying value is not a string.
-inline Result<std::string> to_string(const Generic& _g) noexcept {
-  return _g.to_string();
-}
+inline Result<std::string> to_string(const Generic& _g) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

@@ -16,13 +16,7 @@ namespace rfl::env {
 /// @tparam Ps Variadic list of additional processors to apply during parsing.
 /// @param _obj The object to serialize.
 template <class... Ps>
-void write(const auto& _obj) {
-  using T = std::remove_cvref_t<decltype(_obj)>;
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer();
-  Parser<T, Processors<Ps..., ToAllCaps>>::write(w, _obj,
-                                                 typename ParentType::Root{});
-}
+void write(const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::env
 

@@ -35,10 +35,7 @@ struct ParserAtomicFlag {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const std::atomic_flag& _a, const P& _parent) {
-    Parser<R, W, bool, ProcessorsType>::write(
-        _w, _a.test(std::memory_order_relaxed), _parent);
-  }
+  static void write(const W& _w, const std::atomic_flag& _a, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the atomic_flag.
@@ -47,10 +44,7 @@ struct ParserAtomicFlag {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return schema::Type{
-        Parser<R, W, bool, ProcessorsType>::to_schema(_definitions)};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

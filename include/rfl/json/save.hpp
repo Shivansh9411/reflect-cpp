@@ -25,12 +25,7 @@ namespace json {
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
 Result<Nothing> save(const std::string& _fname, const auto& _obj,
-                     const yyjson_write_flag _flag = 0) {
-  const auto write_func = [_flag](const auto& _obj_ref, auto& _stream) -> auto& {
-    return write<Ps...>(_obj_ref, _stream, _flag);
-  };
-  return rfl::io::save_string(_fname, _obj, write_func);
-}
+                     const yyjson_write_flag _flag = 0) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace json
 }  // namespace rfl

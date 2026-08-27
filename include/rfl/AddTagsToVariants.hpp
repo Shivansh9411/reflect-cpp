@@ -14,9 +14,7 @@ struct AddTagsToVariants {
   /// @param _named_tuple The named tuple representing the struct's fields
   /// @return The unmodified named tuple
   template <class StructType>
-  static auto process(auto&& _named_tuple) {
-    return _named_tuple;
-  }
+  static auto process(auto&& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// This is a "fake" processor - it doesn't do much in itself, but its
@@ -30,9 +28,7 @@ struct AddNamespacedTagsToVariants {
   /// @param _named_tuple The named tuple representing the struct's fields
   /// @return The unmodified named tuple
   template <class StructType>
-  static auto process(auto&& _named_tuple) {
-    return _named_tuple;
-  }
+  static auto process(auto&& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

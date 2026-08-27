@@ -36,32 +36,7 @@ struct ParserEnum {
    * @param _var The input variable to read from.
    * @return A Result containing the parsed enum or an error.
    */
-  static Result<T> read(const R& _r, const InputVarType& _var) noexcept {
-    if constexpr (internal::has_read_reflector<T>) {
-      const auto wrap_in_t = [](auto&& _named_tuple) -> Result<T> {
-        try {
-          using NT = decltype(_named_tuple);
-          return Reflector<T>::to(std::forward<NT>(_named_tuple));
-        } catch (std::exception& e) {
-          return error(e.what());
-        }
-      };
-      return Parser<R, W, typename Reflector<T>::ReflType,
-                    ProcessorsType>::read(_r, _var)
-          .and_then(wrap_in_t);
-
-    } else if constexpr (internal::underlying_enums_v<ProcessorsType> ||
-                         schemaful::IsSchemafulReader<R>) {
-      static_assert(enchantum::ScopedEnum<T>,
-                    "The enum must be a scoped enum in order to retrieve "
-                    "the underlying value.");
-      return _r.template to_basic_type<std::underlying_type_t<T>>(_var)
-          .transform([](const auto _val) { return static_cast<T>(_val); });
-    } else {
-      return _r.template to_basic_type<std::string>(_var).and_then(
-          rfl::string_to_enum<T>);
-    }
-  }
+  static Result<T> read(const R& _r, const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes an enum to the output.
@@ -72,19 +47,7 @@ struct ParserEnum {
    * @param _parent The parent object.
    */
   template <class P>
-  static void write(const W& _w, const T& _var, const P& _parent) {
-    if constexpr (internal::has_write_reflector<T>) {
-      Parser<R, W, typename Reflector<T>::ReflType, ProcessorsType>::write(
-          _w, Reflector<T>::from(_var), _parent);
-    } else if constexpr (internal::underlying_enums_v<ProcessorsType> ||
-                         schemaful::IsSchemafulWriter<W>) {
-      const auto val = static_cast<std::underlying_type_t<T>>(_var);
-      ParentType::add_value(_w, val, _parent);
-    } else {
-      const auto str = rfl::enum_to_string(_var);
-      ParentType::add_value(_w, str, _parent);
-    }
-  }
+  static void write(const W& _w, const T& _var, const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the enum.
@@ -93,58 +56,16 @@ struct ParserEnum {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    using U = std::remove_cvref_t<T>;
-    if constexpr (internal::has_read_reflector<U> ||
-                  internal::has_write_reflector<U>) {
-      return make_reference<U>(_definitions);
-    } else {
-      return make_enum<U>(_definitions);
-    }
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   template <class U>
   static schema::Type make_enum(
-      std::map<std::string, schema::Type>* _definitions) {
-    using Type = schema::Type;
-    if constexpr (internal::underlying_enums_v<ProcessorsType> ||
-                  schemaful::IsSchemafulReader<R>) {
-      return Type{Type::Integer{}};
-    } else if constexpr (enchantum::is_bitflag<U>) {
-      return Type{Type::String{}};
-    } else if constexpr (config::enum_descriptions<U>::has_descriptions) {
-      // Generate DescribedLiteral for enums with descriptions
-      auto described = Type::DescribedLiteral{};
-      constexpr auto enumerators = get_enumerator_array<U>();
-      for (const auto& [name, value] : enumerators) {
-        auto desc = config::enum_descriptions<U>::get(value);
-        described.values_.push_back(
-            Type::DescribedLiteral::ValueWithDescription{
-                .value_ = std::string(name),
-                .description_ = std::string(desc)});
-      }
-      return Type{std::move(described)};
-    } else {
-      return Parser<
-          R, W,
-          typename decltype(internal::enums::get_enum_names<U>())::Literal,
-          ProcessorsType>::to_schema(_definitions);
-    }
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
   static schema::Type make_reference(
-      std::map<std::string, schema::Type>* _definitions) {
-    using Type = schema::Type;
-    const auto name = make_type_name<U>();
-
-    if (_definitions->find(name) == _definitions->end()) {
-      (*_definitions)[name] = Parser<R, W, typename Reflector<U>::ReflType,
-                                     ProcessorsType>::to_schema(_definitions);
-    }
-    return Type{Type::Reference{name}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

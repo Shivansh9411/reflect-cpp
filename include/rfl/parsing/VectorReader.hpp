@@ -24,7 +24,7 @@ class VectorReader {
    * @param _r The reader to use.
    * @param _vec The vector to read into.
    */
-  VectorReader(const R* _r, VecType* _vec) : r_(_r), vec_(_vec) {}
+  VectorReader(const R* _r, VecType* _vec) : r_(_r), vec_(_vec) { __builtin_trap() /* STUB: not implemented */; }
 
   ~VectorReader() = default;
 
@@ -34,40 +34,10 @@ class VectorReader {
    * @param _var The input variable to read from.
    * @return An optional error.
    */
-  std::optional<Error> read(const InputVarType& _var) const {
-    const auto parse = [this](const InputVarType& _var) {
-      if constexpr (is_map_like_v<VecType>) {
-        return get_pair(_var);
-      } else {
-        return Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(*r_,
-                                                                          _var);
-      }
-    };
-
-    const auto insert = [this](auto&& _var) -> std::optional<Error> {
-      if constexpr (is_map_like_v<VecType> || is_set_like_v<VecType>) {
-        vec_->insert(std::move(_var));
-      } else {
-        vec_->emplace_back(std::move(_var));
-      }
-      return std::nullopt;
-    };
-    auto res = parse(_var).transform(insert);
-    if (res) {
-      return std::nullopt;
-    } else {
-      return res.error();
-    }
-    // return parse(_var).transform(insert).error();
-  }
+  std::optional<Error> read(const InputVarType& _var) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
-  auto get_pair(const auto& _var) const {
-    using K = std::remove_cvref_t<typename T::first_type>;
-    using V = std::remove_cvref_t<typename T::second_type>;
-    return Parser<R, W, std::remove_cvref_t<std::pair<K, V>>,
-                  ProcessorsType>::read(*r_, _var);
-  }
+  auto get_pair(const auto& _var) const { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /// The underlying reader.

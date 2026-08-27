@@ -20,12 +20,7 @@ namespace rfl::csv {
 /// @return Result containing Nothing on success or an error message on failure
 template <class... Ps>
 Result<Nothing> save(const std::string& _fname, const auto& _obj,
-                     const Settings& _settings = Settings{}) {
-  const auto write_func = [&](const auto& _obj, auto& _stream) -> auto& {
-    return write<Ps...>(_obj, _stream, _settings);
-  };
-  return rfl::io::save_string(_fname, _obj, write_func);
-}
+                     const Settings& _settings = Settings{}) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::csv
 

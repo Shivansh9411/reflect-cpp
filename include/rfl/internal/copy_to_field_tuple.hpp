@@ -7,10 +7,7 @@ namespace rfl {
 namespace internal {
 
 template <class T>
-auto copy_to_field_tuple(const T& _t) {
-  auto t = _t;
-  return move_to_field_tuple(std::move(t));
-}
+auto copy_to_field_tuple(const T& _t) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace internal
 }  // namespace rfl

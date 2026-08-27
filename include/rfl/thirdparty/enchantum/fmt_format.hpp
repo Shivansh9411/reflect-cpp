@@ -8,7 +8,5 @@ template<enchantum::Enum E>
 struct fmt::formatter<E> : fmt::formatter<string_view> {
   template<typename FmtContext>
   constexpr auto format(const E e, FmtContext& ctx) const
-  {
-    return fmt::formatter<string_view>::format(enchantum::details::format(e), ctx);
-  }
+  { return {}; }
 };

@@ -15,21 +15,15 @@ class Schema {
  public:
   using Type = std::remove_cvref_t<T>;
 
-  Schema(const std::string& _str) : impl_(Ref<SchemaImpl>::make(_str)) {}
+  Schema(const std::string& _str) : impl_(Ref<SchemaImpl>::make(_str)) { __builtin_trap() /* STUB: not implemented */; }
 
-  static Result<Schema<T>> from_string(const std::string& _str) noexcept {
-    try {
-      return Schema<T>(_str);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+  static Result<Schema<T>> from_string(const std::string& _str) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The string used to create this schema.
-  const std::string& str() const { return impl_->str(); }
+  const std::string& str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// The struct schema used to generate new values.
-  const capnp::ParsedSchema& value() const { return impl_->value(); };
+  const capnp::ParsedSchema& value() const { __builtin_trap() /* STUB: not implemented */; };
 
  private:
   /// We are using the "pimpl"-pattern

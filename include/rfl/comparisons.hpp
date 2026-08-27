@@ -19,16 +19,7 @@ struct EqualTo {
   /// compile-time threshold. If not, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value != threshold) {
-      std::stringstream stream;
-      stream << "Value expected to be equal to " << threshold << ", but got "
-             << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -37,14 +28,7 @@ struct EqualTo {
   /// @details This function creates a schema object that encodes the equality
   /// constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::EqualTo{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto _threshold>
@@ -58,16 +42,7 @@ struct Minimum {
   /// compile-time threshold. If not, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value < threshold) {
-      std::stringstream stream;
-      stream << "Value expected to be greater than or equal to " << threshold
-             << ", but got " << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -76,14 +51,7 @@ struct Minimum {
   /// @details This function creates a schema object that encodes the minimum
   /// value constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::Minimum{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto _threshold>
@@ -97,16 +65,7 @@ struct ExclusiveMinimum {
   /// the compile-time threshold. If not, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value <= threshold) {
-      std::stringstream stream;
-      stream << "Value expected to be greater than " << threshold
-             << ", but got " << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -115,14 +74,7 @@ struct ExclusiveMinimum {
   /// @details This function creates a schema object that encodes the exclusive
   /// minimum value constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::ExclusiveMinimum{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto _threshold>
@@ -136,16 +88,7 @@ struct Maximum {
   /// compile-time threshold. If not, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value > threshold) {
-      std::stringstream stream;
-      stream << "Value expected to be less than or equal to " << threshold
-             << ", but got " << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -154,14 +97,7 @@ struct Maximum {
   /// @details This function creates a schema object that encodes the maximum
   /// value constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::Maximum{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto _threshold>
@@ -174,16 +110,7 @@ struct ExclusiveMaximum {
   /// compile-time threshold. If not, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value >= threshold) {
-      std::stringstream stream;
-      stream << "Value expected to be less than " << threshold << ", but got "
-             << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -192,14 +119,7 @@ struct ExclusiveMaximum {
   /// @details This function creates a schema object that encodes the exclusive
   /// maximum value constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::ExclusiveMaximum{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <auto _threshold>
@@ -212,16 +132,7 @@ struct NotEqualTo {
   /// compile-time threshold. If it is, it returns an error with a descriptive
   /// message.
   template <class T>
-  static Result<T> validate(T _value) noexcept {
-    constexpr auto threshold = static_cast<T>(_threshold);
-    if (_value == threshold) {
-      std::stringstream stream;
-      stream << "Value expected not to be equal to " << threshold
-             << ", but got " << _value << ".";
-      return error(stream.str());
-    }
-    return _value;
-  }
+  static Result<T> validate(T _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// @brief Converts the validation rule to a schema representation.
   /// @tparam T The type for which the schema is generated.
@@ -230,14 +141,7 @@ struct NotEqualTo {
   /// @details This function creates a schema object that encodes the
   /// not-equal-to constraint for serialization or documentation purposes.
   template <class T>
-  static parsing::schema::ValidationType to_schema() {
-    using ValidationType = parsing::schema::ValidationType;
-    const auto value =
-        std::is_floating_point_v<T>
-            ? rfl::Variant<double, int>(static_cast<double>(_threshold))
-            : rfl::Variant<double, int>(static_cast<int>(_threshold));
-    return ValidationType{ValidationType::NotEqualTo{.value_ = value}};
-  }
+  static parsing::schema::ValidationType to_schema() { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

@@ -24,14 +24,7 @@ class VariantReader {
    */
   static Result<VariantType> read(
       const R& _r, const size_t _index,
-      const typename R::InputVarType& _var) noexcept {
-    return [&]<size_t... _is>(std::integer_sequence<size_t, _is...>) {
-      Result<VariantType> result =
-          error("Could not parse union: Index out of bounds.");
-      (try_one_type<_is>(_r, _index, _var, &result), ...);
-      return result;
-    }(std::make_integer_sequence<size_t, sizeof...(AlternativeTypes)>());
-  }
+      const typename R::InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
  private:
   /**
@@ -46,15 +39,7 @@ class VariantReader {
   template <size_t _i>
   static void try_one_type(const R& _r, const size_t _index,
                            const typename R::InputVarType& _var,
-                           Result<VariantType>* _result) noexcept {
-    if (_index == _i) {
-      using T = internal::nth_element_t<_i, AlternativeTypes...>;
-      *_result =
-          Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::read(_r, _var)
-              .transform(
-                  [](auto&& _val) -> VariantType { return std::move(_val); });
-    }
-  }
+                           Result<VariantType>* _result) noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing::schemaful

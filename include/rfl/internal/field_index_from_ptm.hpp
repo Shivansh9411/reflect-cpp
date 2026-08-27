@@ -33,32 +33,7 @@ namespace rfl::internal {
 /// Returns size_t(-1) if no match is found, in which case callers must
 /// produce a static_assert.
 template <class T, auto FieldPtr, std::size_t... Is>
-consteval std::size_t field_index_from_ptm_impl(std::index_sequence<Is...>) {
-#ifdef _MSC_VER
-  static_assert(std::is_default_constructible_v<T>,
-                "On MSVC, Settings structs used with "
-                "rfl::Settings::with<&T::field>() must be "
-                "default-constructible (constexpr literal type).");
-  T obj{};
-  const void* target = static_cast<const void*>(&(obj.*FieldPtr));
-  std::size_t result = static_cast<std::size_t>(-1);
-  ((static_cast<const void*>(get_ith_field_ptr<T, static_cast<int>(Is)>(obj)) ==
-            target
-        ? (result = Is, true)
-        : false) ||
-   ...);
-  return result;
-#else
-  const void* target =
-      static_cast<const void*>(&(get_fake_object<T>().*FieldPtr));
-  std::size_t result = static_cast<std::size_t>(-1);
-  ((static_cast<const void*>(get_ith_field_from_fake_object<T, Is>()) == target
-        ? (result = Is, true)
-        : false) ||
-   ...);
-  return result;
-#endif
-}
+consteval std::size_t field_index_from_ptm_impl(std::index_sequence<Is...>) { return {}; }
 
 template <class T, auto FieldPtr>
 inline constexpr std::size_t field_index_v =
@@ -70,13 +45,7 @@ inline constexpr std::size_t field_index_v =
 /// pointer is wrapped in `Wrapper` because clang's parser of __PRETTY_FUNCTION__
 /// extracts the field name from the wrapper's type, not from the value.
 template <class T, std::size_t I>
-consteval auto fake_field_ptr_for_name_lookup() {
-#if defined(__clang__)
-  return wrap(get_ith_field_from_fake_object<T, static_cast<int>(I)>());
-#else
-  return get_ith_field_from_fake_object<T, static_cast<int>(I)>();
-#endif
-}
+consteval auto fake_field_ptr_for_name_lookup() { return {}; }
 
 }  // namespace rfl::internal
 

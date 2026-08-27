@@ -19,26 +19,14 @@ namespace rfl::cereal {
 /// @param _obj The object to serialize
 /// @param _archive The Cereal output archive to write to
 template <class T, class... Ps>
-void write(const T& _obj, Writer::CerealArchive& _archive) {
-  using ParentType = parsing::Parent<Writer>;
-  auto w = Writer(&_archive);
-  Parser<T, Processors<Ps...>>::write(w, _obj, typename ParentType::Root{});
-}
+void write(const T& _obj, Writer::CerealArchive& _archive) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Serializes an object to bytes using Cereal portable binary format.
 /// @tparam Ps Optional processors to apply during serialization
 /// @param _obj The object to serialize
 /// @return A vector of bytes containing the serialized data
 template <class... Ps>
-std::vector<char> write(const auto& _obj) {
-  std::stringstream ss;
-  {
-    ::cereal::PortableBinaryOutputArchive archive(ss);
-    write<std::remove_cvref_t<decltype(_obj)>, Ps...>(_obj, archive);
-  }
-  auto str = ss.str();
-  return std::vector<char>(str.begin(), str.end());
-}
+std::vector<char> write(const auto& _obj) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Writes an object to an output stream using Cereal portable binary format.
 /// @tparam Ps Optional processors to apply during serialization
@@ -46,11 +34,7 @@ std::vector<char> write(const auto& _obj) {
 /// @param _stream The output stream to write to
 /// @return The output stream (for chaining)
 template <class... Ps>
-std::ostream& write(const auto& _obj, std::ostream& _stream) {
-  ::cereal::PortableBinaryOutputArchive archive(_stream);
-  write<std::remove_cvref_t<decltype(_obj)>, Ps...>(_obj, archive);
-  return _stream;
-}
+std::ostream& write(const auto& _obj, std::ostream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::cereal
 

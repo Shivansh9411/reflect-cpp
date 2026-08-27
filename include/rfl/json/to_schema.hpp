@@ -35,12 +35,7 @@ RFL_API std::string to_schema_internal_schema(
 /// Returns the JSON schema for a class.
 template <class T, class... Ps>
 std::string to_schema(const yyjson_write_flag _flag = 0,
-                      const std::string& comment = "") {
-  using P = Processors<Ps...>;
-  const auto internal_schema = parsing::schema::make<Reader, Writer, T, P>();
-  return to_schema_internal_schema(internal_schema, _flag,
-                                   internal::default_if_missing_v<P>, comment);
-}
+                      const std::string& comment = "") { __builtin_trap() /* STUB: not implemented */; }
 }  // namespace rfl::json
 
 #endif

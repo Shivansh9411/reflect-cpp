@@ -25,11 +25,11 @@ struct Hex {
   using ReflectionType = std::string;
 
   /// Default constructor - initializes to zero.
-  Hex() : value_(0) {}
+  Hex() : value_(0) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from the underlying integer value.
   /// @param _value The integer value to wrap
-  Hex(const Type& _value) : value_(_value) {}
+  Hex(const Type& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _other The Hex to move from
@@ -43,84 +43,79 @@ struct Hex {
   /// @tparam U Type compatible with T
   /// @param _other The Hex to copy the value from
   template <class U>
-  Hex(const Hex<U>& _other) : value_(_other.get()) {}
+  Hex(const Hex<U>& _other) : value_(_other.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor from Hex with compatible type.
   /// @tparam U Type compatible with T
   /// @param _other The Hex to move the value from
   template <class U>
-  Hex(Hex<U>&& _other) : value_(_other.get()) {}
+  Hex(Hex<U>&& _other) : value_(_other.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (copy).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Hex(const U& _value) : value_(_value) {}
+  Hex(const U& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (move).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store (will be moved)
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Hex(U&& _value) noexcept : value_(std::forward<U>(_value)) {}
+  Hex(U&& _value) noexcept : value_(std::forward<U>(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a Hex with compatible type.
   /// @tparam U Type convertible to T
   /// @param _other The Hex to copy the value from
   template <class U>
     requires std::is_convertible_v<U, Type>
-  Hex(const Hex<U>& _other) : value_(_other.value()) {}
+  Hex(const Hex<U>& _other) : value_(_other.value()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a hexadecimal string representation.
   /// Parses strings like "1a2b" or "0x1A2B" into the corresponding integer value.
   /// @param _str The hexadecimal string to parse (e.g., "ff" or "0xFF")
-  Hex(const std::string& _str) {
-    std::istringstream(_str) >> std::hex >> value_;
-  }
+  Hex(const std::string& _str) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Hex() = default;
 
   /// Returns the underlying integer value.
   /// @return Const reference to the stored value
-  const Type& get() const noexcept { return value_; }
+  const Type& get() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying integer value.
   /// @return Reference to the stored value
-  Type& get() noexcept { return value_; }
+  Type& get() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator*() noexcept { return value_; }
+  Type& operator*() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Dereference operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator*() const noexcept { return value_; }
+  const Type& operator*() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator()() noexcept { return value_; }
+  Type& operator()() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator()() const noexcept { return value_; }
+  const Type& operator()() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value.
   /// @return Pointer to the stored value
-  Type* operator->() noexcept { return &value_; }
+  Type* operator->() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value (const).
   /// @return Const pointer to the stored value
-  const Type* operator->() const noexcept { return &value_; }
+  const Type* operator->() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new integer value.
   /// @param _value The value to assign
   /// @return Reference to this Hex
-  auto& operator=(const Type& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from any type convertible to the underlying type.
   /// @tparam U Type convertible to T
@@ -128,10 +123,7 @@ struct Hex {
   /// @return Reference to this Hex
   template <class U>
     requires std::is_convertible_v<U, Type>
-  auto& operator=(const U& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const U& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator.
   /// @param _other The Hex to copy from
@@ -148,10 +140,7 @@ struct Hex {
   /// @param _other The Hex to copy the value from
   /// @return Reference to this Hex
   template <class U>
-  auto& operator=(const Hex<U>& _other) {
-    value_ = _other.get();
-    return *this;
-  }
+  auto& operator=(const Hex<U>& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from a hexadecimal string representation.
   /// Parses strings like "1a2b" or "0x1A2B" into the corresponding integer value.
@@ -159,45 +148,35 @@ struct Hex {
   /// @param _str The hexadecimal string to parse
   /// @return Reference to this Hex
   template <class U>
-  auto& operator=(const std::string& _str) {
-    std::istringstream(_str) >> std::hex >> value_;
-    return *this;
-  }
+  auto& operator=(const std::string& _str) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from another Hex with compatible type (move).
   /// @tparam U Type compatible with T
   /// @param _other The Hex to move the value from
   /// @return Reference to this Hex
   template <class U>
-  auto& operator=(Hex<U>&& _other) {
-    value_ = std::move(_other.value_);
-    return *this;
-  }
+  auto& operator=(Hex<U>&& _other) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the value as a hexadecimal string for serialization.
   /// Converts the integer to hex string representation (e.g., "ff").
   /// @return The hexadecimal string representation
-  std::string reflection() const {
-    std::stringstream stream;
-    stream << std::hex << value_;
-    return stream.str();
-  }
+  std::string reflection() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets the integer value.
   /// @param _value The value to set
-  void set(const Type& _value) { value_ = _value; }
+  void set(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the value as a hexadecimal string, alias for .reflection().
   /// @return The hexadecimal string representation
-  std::string str() const { return reflection(); }
+  std::string str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying integer value.
   /// @return Reference to the stored value
-  Type& value() noexcept { return value_; }
+  Type& value() noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying integer value (const).
   /// @return Const reference to the stored value
-  const Type& value() const noexcept { return value_; }
+  const Type& value() const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The underlying integer value.
   Type value_;

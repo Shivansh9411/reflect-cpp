@@ -22,9 +22,7 @@ struct Processors<> {
   /// @param _named_tuple The named tuple to process
   /// @return The unmodified named tuple
   template <class T, class NamedTupleType>
-  static auto process(NamedTupleType&& _named_tuple) {
-    return std::forward<NamedTupleType>(_named_tuple);
-  }
+  static auto process(NamedTupleType&& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /// Recursive case: applies Head processor, then recursively applies Tail processors.
@@ -36,10 +34,7 @@ struct Processors<Head, Tail...> {
   /// @param _named_tuple The named tuple to process
   /// @return The transformed named tuple after all processors have been applied
   template <class T, class NamedTupleType>
-  static auto process(NamedTupleType&& _named_tuple) {
-    return Processors<Tail...>::template process<T>(
-        Head::template process<T>(std::move(_named_tuple)));
-  }
+  static auto process(NamedTupleType&& _named_tuple) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl

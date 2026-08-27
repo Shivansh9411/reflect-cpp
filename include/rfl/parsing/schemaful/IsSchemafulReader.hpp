@@ -19,7 +19,7 @@ using MockVariantType = std::variant<std::string, int>;
  */
 template <class R>
 struct MockMapReader {
-  void read(const std::string_view&, typename R::InputVarType&) const {}
+  void read(const std::string_view&, typename R::InputVarType&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -29,7 +29,7 @@ struct MockMapReader {
  */
 template <class R>
 struct MockObjectReader {
-  void read(const int, typename R::InputVarType&) const {}
+  void read(const int, typename R::InputVarType&) const { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**
@@ -40,9 +40,7 @@ struct MockObjectReader {
 template <class R>
 struct MockUnionReader {
   static rfl::Result<MockVariantType> read(const R&, const size_t,
-                                           typename R::InputVarType&) {
-    return error("This is a mock type.");
-  }
+                                           typename R::InputVarType&) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 /**

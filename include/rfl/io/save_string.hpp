@@ -11,20 +11,7 @@ namespace io {
 
 template <class T, class WriteFunction>
 Result<Nothing> save_string(const std::string& _fname, const T& _obj,
-                            const WriteFunction& _write) {
-  try {
-    std::ofstream outfile;
-    outfile.open(_fname);
-    if (!outfile.is_open()) {
-      return error("Unable to open file '" + _fname + "' for writing.");
-    }
-    _write(_obj, outfile);
-    outfile.close();
-  } catch (std::exception& e) {
-    return error(e.what());
-  }
-  return Nothing{};
-}
+                            const WriteFunction& _write) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace io
 }  // namespace rfl

@@ -8,40 +8,27 @@ namespace rfl {
 
 /// Gets a field by index.
 template <int _index, class NamedTupleType>
-inline auto& get(NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get<_index>(_tup);
-}
+inline auto& get(NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Gets a field by name.
 template <internal::StringLiteral _field_name, class NamedTupleType>
-inline auto& get(NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get<_field_name>(_tup);
-}
+inline auto& get(NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Gets a field by the field type.
 template <class Field, class NamedTupleType>
-inline auto& get(NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get<Field>(_tup);
-}
+inline auto& get(NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Gets a field by index.
 template <int _index, class NamedTupleType>
-inline const auto& get(const NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get_const<_index>(_tup);
-}
+inline const auto& get(const NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Gets a field by name.
 template <internal::StringLiteral _field_name, class NamedTupleType>
-inline const auto& get(const NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get_const<_field_name>(
-      _tup);
-}
+inline const auto& get(const NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Gets a field by the field type.
 template <class Field, class NamedTupleType>
-inline const auto& get(const NamedTupleType& _tup) {
-  return internal::Getter<NamedTupleType>::template get_const<Field>(_tup);
-}
+inline const auto& get(const NamedTupleType& _tup) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl
 

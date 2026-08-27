@@ -16,20 +16,10 @@ namespace rfl::internal {
 /// Returns the name of the i-th field of T as a string_view, using the same
 /// fake-object name-lookup path that to_named_tuple uses.
 template <class T, std::size_t I>
-consteval std::string_view field_name_at() {
-  return get_field_name_str_view<T,
-                                 fake_field_ptr_for_name_lookup<T, I>()>();
-}
+consteval std::string_view field_name_at() { return {}; }
 
 template <class T, StringLiteral Name, std::size_t... Is>
-consteval std::size_t field_index_by_name_impl(std::index_sequence<Is...>) {
-  std::size_t result = static_cast<std::size_t>(-1);
-  ((field_name_at<T, Is>() == Name.string_view()
-        ? (result = Is, true)
-        : false) ||
-   ...);
-  return result;
-}
+consteval std::size_t field_index_by_name_impl(std::index_sequence<Is...>) { return {}; }
 
 /// Finds the index of the field with the given Name in T. Returns size_t(-1)
 /// if no field with that name exists; callers must produce a static_assert.

@@ -63,32 +63,7 @@ struct Reader {
   /// @param _var The Cereal archive variable containing the value
   /// @return A Result containing the converted value or an error
   template <class T>
-  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept {
-    try {
-      if constexpr (internal::is_literal_v<T>) {
-        std::string str;
-        (*_var.archive_)(str);
-        return std::remove_cvref_t<T>::from_string(str);
-
-      } else if constexpr (std::is_same<std::remove_cvref_t<T>,
-                                        rfl::Bytestring>() ||
-                           std::is_same<std::remove_cvref_t<T>,
-                                        rfl::Vectorstring>()) {
-        size_t size;
-        (*_var.archive_)(::cereal::make_size_tag(size));
-        std::remove_cvref_t<T> result(size);
-        (*_var.archive_)(::cereal::binary_data(result.data(), size));
-        return result;
-
-      } else {
-        T value;
-        (*_var.archive_)(value);
-        return value;
-      }
-    } catch (std::exception& e) {
-      return error(std::string("Cereal read error: ") + e.what());
-    }
-  }
+  rfl::Result<T> to_basic_type(const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Converts a Cereal archive value to an array type.
   /// Reads the size tag first, then prepares to read array elements.
@@ -122,21 +97,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ArrayReader>
   std::optional<Error> read_array(const ArrayReader& _array_reader,
-                                  const InputArrayType& _arr) const noexcept {
-    try {
-      size_t size;
-      (*_arr.archive_)(::cereal::make_size_tag(size));
-      for (size_t i = 0; i < size; ++i) {
-        const auto err = _array_reader.read(InputVarType{_arr.archive_});
-        if (err) {
-          return err;
-        }
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("Cereal array read error: ") + e.what());
-    }
-  }
+                                  const InputArrayType& _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all key-value pairs from a Cereal map using the provided map reader.
   /// Keys are stored as strings in the archive.
@@ -146,20 +107,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class MapReader>
   std::optional<Error> read_map(const MapReader& _map_reader,
-                                const InputMapType& _map) const noexcept {
-    try {
-      size_t size;
-      (*_map.archive_)(::cereal::make_size_tag(size));
-      for (size_t i = 0; i < size; ++i) {
-        std::string key;
-        (*_map.archive_)(key);
-        _map_reader.read(std::string_view(key), InputVarType{_map.archive_});
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("Cereal map read error: ") + e.what());
-    }
-  }
+                                const InputMapType& _map) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads all fields from a Cereal object using the provided object reader.
   /// Fields are read in declaration order by index.
@@ -169,16 +117,7 @@ struct Reader {
   /// @return std::nullopt on success, or an Error if reading fails
   template <class ObjectReader>
   std::optional<Error> read_object(const ObjectReader& _object_reader,
-                                   const InputObjectType& _obj) const noexcept {
-    try {
-      for (size_t i = 0; i < ObjectReader::size(); ++i) {
-        _object_reader.read(i, InputVarType{_obj.archive_});
-      }
-      return std::nullopt;
-    } catch (std::exception& e) {
-      return Error(std::string("Cereal object read error: ") + e.what());
-    }
-  }
+                                   const InputObjectType& _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Reads a union (variant) value and converts it to the appropriate variant type.
   /// Reads the discriminant index first to determine which alternative is active.
@@ -187,15 +126,7 @@ struct Reader {
   /// @param _union The Cereal union structure
   /// @return A Result containing the variant or an error
   template <class T, class UnionReader>
-  rfl::Result<T> read_union(const InputUnionType& _union) const noexcept {
-    try {
-      size_t index;
-      (*_union.archive_)(index);
-      return UnionReader::read(*this, index, InputVarType{_union.archive_});
-    } catch (std::exception& e) {
-      return error(std::string("Cereal union read error: ") + e.what());
-    }
-  }
+  rfl::Result<T> read_union(const InputUnionType& _union) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Uses a custom constructor to create an object from a Cereal archive value.
   /// The type T must provide a static method T::from_cereal_obj(InputVarType).
@@ -204,13 +135,7 @@ struct Reader {
   /// @return A Result containing the constructed object or an error
   template <class T>
   rfl::Result<T> use_custom_constructor(
-      const InputVarType& _var) const noexcept {
-    try {
-      return T::from_cereal_obj(_var);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+      const InputVarType& _var) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 };
 
 static_assert(parsing::schemaful::IsSchemafulReader<Reader>);

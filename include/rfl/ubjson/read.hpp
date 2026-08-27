@@ -27,15 +27,7 @@ using InputVarType = typename Reader::InputVarType;
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
 Result<internal::wrap_in_rfl_array_t<T>> read(
-    const concepts::ContiguousByteContainer auto& _bytes) {
-  auto result = jsoncons::ubjson::try_decode_ubjson<jsoncons::json>(_bytes);
-  if (result.has_value()) {
-    auto r = Reader();
-    return Parser<T, Processors<Ps...>>::read(r, InputVarType{&result.value()});
-  } else {
-    return rfl::error("Could not parse UBJSON: " + result.error().message());
-  }
-}
+    const concepts::ContiguousByteContainer auto& _bytes) { __builtin_trap() /* STUB: not implemented */; }
 
 /// Parses an object from a stream containing UBJSON data.
 /// Reads UBJSON binary data from the stream and constructs a C++ object.
@@ -44,15 +36,7 @@ Result<internal::wrap_in_rfl_array_t<T>> read(
 /// @param _stream The input stream containing UBJSON binary data
 /// @return Result containing either the parsed object (or array of objects) or an error message
 template <class T, class... Ps>
-Result<internal::wrap_in_rfl_array_t<T>> read(std::istream& _stream) {
-  auto result = jsoncons::ubjson::try_decode_ubjson<jsoncons::json>(_stream);
-  if (result.has_value()) {
-    auto r = Reader();
-    return Parser<T, Processors<Ps...>>::read(r, InputVarType{&result.value()});
-  } else {
-    return rfl::error("Could not parse UBJSON: " + result.error().message());
-  }
-}
+Result<internal::wrap_in_rfl_array_t<T>> read(std::istream& _stream) { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::ubjson
 

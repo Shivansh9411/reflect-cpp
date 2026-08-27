@@ -44,31 +44,7 @@ struct ParserArray {
    * @return A Result containing the parsed array or an error.
    */
   static Result<std::array<T, _size>> read(const R& _r,
-                                           const InputVarType& _var) noexcept {
-    const auto parse =
-        [&](const InputArrayType& _arr) -> Result<std::array<T, _size>> {
-      alignas(
-          std::array<T, _size>) unsigned char buf[sizeof(std::array<T, _size>)];
-      auto ptr = internal::ptr_cast<std::array<T, _size>*>(&buf);
-      const auto array_reader =
-          ArrayReader<R, W, ProcessorsType, T, _size>(&_r, ptr);
-      auto err = _r.read_array(array_reader, _arr);
-      if (err) {
-        call_destructors_on_array_where_necessary(array_reader.num_set(), ptr);
-        return error(*err);
-      }
-      err = array_reader.check_size();
-      if (err) {
-        call_destructors_on_array_where_necessary(array_reader.num_set(), ptr);
-        return error(*err);
-      }
-      auto result = Result<std::array<T, _size>>(std::move(*ptr));
-      call_destructors_on_array_where_necessary(array_reader.num_set(), ptr);
-      return result;
-    };
-
-    return _r.to_array(_var).and_then(parse);
-  }
+                                           const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a std::array to the output.
@@ -79,15 +55,7 @@ struct ParserArray {
    */
   template <class P>
   static void write(const W& _w, const std::array<T, _size>& _arr,
-                    const P& _parent) {
-    auto arr = ParentType::add_array(_w, _size, _parent);
-    const auto new_parent = typename ParentType::Array{&arr};
-    for (const auto& e : _arr) {
-      Parser<R, W, std::remove_cvref_t<T>, ProcessorsType>::write(_w, e,
-                                                                  new_parent);
-    }
-    _w.end_array(&arr);
-  }
+                    const P& _parent) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for std::array.
@@ -95,13 +63,7 @@ struct ParserArray {
    * @return The schema type for std::array.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    using U = std::remove_cvref_t<T>;
-    return schema::Type{schema::Type::FixedSizeTypedArray{
-        .size_ = _size,
-        .type_ = Ref<schema::Type>::make(
-            Parser<R, W, U, ProcessorsType>::to_schema(_definitions))}};
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

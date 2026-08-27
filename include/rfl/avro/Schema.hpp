@@ -14,24 +14,18 @@ class Schema {
   using Type = std::remove_cvref_t<T>;
 
   Schema(const std::string& _json_str)
-      : impl_(Ref<SchemaImpl>::make(_json_str)) {}
+      : impl_(Ref<SchemaImpl>::make(_json_str)) { __builtin_trap() /* STUB: not implemented */; }
 
-  static Result<Schema<T>> from_json(const std::string& _json_str) noexcept {
-    try {
-      return Schema<T>(_json_str);
-    } catch (std::exception& e) {
-      return error(e.what());
-    }
-  }
+  static Result<Schema<T>> from_json(const std::string& _json_str) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// The JSON string used to create this schema.
-  const std::string& json_str() const { return impl_->json_str(); }
+  const std::string& json_str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// The JSON string used to create this schema.
-  const std::string& str() const { return impl_->json_str(); }
+  const std::string& str() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// The interface used to create new values.
-  avro_value_iface_t* iface() const { return impl_->iface(); };
+  avro_value_iface_t* iface() const { __builtin_trap() /* STUB: not implemented */; };
 
  private:
   /// We are using the "pimpl"-pattern

@@ -52,25 +52,14 @@ template <class ProcessorsType>
   requires AreReaderAndWriter<capnproto::Reader, capnproto::Writer, Generic>
 struct Parser<capnproto::Reader, capnproto::Writer, Generic, ProcessorsType> {
   template <class T>
-  static Result<Generic> read(const capnproto::Reader&, const T&) noexcept {
-    static_assert(always_false_v<T>,
-                  "Generics are unsupported in Cap'n Proto.");
-    return error("Unsupported");
-  }
+  static Result<Generic> read(const capnproto::Reader&, const T&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
   static void write(const capnproto::Writer&, const Generic&,
-                    const P&) noexcept {
-    static_assert(always_false_v<P>,
-                  "Generics are unsupported in Cap'n Proto.");
-  }
+                    const P&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class T>
-  static schema::Type to_schema(T*) {
-    static_assert(always_false_v<T>,
-                  "Generics are unsupported in Cap'n Proto.");
-    return schema::Type{};
-  }
+  static schema::Type to_schema(T*) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 template <class T, bool _skip_serialization, bool _skip_deserialization,
@@ -86,27 +75,16 @@ struct Parser<capnproto::Reader, capnproto::Writer,
 
   template <class U>
   static Result<internal::Skip<T, _skip_serialization, _skip_deserialization>>
-  read(const R&, const U&) noexcept {
-    static_assert(always_false_v<T>,
-                  "rfl::Skip is unsupported in Cap'n Proto.");
-    return error("Unsupported");
-  }
+  read(const R&, const U&) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class P>
   static void write(const W& /*_w*/,
                     const internal::Skip<T, _skip_serialization,
                                          _skip_deserialization>& /*_skip*/,
-                    const P& /*_parent*/) noexcept {
-    static_assert(always_false_v<P>,
-                  "rfl::Skip is unsupported in Cap'n Proto.");
-  }
+                    const P& /*_parent*/) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   template <class U>
-  static schema::Type to_schema(U* /*_definitions*/) {
-    static_assert(always_false_v<U>,
-                  "rfl::Skip is unsupported in Cap'n Proto.");
-    return schema::Type{};
-  }
+  static schema::Type to_schema(U* /*_definitions*/) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace parsing

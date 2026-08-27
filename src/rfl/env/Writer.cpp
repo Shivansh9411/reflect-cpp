@@ -34,124 +34,38 @@ SOFTWARE.
 
 namespace rfl::env {
 
-int portable_setenv(const char* name, const char* value) {
-#ifdef _WIN32
-  return _putenv_s(name, value);
-#else
-  return setenv(name, value, 1);
-#endif
-}
+int portable_setenv(const char* name, const char* value) { __builtin_trap() /* STUB: not implemented */; }
 
-Writer::Writer() {}
+Writer::Writer() { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::array_as_root(
-    const size_t /*_size*/) const noexcept {
-  return OutputArrayType{.prefix = ""};
-}
+    const size_t /*_size*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::object_as_root(
-    const size_t /*_size*/) const noexcept {
-  return OutputObjectType{.prefix = ""};
-}
+    const size_t /*_size*/) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::add_array_to_array(
-    const size_t /*_size*/, OutputArrayType* _parent) const {
-  const auto arr =
-      OutputArrayType{.prefix = _parent->prefix +
-                                std::to_string(_parent->values->size()) + "_"};
-  _parent->values->emplace_back(arr);
-  return arr;
-}
+    const size_t /*_size*/, OutputArrayType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputArrayType Writer::add_array_to_object(
     const std::string_view& _name, const size_t /*_size*/,
-    OutputObjectType* _parent) const {
-  const auto arr =
-      OutputArrayType{.prefix = _parent->prefix + std::string(_name) + "_"};
-  _parent->fields->emplace(std::string(_name), arr);
-  return arr;
-}
+    OutputObjectType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_object(
     const std::string_view& _name, const size_t /*_size*/,
-    OutputObjectType* _parent) const {
-  const auto obj =
-      OutputObjectType{.prefix = _parent->prefix + std::string(_name) + "_"};
-  _parent->fields->emplace(std::string(_name), obj);
-  return obj;
-}
+    OutputObjectType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputObjectType Writer::add_object_to_array(
-    const size_t /*_size*/, OutputArrayType* _parent) const {
-  const auto obj =
-      OutputObjectType{.prefix = _parent->prefix +
-                                 std::to_string(_parent->values->size()) + "_"};
-  _parent->values->emplace_back(obj);
-  return obj;
-}
+    const size_t /*_size*/, OutputArrayType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputVarType Writer::add_null_to_array(
-    OutputArrayType* _parent) const {
-  const auto var = OutputVarType{};
-  _parent->values->emplace_back(var);
-  return var;
-}
+    OutputArrayType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
 Writer::OutputVarType Writer::add_null_to_object(
-    const std::string_view& _name, OutputObjectType* _parent) const {
-  const auto var = OutputVarType{};
-  _parent->fields->emplace(std::string(_name), var);
-  return var;
-}
+    const std::string_view& _name, OutputObjectType* _parent) const { __builtin_trap() /* STUB: not implemented */; }
 
-void Writer::end_array(OutputArrayType* _arr) const noexcept {
-  const auto& arr = *_arr;
-  for (size_t i = 0; i < arr.values->size(); ++i) {
-    const auto& value = (*arr.values)[i];
-    value.visit([&](const auto& _v) {
-      using T = std::remove_cvref_t<decltype(_v)>;
-      if constexpr (std::is_same_v<T, OutputVarType>) {
-        portable_setenv((arr.prefix + std::to_string(i)).c_str(),
-                        _v.value.c_str());
+void Writer::end_array(OutputArrayType* _arr) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
-      } else if constexpr (std::is_same_v<T, OutputArrayType>) {
-        // Do nothing for arrays, as end_array should have already
-        // processed their fields recursively.
-
-      } else if constexpr (std::is_same_v<T, OutputObjectType>) {
-        // Do nothing for objects, as end_object should have already
-        // processed their fields recursively.
-
-      } else {
-        static_assert(always_false_v<T>,
-                      "Unsupported type in OutputArrayType.");
-      }
-    });
-  }
-}
-
-void Writer::end_object(OutputObjectType* _obj) const noexcept {
-  const auto& obj = *_obj;
-  for (const auto& [key, value] : *obj.fields) {
-    value.visit([&, key](const auto& _v) {
-      using T = std::remove_cvref_t<decltype(_v)>;
-      if constexpr (std::is_same_v<T, OutputVarType>) {
-        portable_setenv((obj.prefix + key).c_str(), _v.value.c_str());
-
-      } else if constexpr (std::is_same_v<T, OutputArrayType>) {
-        // Do nothing for arrays, as end_array should have already
-        // processed their fields recursively.
-
-      } else if constexpr (std::is_same_v<T, OutputObjectType>) {
-        // Do nothing for objects, as end_object should have already
-        // processed their fields recursively.
-
-      } else {
-        static_assert(always_false_v<T>,
-                      "Unsupported type in OutputObjectType.");
-      }
-    });
-  }
-}
+void Writer::end_object(OutputObjectType* _obj) const noexcept { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::env

@@ -15,10 +15,10 @@ struct Array {
   using StdArrayType = to_std_array_t<T>;
 
   Array() = default;
-  Array(const StdArrayType& _arr) : arr_(_arr) {}
-  Array(StdArrayType&& _arr) : arr_(std::move(_arr)) {}
-  Array(const T& _arr) : arr_(to_std_array(_arr)) {}
-  Array(T&& _arr) : arr_(to_std_array(_arr)) {}
+  Array(const StdArrayType& _arr) : arr_(_arr) { __builtin_trap() /* STUB: not implemented */; }
+  Array(StdArrayType&& _arr) : arr_(std::move(_arr)) { __builtin_trap() /* STUB: not implemented */; }
+  Array(const T& _arr) : arr_(to_std_array(_arr)) { __builtin_trap() /* STUB: not implemented */; }
+  Array(T&& _arr) : arr_(to_std_array(_arr)) { __builtin_trap() /* STUB: not implemented */; }
 
   ~Array() = default;
 

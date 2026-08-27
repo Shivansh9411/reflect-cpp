@@ -316,28 +316,11 @@ struct length_value_t {
 	uint8_t length;
 };
 
-constexpr length_value_t length_and_value_of_utf8_code_point(uint8_t first_unit) noexcept {
-	if ((first_unit & 0b1000'0000) == 0b0000'0000) return {static_cast<uint32_t>(first_unit), 1};
-	else if ((first_unit & 0b1110'0000) == 0b1100'0000) return {static_cast<uint32_t>(first_unit & 0b0001'1111), 2};
-	else if ((first_unit & 0b1111'0000) == 0b1110'0000) return {static_cast<uint32_t>(first_unit & 0b0000'1111), 3};
-	else if ((first_unit & 0b1111'1000) == 0b1111'0000) return {static_cast<uint32_t>(first_unit & 0b0000'0111), 4};
-	else if ((first_unit & 0b1111'1100) == 0b1111'1000) return {static_cast<uint32_t>(first_unit & 0b0000'0011), 5};
-	else if ((first_unit & 0b1111'1100) == 0b1111'1100) return {static_cast<uint32_t>(first_unit & 0b0000'0001), 6};
-	else return {0, 0};
-}
+constexpr length_value_t length_and_value_of_utf8_code_point(uint8_t first_unit) noexcept { return {}; }
 
-constexpr char32_t value_of_trailing_utf8_code_point(uint8_t unit, bool & correct) noexcept {
-	if ((unit & 0b1100'0000) == 0b1000'0000) return unit & 0b0011'1111;
-	else {
-		correct = false;
-		return 0;
-	}
-}
+constexpr char32_t value_of_trailing_utf8_code_point(uint8_t unit, bool & correct) noexcept { return {}; }
 
-constexpr length_value_t length_and_value_of_utf16_code_point(uint16_t first_unit) noexcept {
-	if ((first_unit & 0b1111110000000000) == 0b1101'1000'0000'0000) return {static_cast<uint32_t>(first_unit & 0b0000001111111111), 2};
-	else return {first_unit, 1};
-}
+constexpr length_value_t length_and_value_of_utf16_code_point(uint16_t first_unit) noexcept { return {}; }
 
 struct construct_from_pointer_t { };
 
@@ -348,167 +331,33 @@ CTLL_EXPORT template <size_t N> struct fixed_string {
 	size_t real_size{0};
 	bool correct_flag{true};
 	
-	template <typename T> constexpr fixed_string(construct_from_pointer_t, const T * input) noexcept {
-		if constexpr (std::is_same_v<T, char>) {
-			#ifdef CTRE_STRING_IS_UTF8
-				size_t out{0};
-				for (size_t i{0}; i < N; ++i) {
-					length_value_t info = length_and_value_of_utf8_code_point(input[i]);
-					switch (info.length) {
-						case 6:
-							if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-							[[fallthrough]];
-						case 5:
-							if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-							[[fallthrough]];
-						case 4:
-							if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-							[[fallthrough]];
-						case 3:
-							if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-							[[fallthrough]];
-						case 2:
-							if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-							[[fallthrough]];
-						case 1:
-							content[out++] = static_cast<char32_t>(info.value);
-							real_size++;
-							break;
-						default:
-							correct_flag = false;
-							return;
-					}
-				}
-			#else
-				for (size_t i{0}; i < N; ++i) {
-					content[i] = static_cast<uint8_t>(input[i]);
-					real_size++;
-				}
-			#endif
-#if defined(__cpp_char8_t)
-		} else if constexpr (std::is_same_v<T, char8_t>) {
-			size_t out{0};
-			for (size_t i{0}; i < N; ++i) {
-				length_value_t info = length_and_value_of_utf8_code_point(input[i]);
-				switch (info.length) {
-					case 6:
-						if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-						[[fallthrough]];
-					case 5:
-						if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-						[[fallthrough]];
-					case 4:
-						if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-						[[fallthrough]];
-					case 3:
-						if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-						[[fallthrough]];
-					case 2:
-						if (++i < N) info.value = (info.value << 6) | value_of_trailing_utf8_code_point(input[i], correct_flag);
-						[[fallthrough]];
-					case 1:
-						content[out++] = static_cast<char32_t>(info.value);
-						real_size++;
-						break;
-					default:
-						correct_flag = false;
-						return;
-				}
-			}
-#endif
-		} else if constexpr (std::is_same_v<T, char16_t>) {
-			size_t out{0};
-			for (size_t i{0}; i < N; ++i) {
-				length_value_t info = length_and_value_of_utf16_code_point(input[i]);
-				if (info.length == 2) {
-					if (++i < N) {
-						if ((input[i] & 0b1111'1100'0000'0000) == 0b1101'1100'0000'0000) {
-							content[out++] = ((info.value << 10) | (input[i] & 0b0000'0011'1111'1111)) + 0x10000;
-						} else {
-							correct_flag = false;
-							break;
-						}
-					}
-				} else {
-					content[out++] = info.value;
-				}
-			}
-			real_size = out;
-		} else if constexpr (std::is_same_v<T, wchar_t> || std::is_same_v<T, char32_t>) {
-			for (size_t i{0}; i < N; ++i) {
-				content[i] = static_cast<char32_t>(input[i]);
-				real_size++;
-			}
-		}
-	}
+	template <typename T> constexpr fixed_string(construct_from_pointer_t, const T * input) noexcept { }
 	
 	template <typename T> constexpr fixed_string(const std::array<T, N> & in) noexcept: fixed_string{construct_from_pointer, in.data()} { }
 	template <typename T> constexpr fixed_string(const T (&input)[N+1]) noexcept: fixed_string{construct_from_pointer, input} { }
 	
-	constexpr fixed_string(const fixed_string & other) noexcept {
-		for (size_t i{0}; i < N; ++i) {
-			content[i] = other.content[i];
-		}
-		real_size = other.real_size;
-		correct_flag = other.correct_flag;
-	}
-	constexpr bool correct() const noexcept {
-		return correct_flag;
-	}
-	constexpr size_t size() const noexcept {
-		return real_size;
-	}
-	constexpr const char32_t * begin() const noexcept {
-		return content;
-	}
-	constexpr const char32_t * end() const noexcept {
-		return content + size();
-	}
-	constexpr char32_t operator[](size_t i) const noexcept {
-		return content[i];
-	}
-	template <size_t M> constexpr bool is_same_as(const fixed_string<M> & rhs) const noexcept {
-		if (real_size != rhs.size()) return false;
-		for (size_t i{0}; i != real_size; ++i) {
-			if (content[i] != rhs[i]) return false;
-		}
-		return true;
-	}
-	constexpr operator std::basic_string_view<char32_t>() const noexcept {
-		return std::basic_string_view<char32_t>{content, size()};
-	}
+	constexpr fixed_string(const fixed_string & other) noexcept { }
+	constexpr bool correct() const noexcept { return {}; }
+	constexpr size_t size() const noexcept { return {}; }
+	constexpr const char32_t * begin() const noexcept { return {}; }
+	constexpr const char32_t * end() const noexcept { return {}; }
+	constexpr char32_t operator[](size_t i) const noexcept { return {}; }
+	template <size_t M> constexpr bool is_same_as(const fixed_string<M> & rhs) const noexcept { return {}; }
+	constexpr operator std::basic_string_view<char32_t>() const noexcept { return {}; }
 };
 
 template <> class fixed_string<0> {
 	static constexpr char32_t empty[1] = {0};
 public:
-	template <typename T> constexpr fixed_string(const T *) noexcept {
-		
-	}
-	constexpr fixed_string(std::initializer_list<char32_t>) noexcept {
-		
-	}
-	constexpr fixed_string(const fixed_string &) noexcept {
-			
-	}
-	constexpr bool correct() const noexcept {
-		return true;
-	}
-	constexpr size_t size() const noexcept {
-		return 0;
-	}
-	constexpr const char32_t * begin() const noexcept {
-		return empty;
-	}
-	constexpr const char32_t * end() const noexcept {
-		return empty + size();
-	}
-	constexpr char32_t operator[](size_t) const noexcept {
-		return 0;
-	}
-	constexpr operator std::basic_string_view<char32_t>() const noexcept {
-		return std::basic_string_view<char32_t>{empty, 0};
-	}
+	template <typename T> constexpr fixed_string(const T *) noexcept { }
+	constexpr fixed_string(std::initializer_list<char32_t>) noexcept { }
+	constexpr fixed_string(const fixed_string &) noexcept { }
+	constexpr bool correct() const noexcept { return {}; }
+	constexpr size_t size() const noexcept { return {}; }
+	constexpr const char32_t * begin() const noexcept { return {}; }
+	constexpr const char32_t * end() const noexcept { return {}; }
+	constexpr char32_t operator[](size_t) const noexcept { return {}; }
+	constexpr operator std::basic_string_view<char32_t>() const noexcept { return {}; }
 };
 
 template <typename CharT, size_t N> fixed_string(const CharT (&)[N]) -> fixed_string<N-1>;
@@ -532,12 +381,12 @@ struct _nothing { };
 using empty_list = list<>;
 
 // calculate size of list content
-template <typename... Ts> constexpr auto size(list<Ts...>) noexcept { return sizeof...(Ts); }
+template <typename... Ts> constexpr auto size(list<Ts...>) noexcept { return {}; }
 
 	
 // check if the list is empty
-template <typename... Ts> constexpr bool empty(list<Ts...>) noexcept { return false; }
-constexpr bool empty(empty_list) { return true; }
+template <typename... Ts> constexpr bool empty(list<Ts...>) noexcept { return {}; }
+constexpr bool empty(empty_list) { return {}; }
 
 // concat two lists together left to right
 template <typename... As, typename... Bs> constexpr auto concat(list<As...>, list<Bs...>) noexcept -> list<As..., Bs...> { return {}; }
@@ -568,9 +417,7 @@ template <typename T> struct rotate_item {
 	template <typename... Ts> friend constexpr auto operator+(list<Ts...>, rotate_item<T>) noexcept -> list<T, Ts...> { return {}; }
 };
 
-template <typename... Ts> constexpr auto rotate(list<Ts...>) -> decltype((list<>{} + ... + rotate_item<Ts>{})) {
-	return {};
-}
+template <typename... Ts> constexpr auto rotate(list<Ts...>) -> decltype((list<>{} + ... + rotate_item<Ts>{})) { return {}; }
 
 // set operations
 template <typename T> struct item_matcher {
@@ -581,28 +428,17 @@ template <typename T> struct item_matcher {
 		template <typename... Ts> friend constexpr auto operator+(list<Ts...>, wrapper<Y>) -> list<Ts...,Y>;
 	};
 
-	static constexpr auto check(T) { return std::true_type{}; }
-	static constexpr auto check(...) { return std::false_type{}; }
-	static constexpr auto select(T) { return not_selected{}; }
-	template <typename Y> static constexpr auto select(Y) { return wrapper<Y>{}; }
+	static constexpr auto check(T) { return {}; }
+	static constexpr auto check(...) { return {}; }
+	static constexpr auto select(T) { return {}; }
+	template <typename Y> static constexpr auto select(Y) { return {}; }
 };
 
-template <typename T, typename... Ts> constexpr bool exists_in(T, list<Ts...>) noexcept {
-	return (item_matcher<T>::check(Ts{}) || ... || false);
-}
+template <typename T, typename... Ts> constexpr bool exists_in(T, list<Ts...>) noexcept { return {}; }
 
-template <typename T, typename... Ts> constexpr auto add_item(T item, list<Ts...> l) noexcept {
-	if constexpr (exists_in(item, l)) {
-		return l;
-	} else {
-		return list<Ts..., T>{};
-	}
-}
+template <typename T, typename... Ts> constexpr auto add_item(T item, list<Ts...> l) noexcept { return {}; }
 
-template <typename T, typename... Ts> constexpr auto remove_item(T, list<Ts...>) noexcept {
-	item_matcher<T> matcher;
-	return decltype((list<>{} + ... + matcher.select(Ts{}))){};
-}
+template <typename T, typename... Ts> constexpr auto remove_item(T, list<Ts...>) noexcept { return {}; }
 
 }
 
@@ -631,8 +467,8 @@ struct empty_stack_symbol {};
 template <typename... Ts> using push = list<Ts...>;
 
 // accept/reject type for controlling output of LL1 machine
-struct accept { constexpr explicit operator bool() noexcept { return true; } };
-struct reject { constexpr explicit operator bool() noexcept { return false; } };
+struct accept { constexpr explicit operator bool() noexcept { return {}; } };
+struct reject { constexpr explicit operator bool() noexcept { return {}; } };
 
 // action type, every action item in grammar must inherit from
 struct action { 
@@ -651,9 +487,7 @@ template <typename... Ts> constexpr auto push_front(epsilon, list<Ts...>) -> lis
 
 template <typename... As, typename... Bs> constexpr auto push_front(list<As...>, list<Bs...>) -> list<As..., Bs...> { return {}; }
 
-template <typename T, typename... As> constexpr auto pop_front_and_push_front(T item, list<As...> l) {
-	return push_front(item, pop_front(l));
-}
+template <typename T, typename... As> constexpr auto pop_front_and_push_front(T item, list<As...> l) { return {}; }
 
 // SPECIAL matching types for nicer grammars
 
@@ -733,9 +567,7 @@ namespace ctll {
 	
 	struct empty_actions {
 		// dummy operator so using Actions::operator() later will not give error
-		template <typename Action, typename InputSymbol, typename Subject> static constexpr auto apply(Action, InputSymbol, Subject subject) {
-			return subject;
-		}
+		template <typename Action, typename InputSymbol, typename Subject> static constexpr auto apply(Action, InputSymbol, Subject subject) { return {}; }
 	};
 	
 	template <typename Actions> struct identity: public Actions {
@@ -794,9 +626,7 @@ template <typename Grammar, const auto & input, typename ActionSelector = empty_
 	
 		static constexpr bool is_correct = Decision == decision::accept;
 	
-		constexpr inline CTLL_FORCE_INLINE operator bool() const noexcept {
-			return is_correct;
-		}
+		constexpr inline CTLL_FORCE_INLINE operator bool() const noexcept { return {}; }
 		
 		#ifdef __GNUC__ // workaround to GCC bug
 			#if CTLL_CNTTP_COMPILER_CHECK
@@ -811,122 +641,41 @@ template <typename Grammar, const auto & input, typename ActionSelector = empty_
 		using output_type = Subject;
 		static constexpr size_t position = Pos;
     
-		constexpr auto operator+(placeholder) const noexcept {
-			if constexpr (Decision == decision::undecided) {
-				// parse for current char (RPos) with previous stack and subject :)
-				return parser<Grammar, _input, ActionSelector, IgnoreUnknownActions>::template decide<Pos, Stack, Subject>({}, {});
-			} else {
-				// if there is decision already => just push it to the end of fold expression
-				return *this;
-			}
-		}
+		constexpr auto operator+(placeholder) const noexcept { return {}; }
 	};
 	
-	template <size_t Pos> static constexpr auto get_current_term() noexcept {
-		if constexpr (Pos < input.size()) {
-			constexpr auto value = input[Pos];
-			if constexpr (value <= static_cast<decltype(value)>((std::numeric_limits<char>::max)())) {
-				return term<static_cast<char>(value)>{};
-			} else {
-				return term<value>{};
-			}
-			
-		} else {
-			// return epsilon if we are past the input
-			return epsilon{};
-		}
-	}
-	template <size_t Pos> static constexpr auto get_previous_term() noexcept {
-		if constexpr (Pos == 0) {
-			// there is no previous character on input if we are on start
-			return epsilon{};
-		} else if constexpr ((Pos-1) < input.size()) {
-			constexpr auto value = input[Pos-1];
-			if constexpr (value <= static_cast<decltype(value)>((std::numeric_limits<char>::max)())) {
-				return term<static_cast<char>(value)>{};
-			} else {
-				return term<value>{};
-			}
-		} else {
-			return epsilon{};
-		}
-	}
+	template <size_t Pos> static constexpr auto get_current_term() noexcept { return {}; }
+	template <size_t Pos> static constexpr auto get_previous_term() noexcept { return {}; }
 	// if rule is accept => return true and subject
 	template <size_t Pos, typename Terminal, typename Stack, typename Subject> 
-	static constexpr auto move(ctll::accept, Terminal, Stack, Subject) noexcept {
-		return typename parser<Grammar, _input, ActionSelector, IgnoreUnknownActions>::template results<Pos, Stack, Subject, decision::accept>();
-	}
+	static constexpr auto move(ctll::accept, Terminal, Stack, Subject) noexcept { return {}; }
 	// if rule is reject => return false and subject
 	template <size_t Pos, typename Terminal, typename Stack, typename Subject>
-	static constexpr auto move(ctll::reject, Terminal, Stack, Subject) noexcept {
-		return typename parser<Grammar, _input, ActionSelector, IgnoreUnknownActions>::template results<Pos, Stack, Subject, decision::reject>();
-	}
+	static constexpr auto move(ctll::reject, Terminal, Stack, Subject) noexcept { return {}; }
 	// if rule is pop_input => move to next character
 	template <size_t Pos, typename Terminal, typename Stack, typename Subject>
-	static constexpr auto move(ctll::pop_input, Terminal, Stack, Subject) noexcept {
-		return typename parser<Grammar, _input, ActionSelector, IgnoreUnknownActions>::template results<Pos+1, Stack, Subject, decision::undecided>();
-	}
+	static constexpr auto move(ctll::pop_input, Terminal, Stack, Subject) noexcept { return {}; }
 	// if rule is string => push it to the front of stack
 	template <size_t Pos, typename... Content, typename Terminal, typename Stack, typename Subject>
-	static constexpr auto move(push<Content...> string, Terminal, Stack stack, Subject subject) noexcept {
-		return decide<Pos>(push_front(string, stack), subject);
-	}
+	static constexpr auto move(push<Content...> string, Terminal, Stack stack, Subject subject) noexcept { return {}; }
 	// if rule is epsilon (empty string) => continue
 	template <size_t Pos, typename Terminal, typename Stack, typename Subject>
-	static constexpr auto move(epsilon, Terminal, Stack stack, Subject subject) noexcept {
-		return decide<Pos>(stack, subject);
-	}
+	static constexpr auto move(epsilon, Terminal, Stack stack, Subject subject) noexcept { return {}; }
 	// if rule is string with current character at the beginning (term<V>) => move to next character 
 	// and push string without the character (quick LL(1))
 	template <size_t Pos, auto V, typename... Content, typename Stack, typename Subject>
-	static constexpr auto move(push<term<V>, Content...>, term<V>, Stack stack, Subject) noexcept {
-		constexpr auto local_input = input;
-		return typename parser<Grammar, local_input, ActionSelector, IgnoreUnknownActions>::template results<Pos+1, decltype(push_front(list<Content...>(), stack)), Subject, decision::undecided>();
-	}
+	static constexpr auto move(push<term<V>, Content...>, term<V>, Stack stack, Subject) noexcept { return {}; }
 	// if rule is string with any character at the beginning (compatible with current term<T>) => move to next character 
 	// and push string without the character (quick LL(1))
 	template <size_t Pos, auto V, typename... Content, auto T, typename Stack, typename Subject>
-	static constexpr auto move(push<anything, Content...>, term<T>, Stack stack, Subject) noexcept {
-		constexpr auto local_input = input;
-		return typename parser<Grammar, local_input, ActionSelector, IgnoreUnknownActions>::template results<Pos+1, decltype(push_front(list<Content...>(), stack)), Subject, decision::undecided>();
-	}
+	static constexpr auto move(push<anything, Content...>, term<T>, Stack stack, Subject) noexcept { return {}; }
 	// decide if we need to take action or move
-	template <size_t Pos, typename Stack, typename Subject> static constexpr auto decide(Stack previous_stack, Subject previous_subject) noexcept {
-		// each call means we pop something from stack
-		auto top_symbol = decltype(ctll::front(previous_stack, empty_stack_symbol()))();
-		// gcc pedantic warning
-		[[maybe_unused]] auto stack = decltype(ctll::pop_front(previous_stack))();
-		
-		// in case top_symbol is action type (apply it on previous subject and get new one)
-		if constexpr (std::is_base_of_v<ctll::action, decltype(top_symbol)>) {
-			auto subject = Actions::apply(top_symbol, get_previous_term<Pos>(), previous_subject);
-			
-			// in case that semantic action is error => reject input
-			if constexpr (std::is_same_v<ctll::reject, decltype(subject)>) {
-				return typename parser<Grammar, _input, ActionSelector, IgnoreUnknownActions>::template results<Pos, Stack, Subject, decision::reject>();
-			} else {
-				return decide<Pos>(stack, subject);
-			}
-		} else {
-			// all other cases are ordinary for LL(1) parser
-			auto current_term = get_current_term<Pos>();
-			auto rule = decltype(grammar::rule(top_symbol,current_term))();
-			return move<Pos>(rule, current_term, stack, previous_subject);
-		}
-	}
+	template <size_t Pos, typename Stack, typename Subject> static constexpr auto decide(Stack previous_stack, Subject previous_subject) noexcept { return {}; }
 	
 	// trampolines with folded expression
-	template <typename Subject, size_t... Pos> static constexpr auto trampoline_decide(Subject, std::index_sequence<Pos...>) noexcept {
-		// parse everything for first char and than for next and next ...
-		// Pos+1 is needed as we want to finish calculation with epsilons on stack
-		auto v = (decide<0, typename grammar::start_stack, Subject>({}, {}) + ... + index_placeholder<Pos+1>());
-		return v;
-	}
+	template <typename Subject, size_t... Pos> static constexpr auto trampoline_decide(Subject, std::index_sequence<Pos...>) noexcept { return {}; }
 	
-	template <typename Subject = empty_subject> static constexpr auto trampoline_decide(Subject subject = {}) noexcept {
-		// there will be no recursion, just sequence long as the input
-		return trampoline_decide(subject, std::make_index_sequence<input.size()>());
-	}
+	template <typename Subject = empty_subject> static constexpr auto trampoline_decide(Subject subject = {}) noexcept { return {}; }
 	
 	template <typename Subject = empty_subject> using output = decltype(trampoline_decide<Subject>());
 	template <typename Subject = empty_subject> static inline constexpr bool correct_with = trampoline_decide<Subject>();
@@ -1486,74 +1235,40 @@ struct flags {
 	constexpr flags(const flags &) = default;
 	constexpr flags(flags &&) = default;
 	
-	constexpr CTRE_FORCE_INLINE flags(ctre::singleline v) noexcept { set_flag(v); }
-	constexpr CTRE_FORCE_INLINE flags(ctre::multiline v) noexcept { set_flag(v); }
-	constexpr CTRE_FORCE_INLINE flags(ctre::case_sensitive v) noexcept { set_flag(v); }
-	constexpr CTRE_FORCE_INLINE flags(ctre::case_insensitive v) noexcept { set_flag(v); }
+	constexpr CTRE_FORCE_INLINE flags(ctre::singleline v) noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE flags(ctre::multiline v) noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE flags(ctre::case_sensitive v) noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE flags(ctre::case_insensitive v) noexcept { return {}; }
 	
 	
-	template <typename... Args> constexpr CTRE_FORCE_INLINE flags(ctll::list<Args...>) noexcept {
-		(this->set_flag(Args{}), ...);
-	}
+	template <typename... Args> constexpr CTRE_FORCE_INLINE flags(ctll::list<Args...>) noexcept { return {}; }
 	
-	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_case_insensitive) noexcept {
-		f.case_insensitive = true;
-		return f;
-	}
+	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_case_insensitive) noexcept { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_case_sensitive) noexcept {
-		f.case_insensitive = false;
-		return f;
-	}
+	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_case_sensitive) noexcept { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_singleline) noexcept {
-		f.multiline = false;
-		return f;
-	}
+	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_singleline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_multiline) noexcept {
-		f.multiline = true;
-		return f;
-	}
+	constexpr friend CTRE_FORCE_INLINE auto operator+(flags f, pcre::mode_multiline) noexcept { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr CTRE_FORCE_INLINE void set_flag(ctre::singleline) noexcept {
-		multiline = false;
-	}
+	constexpr CTRE_FORCE_INLINE void set_flag(ctre::singleline) noexcept { }
 	
-	constexpr CTRE_FORCE_INLINE void set_flag(ctre::multiline) noexcept {
-		multiline = true;
-	}
+	constexpr CTRE_FORCE_INLINE void set_flag(ctre::multiline) noexcept { }
 	
-	constexpr CTRE_FORCE_INLINE void set_flag(ctre::case_insensitive) noexcept {
-		case_insensitive = true;
-	}
+	constexpr CTRE_FORCE_INLINE void set_flag(ctre::case_insensitive) noexcept { }
 	
-	constexpr CTRE_FORCE_INLINE void set_flag(ctre::case_sensitive) noexcept {
-		case_insensitive = false;
-	}
+	constexpr CTRE_FORCE_INLINE void set_flag(ctre::case_sensitive) noexcept { }
 };
 
-constexpr CTRE_FORCE_INLINE auto not_empty_match(flags f) {
-	f.block_empty_match = true;
-	return f;
-}
+constexpr CTRE_FORCE_INLINE auto not_empty_match(flags f) { return {}; }
 
-constexpr CTRE_FORCE_INLINE auto consumed_something(flags f, bool condition = true) {
-	if (condition) f.block_empty_match = false;
-	return f;
-}
+constexpr CTRE_FORCE_INLINE auto consumed_something(flags f, bool condition = true) { return {}; }
 
-constexpr CTRE_FORCE_INLINE bool cannot_be_empty_match(flags f) {
-	return f.block_empty_match;
-}
+constexpr CTRE_FORCE_INLINE bool cannot_be_empty_match(flags f) { return {}; }
 
-constexpr CTRE_FORCE_INLINE bool multiline_mode(flags f) {
-	return f.multiline;
-}
+constexpr CTRE_FORCE_INLINE bool multiline_mode(flags f) { return {}; }
 
-constexpr CTRE_FORCE_INLINE bool is_case_insensitive(flags f) {
-	return f.case_insensitive;
-}
+constexpr CTRE_FORCE_INLINE bool is_case_insensitive(flags f) { return {}; }
 
 } // namespace ctre
 
@@ -1574,68 +1289,32 @@ public:
 	template <typename CharT> static inline constexpr bool value = decltype(test<T>(std::declval<CharT>()))();
 };
 
-template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha(T v) {
-	return ((v >= static_cast<T>('a') && v <= static_cast<T>('z')) || (v >= static_cast<T>('A') && v <= static_cast<T>('Z')));
-}
+template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha(T v) { return {}; }
 
-template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha_lowercase(T v) {
-	return (v >= static_cast<T>('a')) && (v <= static_cast<T>('z'));
-}
+template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha_lowercase(T v) { return {}; }
 
-template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha_uppercase(T v) {
-	return (v >= static_cast<T>('A')) && v <= (static_cast<T>('Z'));
-}
+template <typename T> constexpr CTRE_FORCE_INLINE bool is_ascii_alpha_uppercase(T v) { return {}; }
 
 template <auto V> struct character {
-	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char(CharT value, const flags & f) noexcept {
-		if constexpr (is_ascii_alpha(V)) {
-			if (is_case_insensitive(f)) {
-				if (value == (V ^ static_cast<decltype(V)>(0x20))) {
-					return true;//
-				}
-			}	
-		}
-		return value == V;
-	}
+	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char(CharT value, const flags & f) noexcept { return {}; }
 };
 
 template <typename... Content> struct negative_set {
-	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]] CharT value, const flags & f) noexcept {
-		return !(Content::match_char(value, f) || ... || false);
-	}
+	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]] CharT value, const flags & f) noexcept { return {}; }
 };
 
 template <typename... Content> struct set {
-	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]]  CharT value, const flags & f) noexcept {
-		return (Content::match_char(value, f) || ... || false);
-	}
+	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]]  CharT value, const flags & f) noexcept { return {}; }
 };
 
 template <auto... Cs> struct enumeration : set<character<Cs>...> { };
 
 template <typename... Content> struct negate {
-	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]] CharT value, const flags & f) noexcept {
-		return !(Content::match_char(value, f) || ... || false);
-	}
+	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char([[maybe_unused]] CharT value, const flags & f) noexcept { return {}; }
 };
 
 template <auto A, auto B> struct char_range {
-	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char(CharT value, const flags & f) noexcept {
-		if constexpr (is_ascii_alpha_lowercase(A) && is_ascii_alpha_lowercase(B)) {
-			if (is_case_insensitive(f)) {
-				if (value >= (A ^ static_cast<decltype(A)>(0x20)) && value <= (B ^ static_cast<decltype(B)>(0x20))) {
-					return true;//
-				}
-			}	
-		} else if constexpr (is_ascii_alpha_uppercase(A) && is_ascii_alpha_uppercase(B)) {
-			if (is_case_insensitive(f)) {
-				if (value >= (A ^ static_cast<decltype(A)>(0x20)) && value <= (B ^ static_cast<decltype(B)>(0x20))) {
-					return true;//
-				}
-			}	
-		}
-		return (value >= A) && (value <= B);
-	}
+	template <typename CharT> CTRE_FORCE_INLINE static constexpr bool match_char(CharT value, const flags & f) noexcept { return {}; }
 };
 using word_chars = set<char_range<'A','Z'>, char_range<'a','z'>, char_range<'0','9'>, character<'_'> >;
 
@@ -1881,9 +1560,7 @@ namespace ctre {
 template <auto... Str> struct property_name { };
 template <auto... Str> struct property_value { };
 
-template <size_t Sz> constexpr std::string_view get_string_view(const char (& arr)[Sz]) noexcept {
-	return std::string_view(arr, Sz);
-}
+template <size_t Sz> constexpr std::string_view get_string_view(const char (& arr)[Sz]) noexcept { return {}; }
 
 // basic support for binary and type-value properties
 
@@ -1895,9 +1572,7 @@ template <auto Type, auto Value> using make_property = property<std::remove_cons
 
 // unicode TS#18 level 1.2 general_category
 template <uni::detail::binary_prop Property> struct binary_property<uni::detail::binary_prop, Property> {
-	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept {
-		return uni::detail::get_binary_prop<Property>(static_cast<char32_t>(c));
-	}
+	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept { return {}; }
 };
 
 // unicode TS#18 level 1.2.2
@@ -1909,54 +1584,28 @@ enum class property_type {
 // unicode TS#18 level 1.2.2
 
 template <uni::script Script> struct binary_property<uni::script, Script> {
-	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept {
-		return uni::cp_script(c) == Script;
-	}
+	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept { return {}; }
 };
 
 template <uni::script Script> struct property<property_type, property_type::script_extension, Script> {
-	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept {
-		for (uni::script sc: uni::cp_script_extensions(c)) {
-			if (sc == Script) return true;
-		}
-		return false;
-	}
+	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept { return {}; }
 };
 
 template <uni::version Age> struct binary_property<uni::version, Age> {
-	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept {
-		return uni::cp_age(c) <= Age;
-	}
+	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept { return {}; }
 };
 
 template <uni::block Block> struct binary_property<uni::block, Block> {
-	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept {
-		return uni::cp_block(c) == Block;
-	}
+	template <typename CharT> inline static constexpr bool match_char(CharT c, const flags &) noexcept { return {}; }
 };
 
 // nonbinary properties
 
 template <typename = void> // Make it always a template as propnamecomp isn't defined yet
-constexpr property_type property_type_from_name(std::string_view str) noexcept {
-	using namespace std::string_view_literals;
-	if (uni::detail::propnamecomp(str, "script"sv) == 0 || uni::detail::propnamecomp(str, "sc"sv) == 0) {
-		return property_type::script;
-	} else if (uni::detail::propnamecomp(str, "script_extension"sv) == 0 || uni::detail::propnamecomp(str, "scx"sv) == 0) {
-		return property_type::script_extension;
-	} else if (uni::detail::propnamecomp(str, "age"sv) == 0) {
-		return property_type::age;
-	} else if (uni::detail::propnamecomp(str, "block"sv) == 0) {
-		return property_type::block;
-	} else {
-		return property_type::unknown;
-	}
-}
+constexpr property_type property_type_from_name(std::string_view str) noexcept { return {}; }
 
 template <property_type Property> struct property_type_builder {
-	template <auto... Value> static constexpr auto get() {
-		return ctll::reject{};
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 template <auto... Name> struct property_builder {
@@ -1965,59 +1614,25 @@ template <auto... Name> struct property_builder {
 
 	using helper = property_type_builder<type>;
 
-	template <auto... Value> static constexpr auto get() {
-		return helper::template get<Value...>();
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 // unicode TS#18 level 1.2.2 script support
 
 template <> struct property_type_builder<property_type::script> {
-	template <auto... Value> static constexpr auto get() {
-		constexpr char value[sizeof...(Value)]{static_cast<char>(Value)...};
-		constexpr auto sc = uni::detail::script_from_string(get_string_view(value));
-		if constexpr (uni::detail::is_unknown(sc)) {
-			return ctll::reject{};
-		} else {
-			return make_binary_property<sc>();
-		}
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 template <> struct property_type_builder<property_type::script_extension> {
-	template <auto... Value> static constexpr auto get() {
-		constexpr char value[sizeof...(Value)]{static_cast<char>(Value)...};
-		constexpr auto sc = uni::detail::script_from_string(get_string_view(value));
-		if constexpr (uni::detail::is_unknown(sc)) {
-			return ctll::reject{};
-		} else {
-			return make_property<property_type::script_extension, sc>();
-		}
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 template <> struct property_type_builder<property_type::age> {
-	template <auto... Value> static constexpr auto get() {
-		constexpr char value[sizeof...(Value)]{static_cast<char>(Value)...};
-		constexpr auto age = uni::detail::age_from_string(get_string_view(value));
-		if constexpr (uni::detail::is_unassigned(age)) {
-			return ctll::reject{};
-		} else {
-			return make_binary_property<age>();
-		}
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 template <> struct property_type_builder<property_type::block> {
-	template <auto... Value> static constexpr auto get() {
-		constexpr char value[sizeof...(Value)]{static_cast<char>(Value)...};
-		constexpr auto block = uni::detail::block_from_string(get_string_view(value));
-		if constexpr (uni::detail::is_unknown(block)) {
-			return ctll::reject{};
-		} else {
-			return make_binary_property<block>();
-		}
-	}
+	template <auto... Value> static constexpr auto get() { return {}; }
 };
 
 }
@@ -2066,21 +1681,15 @@ static auto rotate(any) -> any;
 static auto rotate(empty) -> empty;
 
 // select rotates only insides of selection, not select itself
-template <typename... Content> static auto rotate(select<Content...>) {
-  return select<decltype(rotate(Content{}))...>{};
-}
+template <typename... Content> static auto rotate(select<Content...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t a, size_t b, typename... Content> static auto rotate(repeat<a,b,Content...>) -> decltype(ctre::convert_to_repeat<repeat, a, b>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{})));
 template <size_t a, size_t b, typename... Content> static auto rotate(lazy_repeat<a,b,Content...>) -> decltype(ctre::convert_to_repeat<lazy_repeat, a, b>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{})));
 template <size_t a, size_t b, typename... Content> static auto rotate(possessive_repeat<a,b,Content...>) -> decltype(ctre::convert_to_repeat<possessive_repeat, a, b>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{})));
 
-template <size_t Index, typename... Content> static auto rotate(capture<Index, Content...>) {
-	return ctre::convert_to_capture<Index>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{}));
-}
+template <size_t Index, typename... Content> static auto rotate(capture<Index, Content...>) { __builtin_trap() /* STUB: not implemented */; }
 
-template <size_t Index, typename Name, typename... Content> static auto rotate(capture_with_name<Index, Name, Content...>) {
-	return ctre::convert_to_named_capture<Index, Name>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{}));
-}
+template <size_t Index, typename Name, typename... Content> static auto rotate(capture_with_name<Index, Name, Content...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <size_t Index> static auto rotate(back_reference<Index>) -> back_reference<Index>;
 template <typename Name> static auto rotate(back_reference_with_name<Name>) -> back_reference_with_name<Name>;
@@ -2089,9 +1698,7 @@ template <typename... Content> static auto rotate(look_start<Content...>) -> loo
 
 template <auto... Str> static auto rotate(string<Str...>) -> decltype((string<>{} + ... + rotate_value<Str>{}));
 
-template <typename... Content> static auto rotate(sequence<Content...>) {
-	return ctre::convert_to_basic_list<sequence>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{}));
-}
+template <typename... Content> static auto rotate(sequence<Content...>) { __builtin_trap() /* STUB: not implemented */; }
 
 // we don't rotate lookaheads
 template <typename... Content> static auto rotate(lookahead_positive<Content...>) -> lookahead_positive<Content...>;
@@ -2101,9 +1708,7 @@ template <typename... Content> static auto rotate(lookbehind_negative<Content...
 
 static auto rotate(atomic_start) -> atomic_start;
 
-template <typename... Content> static auto rotate(atomic_group<Content...>) {
-	return ctre::convert_to_basic_list<atomic_group>(ctll::rotate(ctll::list<decltype(rotate(Content{}))...>{}));
-}
+template <typename... Content> static auto rotate(atomic_group<Content...>) { __builtin_trap() /* STUB: not implemented */; }
 
 template <typename... Content> static auto rotate(boundary<Content...>) -> boundary<Content...>;
 template <typename... Content> static auto rotate(not_boundary<Content...>) -> not_boundary<Content...>;
@@ -2180,29 +1785,19 @@ struct pcre_actions {
 #define CTRE__ACTIONS__ASSERTS__HPP
 
 // push_assert_begin
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_begin, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(assert_line_begin(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_begin, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // push_assert_end
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_end, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(assert_line_end(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_end, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // push_assert_begin
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_begin, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(assert_subject_begin(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_begin, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // push_assert_subject_end
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_end, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(assert_subject_end(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_end, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // push_assert_subject_end_with_lineend
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_end_with_lineend, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(assert_subject_end_line(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_assert_subject_end_with_lineend, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2210,19 +1805,13 @@ template <auto V, typename... Ts, typename Parameters> static constexpr auto app
 #define CTRE__ACTIONS__ATOMIC_GROUP__HPP
 
 // atomic start
-template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::start_atomic, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<atomic_start, Ts...>(), pcre_parameters<Counter>()};
-}
+template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::start_atomic, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // atomic
-template <auto V, typename Atomic, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_atomic, ctll::term<V>, pcre_context<ctll::list<Atomic, atomic_start, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<atomic_group<Atomic>, Ts...>(), pcre_parameters<Counter>()};
-}
+template <auto V, typename Atomic, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_atomic, ctll::term<V>, pcre_context<ctll::list<Atomic, atomic_start, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // atomic sequence
-template <auto V, typename... Atomic, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_atomic, ctll::term<V>, pcre_context<ctll::list<sequence<Atomic...>, atomic_start, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<atomic_group<Atomic...>, Ts...>(), pcre_parameters<Counter>()};
-}
+template <auto V, typename... Atomic, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_atomic, ctll::term<V>, pcre_context<ctll::list<sequence<Atomic...>, atomic_start, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 #endif
 
@@ -2230,30 +1819,13 @@ template <auto V, typename... Atomic, typename... Ts, size_t Counter> static con
 #define CTRE__ACTIONS__BACKREFERENCE__HPP
 
 // backreference with name
-template <auto... Str, auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_back_reference, ctll::term<V>, pcre_context<ctll::list<id<Str...>, Ts...>, pcre_parameters<Counter>>) {	
-	return pcre_context{ctll::push_front(back_reference_with_name<id<Str...>>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-}
+template <auto... Str, auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_back_reference, ctll::term<V>, pcre_context<ctll::list<id<Str...>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // with just a number
-template <auto V, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_back_reference, ctll::term<V>, pcre_context<ctll::list<number<Id>, Ts...>, pcre_parameters<Counter>>) {
-	// if we are looking outside of existing list of Ids ... reject input during parsing
-	if constexpr (Counter < Id) {
-		return ctll::reject{};
-	} else {
-		return pcre_context{ctll::push_front(back_reference<Id>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-	}
-}
+template <auto V, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_back_reference, ctll::term<V>, pcre_context<ctll::list<number<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // relative backreference
-template <auto V, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_relative_back_reference, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<number<Id>, Ts...>, pcre_parameters<Counter>>) {	
-	// if we are looking outside of existing list of Ids ... reject input during parsing
-	if constexpr (Counter < Id) {
-		return ctll::reject{};
-	} else {
-		constexpr size_t absolute_id = (Counter + 1) - Id;
-		return pcre_context{ctll::push_front(back_reference<absolute_id>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-	}
-}
+template <auto V, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_relative_back_reference, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<number<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 #endif
 
@@ -2261,14 +1833,10 @@ template <auto V, size_t Id, typename... Ts, size_t Counter> static constexpr au
 #define CTRE__ACTIONS__BOUNDARIES__HPP
 
 // push_word_boundary
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_word_boundary, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(boundary<word_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_word_boundary, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // push_not_word_boundary
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_not_word_boundary, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(boundary<negative_set<word_chars>>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_not_word_boundary, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2276,39 +1844,23 @@ template <auto V, typename... Ts, typename Parameters> static constexpr auto app
 #define CTRE__ACTIONS__CAPTURE__HPP
 
 // prepare_capture
-template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::prepare_capture, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::push_front(capture_id<Counter+1>(), ctll::list<Ts...>()), pcre_parameters<Counter+1>()};
-}
+template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::prepare_capture, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // reset_capture
-template <auto V, typename... Ts, size_t Id, size_t Counter> static constexpr auto apply(pcre::reset_capture, ctll::term<V>, pcre_context<ctll::list<capture_id<Id>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<Ts...>(), pcre_parameters<Counter-1>()};
-}
+template <auto V, typename... Ts, size_t Id, size_t Counter> static constexpr auto apply(pcre::reset_capture, ctll::term<V>, pcre_context<ctll::list<capture_id<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // capture
-template <auto V, typename A, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture, ctll::term<V>, pcre_context<ctll::list<A, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::push_front(capture<Id, A>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-}
+template <auto V, typename A, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture, ctll::term<V>, pcre_context<ctll::list<A, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 // capture (sequence)
-template <auto V, typename... Content, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::push_front(capture<Id, Content...>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-}
+template <auto V, typename... Content, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 // push_name
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_name, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(id<V>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_name, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_name (concat)
-template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_name, ctll::term<V>, pcre_context<ctll::list<id<Str...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(id<Str..., V>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_name, ctll::term<V>, pcre_context<ctll::list<id<Str...>, Ts...>, Parameters> subject) { return {}; }
 // capture with name
-template <auto... Str, auto V, typename A, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture_with_name, ctll::term<V>, pcre_context<ctll::list<A, id<Str...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::push_front(capture_with_name<Id, id<Str...>, A>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-}
+template <auto... Str, auto V, typename A, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture_with_name, ctll::term<V>, pcre_context<ctll::list<A, id<Str...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 // capture with name (sequence)
-template <auto... Str, auto V, typename... Content, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture_with_name, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, id<Str...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::push_front(capture_with_name<Id, id<Str...>, Content...>(), ctll::list<Ts...>()), pcre_parameters<Counter>()};
-}
+template <auto... Str, auto V, typename... Content, size_t Id, typename... Ts, size_t Counter> static constexpr auto apply(pcre::make_capture_with_name, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, id<Str...>, capture_id<Id>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 #endif
 
@@ -2316,41 +1868,23 @@ template <auto... Str, auto V, typename... Content, size_t Id, typename... Ts, s
 #define CTRE__ACTIONS__CHARACTERS__HPP
 
 // push character
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<V>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_any_character
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_anything, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(any(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_anything, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // character_alarm
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_alarm, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x07'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_alarm, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // character_escape
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_escape, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x14'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_escape, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // character_formfeed
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_formfeed, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x0C'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_formfeed, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_character_newline
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_newline, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x0A'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_newline, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_character_null
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_null, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\0'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_null, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_character_return_carriage
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_return_carriage, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x0D'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_return_carriage, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_character_tab
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_tab, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(character<'\x09'>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_character_tab, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2358,122 +1892,60 @@ template <auto V, typename... Ts, typename Parameters> static constexpr auto app
 #define CTRE__ACTIONS__CLASS__HPP
 
 // class_digit
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_digit, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::set<ctre::digit_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_digit, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_non_digit
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nondigit, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<ctre::digit_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nondigit, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_space
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::set<ctre::space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_nonspace
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonspace, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<ctre::space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonspace, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // class_horizontal_space
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_horizontal_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::set<ctre::horizontal_space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_horizontal_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_horizontal_nonspace
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_non_horizontal_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<ctre::horizontal_space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_non_horizontal_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_vertical_space
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_vertical_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::set<ctre::vertical_space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_vertical_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_vertical_nonspace
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_non_vertical_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<ctre::vertical_space_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_non_vertical_space, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // class_word
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_word, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::set<ctre::word_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_word, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_nonword
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonword, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<ctre::word_chars>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonword, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // class_nonnewline
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonnewline, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(ctre::negative_set<character<'\n'>>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::class_nonnewline, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
 #ifndef CTRE__ACTIONS__FUSION__HPP
 #define CTRE__ACTIONS__FUSION__HPP
 
-static constexpr size_t combine_max_repeat_length(size_t A, size_t B) {
-	if (A && B) return A+B;
-	else return 0;
-}
+static constexpr size_t combine_max_repeat_length(size_t A, size_t B) { return {}; }
 
-template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(repeat<MinA, MaxA, Content...>, repeat<MinB, MaxB, Content...>) {
-	return repeat<MinA + MinB, combine_max_repeat_length(MaxA, MaxB), Content...>();
-}
+template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(repeat<MinA, MaxA, Content...>, repeat<MinB, MaxB, Content...>) { return {}; }
 
-template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(lazy_repeat<MinA, MaxA, Content...>, lazy_repeat<MinB, MaxB, Content...>) {
-	return lazy_repeat<MinA + MinB, combine_max_repeat_length(MaxA, MaxB), Content...>();
-}
+template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(lazy_repeat<MinA, MaxA, Content...>, lazy_repeat<MinB, MaxB, Content...>) { return {}; }
 
-template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(possessive_repeat<MinA, MaxA, Content...>, possessive_repeat<MinB, MaxB, Content...>) {
-	[[maybe_unused]] constexpr bool first_is_unbounded = (MaxA == 0);
-	[[maybe_unused]] constexpr bool second_is_nonempty = (MinB > 0);
-	[[maybe_unused]] constexpr bool second_can_be_empty = (MinB == 0);
-
-	if constexpr (first_is_unbounded && second_is_nonempty) {
-		// will always reject, but I keep the content, so I have some amount of captures
-		return sequence<reject, Content...>();
-	} else if constexpr (first_is_unbounded) {
-		return possessive_repeat<MinA, MaxA, Content...>();
-	} else if constexpr (second_can_be_empty) {
-		return possessive_repeat<MinA, combine_max_repeat_length(MaxA, MaxB), Content...>();
-	} else {
-		return possessive_repeat<MaxA + MinB, combine_max_repeat_length(MaxA, MaxB), Content...>();
-	}
-}
+template <size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content> static constexpr auto combine_repeat(possessive_repeat<MinA, MaxA, Content...>, possessive_repeat<MinB, MaxB, Content...>) { return {}; }
 
 // concat repeat sequences
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<repeat<MinB, MaxB, Content...>, repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(combine_repeat(repeat<MinA, MaxA, Content...>(), repeat<MinB, MaxB, Content...>()), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<repeat<MinB, MaxB, Content...>, repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // concat lazy repeat sequences
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<lazy_repeat<MinB, MaxB, Content...>, lazy_repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(combine_repeat(lazy_repeat<MinA, MaxA, Content...>(), lazy_repeat<MinB, MaxB, Content...>()), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<lazy_repeat<MinB, MaxB, Content...>, lazy_repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // concat possessive repeat seqeunces
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<possessive_repeat<MinB, MaxB, Content...>, possessive_repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(combine_repeat(possessive_repeat<MinA, MaxA, Content...>(), possessive_repeat<MinB, MaxB, Content...>()), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<possessive_repeat<MinB, MaxB, Content...>, possessive_repeat<MinA, MaxA, Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // concat repeat sequences into sequence
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<repeat<MinB, MaxB, Content...>, As...>,repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) {
-	using result = decltype(combine_repeat(repeat<MinB, MaxB, Content...>(), repeat<MinA, MaxA, Content...>()));
-	
-	return pcre_context{ctll::push_front(sequence<result,As...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<repeat<MinB, MaxB, Content...>, As...>,repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) { return {}; }
 
 // concat lazy repeat sequences into sequence
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<lazy_repeat<MinB, MaxB, Content...>, As...>,lazy_repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) {
-	using result = decltype(combine_repeat(lazy_repeat<MinB, MaxB, Content...>(), lazy_repeat<MinA, MaxA, Content...>()));
-	
-	return pcre_context{ctll::push_front(sequence<result,As...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<lazy_repeat<MinB, MaxB, Content...>, As...>,lazy_repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) { return {}; }
 
 // concat possessive repeat sequences into sequence
-template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<possessive_repeat<MinB, MaxB, Content...>, As...>,possessive_repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) {
-	using result = decltype(combine_repeat(possessive_repeat<MinB, MaxB, Content...>(), possessive_repeat<MinA, MaxA, Content...>()));
-	
-	return pcre_context{ctll::push_front(sequence<result,As...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename... Content, typename... As, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<possessive_repeat<MinB, MaxB, Content...>, As...>,possessive_repeat<MinA, MaxA, Content...>,Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2481,29 +1953,11 @@ template <auto V, size_t MinA, size_t MaxA, size_t MinB, size_t MaxB, typename..
 #define CTRE__ACTIONS__HEXDEC__HPP
 
 // hexdec character support (seed)
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::create_hexdec, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(number<0ull>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::create_hexdec, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // hexdec character support (push value)
-template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_hexdec, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) {
-	constexpr auto previous = N << 4ull;	
-	if constexpr (V >= 'a' && V <= 'f') {
-		return pcre_context{ctll::push_front(number<(previous + (V - 'a' + 10))>(), ctll::list<Ts...>()), subject.parameters};
-	} else if constexpr (V >= 'A' && V <= 'F') {
-		return pcre_context{ctll::push_front(number<(previous + (V - 'A' + 10))>(), ctll::list<Ts...>()), subject.parameters};
-	} else {
-		return pcre_context{ctll::push_front(number<(previous + (V - '0'))>(), ctll::list<Ts...>()), subject.parameters};
-	}
-}
+template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_hexdec, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) { return {}; }
 // hexdec character support (convert to character)
-template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::finish_hexdec, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) {
-	constexpr size_t max_char = (std::numeric_limits<char>::max)();
-	if constexpr (N <= max_char) {
-		return pcre_context{ctll::push_front(character<char{N}>(), ctll::list<Ts...>()), subject.parameters};
-	} else {
-		return pcre_context{ctll::push_front(character<char32_t{N}>(), ctll::list<Ts...>()), subject.parameters};
-	} 
-}	
+template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::finish_hexdec, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) { return {}; }	
 
 #endif
 
@@ -2511,14 +1965,10 @@ template <auto V, size_t N, typename... Ts, typename Parameters> static constexp
 #define CTRE__ACTIONS__LOOKAHEAD__HPP
 
 // lookahead positive start
-template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::start_lookahead_positive, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<look_start<lookahead_positive<>>, Ts...>(), pcre_parameters<Counter>()};
-}
+template <auto V, typename... Ts, size_t Counter> static constexpr auto apply(pcre::start_lookahead_positive, ctll::term<V>, pcre_context<ctll::list<Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // lookahead positive end
-template <auto V, typename Look, typename... Ts, size_t Counter> static constexpr auto apply(pcre::look_finish, ctll::term<V>, pcre_context<ctll::list<Look, look_start<lookahead_positive<>>, Ts...>, pcre_parameters<Counter>>) {
-	return pcre_context{ctll::list<lookahead_positive<Look>, Ts...>(), pcre_parameters<Counter>()};
-}
+template <auto V, typename Look, typename... Ts, size_t Counter> static constexpr auto apply(pcre::look_finish, ctll::term<V>, pcre_context<ctll::list<Look, look_start<lookahead_positive<>>, Ts...>, pcre_parameters<Counter>>) { return {}; }
 
 // lookahead positive end (sequence)
 template <auto V, typename... Look, typename... Ts, size_t Counter> static constexpr auto apply(pcre::look_finish, ctll::term<V>, pcre_context<ctll::list<ctre::sequence<Look...>, look_start<lookahead_positive<>>, Ts...>, pcre_parameters<Counter>>) {
@@ -2656,38 +2106,24 @@ template <auto V, typename A, typename B, typename... Ts, typename Parameters> s
 	return pcre_context{ctll::push_front(select<A,B>(), ctll::list<Ts...>()), subject.parameters};
 }
 // make_alternate (As..)|B => (As..|B)
-template <auto V, typename A, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_alternate, ctll::term<V>, pcre_context<ctll::list<ctre::select<Bs...>, A, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(select<A,Bs...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_alternate, ctll::term<V>, pcre_context<ctll::list<ctre::select<Bs...>, A, Ts...>, Parameters> subject) { return {}; }
 
 // make_optional
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(optional<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) { return {}; }
 
-template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(optional<Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // prevent from creating wrapped optionals
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<optional<A>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(optional<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<optional<A>, Ts...>, Parameters> subject) { return {}; }
 
 // in case inner optional is lazy, result should be lazy too
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<lazy_optional<A>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_optional<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_optional, ctll::term<V>, pcre_context<ctll::list<lazy_optional<A>, Ts...>, Parameters> subject) { return {}; }
 
 // make_lazy (optional)
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<optional<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_optional<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<optional<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // if you already got a lazy optional, make_lazy is no-op
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<lazy_optional<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_optional<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<lazy_optional<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2695,72 +2131,26 @@ template <auto V, typename... Subject, typename... Ts, typename Parameters> stat
 #define CTRE__ACTIONS__PROPERTIES__HPP
 
 // push_property_name
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_name, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(property_name<V>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_name, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_property_name (concat)
-template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_name, ctll::term<V>, pcre_context<ctll::list<property_name<Str...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(property_name<Str..., V>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_name, ctll::term<V>, pcre_context<ctll::list<property_name<Str...>, Ts...>, Parameters> subject) { return {}; }
 
 // push_property_value
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_value, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(property_value<V>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_value, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_property_value (concat)
-template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_value, ctll::term<V>, pcre_context<ctll::list<property_value<Str...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(property_value<Str..., V>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto... Str, auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_property_value, ctll::term<V>, pcre_context<ctll::list<property_value<Str...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_property
-template <auto V, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_name<Name...>, Ts...>, Parameters> subject) {
-	//return ctll::reject{};
-	constexpr char name[sizeof...(Name)]{static_cast<char>(Name)...};
-	constexpr auto p = uni::detail::binary_prop_from_string(get_string_view(name));
-
-	if constexpr (uni::detail::is_unknown(p)) {
-		return ctll::reject{};
-	} else {
-		return pcre_context{ctll::push_front(make_binary_property<p>(), ctll::list<Ts...>()), subject.parameters};
-	}
-}
+template <auto V, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_name<Name...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_property
-template <auto V, auto... Value, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_value<Value...>, property_name<Name...>, Ts...>, Parameters> subject) {
-	//return ctll::reject{};
-	constexpr auto prop = property_builder<Name...>::template get<Value...>();
-
-	if constexpr (std::is_same_v<decltype(prop), ctll::reject>) {
-		return ctll::reject{};
-	} else {
-		return pcre_context{ctll::push_front(prop, ctll::list<Ts...>()), subject.parameters};
-	}
-}
+template <auto V, auto... Value, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_value<Value...>, property_name<Name...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_property_negative
-template <auto V, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property_negative, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_name<Name...>, Ts...>, Parameters> subject) {
-	//return ctll::reject{};
-	constexpr char name[sizeof...(Name)]{static_cast<char>(Name)...};
-	constexpr auto p = uni::detail::binary_prop_from_string(get_string_view(name));
-
-	if constexpr (uni::detail::is_unknown(p)) {
-		return ctll::reject{};
-	} else {
-		return pcre_context{ctll::push_front(negate<make_binary_property<p>>(), ctll::list<Ts...>()), subject.parameters};
-	}
-}
+template <auto V, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property_negative, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_name<Name...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_property_negative
-template <auto V, auto... Value, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property_negative, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_value<Value...>, property_name<Name...>, Ts...>, Parameters> subject) {
-	//return ctll::reject{};
-	constexpr auto prop = property_builder<Name...>::template get<Value...>();
-
-	if constexpr (std::is_same_v<decltype(prop), ctll::reject>) {
-		return ctll::reject{};
-	} else {
-		return pcre_context{ctll::push_front(negate<decltype(prop)>(), ctll::list<Ts...>()), subject.parameters};
-	}
-}
+template <auto V, auto... Value, auto... Name, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_property_negative, ctll::term<V>, [[maybe_unused]] pcre_context<ctll::list<property_value<Value...>, property_name<Name...>, Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2768,89 +2158,52 @@ template <auto V, auto... Value, auto... Name, typename... Ts, typename Paramete
 #define CTRE__ACTIONS__REPEAT__HPP
 
 // repeat 1..N
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_plus, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(plus<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_plus, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) { return {}; }
 // repeat 1..N (sequence)
-template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_plus, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(plus<Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_plus, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // repeat 0..N
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_star, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(star<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_star, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) { return {}; }
 // repeat 0..N (sequence)
-template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_star, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(star<Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_star, ctll::term<V>, pcre_context<ctll::list<sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // create_number (seed)
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::create_number, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(number<static_cast<size_t>(V - '0')>(), subject.stack), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::create_number, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 // push_number
-template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_number, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) {
-	constexpr size_t previous = N * 10ull;	
-	return pcre_context{ctll::push_front(number<(previous + (V - '0'))>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, size_t N, typename... Ts, typename Parameters> static constexpr auto apply(pcre::push_number, ctll::term<V>, pcre_context<ctll::list<number<N>, Ts...>, Parameters> subject) { return {}; }
 
 // repeat A..B
-template <auto V, typename Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_ab, ctll::term<V>, pcre_context<ctll::list<number<B>, number<A>, Subject, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,B,Subject>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_ab, ctll::term<V>, pcre_context<ctll::list<number<B>, number<A>, Subject, Ts...>, Parameters> subject) { return {}; }
 // repeat A..B (sequence)
-template <auto V, typename... Content, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_ab, ctll::term<V>, pcre_context<ctll::list<number<B>, number<A>, sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,B,Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_ab, ctll::term<V>, pcre_context<ctll::list<number<B>, number<A>, sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // repeat_exactly 
-template <auto V, typename Subject, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_exactly, ctll::term<V>, pcre_context<ctll::list<number<A>, Subject, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,A,Subject>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename Subject, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_exactly, ctll::term<V>, pcre_context<ctll::list<number<A>, Subject, Ts...>, Parameters> subject) { return {}; }
 // repeat_exactly A..B (sequence)
-template <auto V, typename... Content, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_exactly, ctll::term<V>, pcre_context<ctll::list<number<A>, sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,A,Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_exactly, ctll::term<V>, pcre_context<ctll::list<number<A>, sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // repeat_at_least (A+) 
-template <auto V, typename Subject, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_at_least, ctll::term<V>, pcre_context<ctll::list<number<A>, Subject, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,0,Subject>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename Subject, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_at_least, ctll::term<V>, pcre_context<ctll::list<number<A>, Subject, Ts...>, Parameters> subject) { return {}; }
 // repeat_at_least (A+) (sequence)
-template <auto V, typename... Content, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_at_least, ctll::term<V>, pcre_context<ctll::list<number<A>, sequence<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(repeat<A,0,Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, size_t A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::repeat_at_least, ctll::term<V>, pcre_context<ctll::list<number<A>, sequence<Content...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_lazy (plus)
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<plus<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_plus<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<plus<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_lazy (star)
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<star<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_star<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<star<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_lazy (repeat<A,B>)
-template <auto V, typename... Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<repeat<A,B,Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(lazy_repeat<A,B,Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_lazy, ctll::term<V>, pcre_context<ctll::list<repeat<A,B,Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_possessive (plus)
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<plus<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(possessive_plus<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<plus<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_possessive (star)
-template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<star<Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(possessive_star<Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<star<Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 // make_possessive (repeat<A,B>)
-template <auto V, typename... Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<repeat<A,B,Subject...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(possessive_repeat<A,B,Subject...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Subject, size_t A, size_t B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_possessive, ctll::term<V>, pcre_context<ctll::list<repeat<A,B,Subject...>, Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2858,31 +2211,19 @@ template <auto V, typename... Subject, size_t A, size_t B, typename... Ts, typen
 #define CTRE__ACTIONS__SEQUENCE__HPP
 
 // make_sequence
-template <auto V, typename A, typename B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<B,A,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(sequence<A,B>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<B,A,Ts...>, Parameters> subject) { return {}; }
 // make_sequence (concat)
-template <auto V, typename A, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<Bs...>,A,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(sequence<A,Bs...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<Bs...>,A,Ts...>, Parameters> subject) { return {}; }
 
 // make_sequence (make string)
-template <auto V, auto A, auto B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<character<B>,character<A>,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(string<A,B>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, auto A, auto B, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<character<B>,character<A>,Ts...>, Parameters> subject) { return {}; }
 // make_sequence (concat string)
-template <auto V, auto A, auto... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<string<Bs...>,character<A>,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(string<A,Bs...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, auto A, auto... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<string<Bs...>,character<A>,Ts...>, Parameters> subject) { return {}; }
 
 // make_sequence (make string in front of different items)
-template <auto V, auto A, auto B, typename... Sq, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<character<B>,Sq...>,character<A>,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(sequence<string<A,B>,Sq...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, auto A, auto B, typename... Sq, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<character<B>,Sq...>,character<A>,Ts...>, Parameters> subject) { return {}; }
 // make_sequence (concat string in front of different items)
-template <auto V, auto A, auto... Bs, typename... Sq, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<string<Bs...>,Sq...>,character<A>,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(sequence<string<A,Bs...>,Sq...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, auto A, auto... Bs, typename... Sq, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_sequence, ctll::term<V>, pcre_context<ctll::list<sequence<string<Bs...>,Sq...>,character<A>,Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2906,28 +2247,17 @@ template <template <typename...> typename SetType, typename T, typename... As, b
 // END OF UTILITY
 
 // set_start
-template <auto V, typename A,typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_start, ctll::term<V>, pcre_context<ctll::list<A,Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(set<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A,typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_start, ctll::term<V>, pcre_context<ctll::list<A,Ts...>, Parameters> subject) { return {}; }
 
 // set_empty
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_empty, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(set<>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_empty, ctll::term<V>, pcre_context<ctll::list<Ts...>, Parameters> subject) { return {}; }
 
 // set_make
-template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_make, ctll::term<V>, pcre_context<ctll::list<set<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(set<Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_make, ctll::term<V>, pcre_context<ctll::list<set<Content...>, Ts...>, Parameters> subject) { return {}; }
 // set_make_negative
-template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_make_negative, ctll::term<V>, pcre_context<ctll::list<set<Content...>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(negative_set<Content...>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_make_negative, ctll::term<V>, pcre_context<ctll::list<set<Content...>, Ts...>, Parameters> subject) { return {}; }
 // set{A...} + B = set{A,B}
-template <auto V, typename A, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<A,set<Content...>,Ts...>, Parameters> subject) {
-	auto new_set = push_back_into_set<set>(A(), set<Content...>());
-	return pcre_context{ctll::push_front(new_set, ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<A,set<Content...>,Ts...>, Parameters> subject) { return {}; }
 // TODO checkme
 //// set{A...} + set{B...} = set{A...,B...}
 //template <auto V, typename... As, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<set<As...>,set<Bs...>,Ts...>, Parameters> subject) {
@@ -2936,10 +2266,7 @@ template <auto V, typename A, typename... Content, typename... Ts, typename Para
 //}
 
 // negative_set{A...} + B = negative_set{A,B}
-template <auto V, typename A, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<A,negative_set<Content...>,Ts...>, Parameters> subject) {
-	auto new_set = push_back_into_set<set>(A(), set<Content...>());
-	return pcre_context{ctll::push_front(new_set, ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Content, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<A,negative_set<Content...>,Ts...>, Parameters> subject) { return {}; }
 // TODO checkme
 //// negative_set{A...} + negative_set{B...} = negative_set{A...,B...}
 //template <auto V, typename... As, typename... Bs, typename... Ts, typename Parameters> static constexpr auto apply(pcre::set_combine, ctll::term<V>, pcre_context<ctll::list<negative_set<As...>,negative_set<Bs...>,Ts...>, Parameters> subject) {
@@ -2947,14 +2274,10 @@ template <auto V, typename A, typename... Content, typename... Ts, typename Para
 //	return pcre_context{ctll::push_front(new_set, ctll::list<Ts...>()), subject.parameters};
 //}
 // negate_class_named: [[^:digit:]] = [^[:digit:]]
-template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::negate_class_named, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(negate<A>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, typename A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::negate_class_named, ctll::term<V>, pcre_context<ctll::list<A, Ts...>, Parameters> subject) { return {}; }
 
 // add range to set
-template <auto V, auto B, auto A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_range, ctll::term<V>, pcre_context<ctll::list<character<B>,character<A>, Ts...>, Parameters> subject) {
-	return pcre_context{ctll::push_front(char_range<A,B>(), ctll::list<Ts...>()), subject.parameters};
-}
+template <auto V, auto B, auto A, typename... Ts, typename Parameters> static constexpr auto apply(pcre::make_range, ctll::term<V>, pcre_context<ctll::list<character<B>,character<A>, Ts...>, Parameters> subject) { return {}; }
 
 #endif
 
@@ -2962,30 +2285,18 @@ template <auto V, auto B, auto A, typename... Ts, typename Parameters> static co
 #define CTRE__ACTIONS__MODE__HPP
 
 // we need to reset counter and wrap Mode into mode_switch
-template <typename Mode, typename... Ts, typename Parameters> static constexpr auto apply_mode(Mode, ctll::list<Ts...>, Parameters) {
-	return pcre_context<ctll::list<mode_switch<Mode>, Ts...>, Parameters>{};
-}
+template <typename Mode, typename... Ts, typename Parameters> static constexpr auto apply_mode(Mode, ctll::list<Ts...>, Parameters) { return {}; }
 
-template <typename Mode, typename... Ts, size_t Id, size_t Counter> static constexpr auto apply_mode(Mode, ctll::list<capture_id<Id>, Ts...>, pcre_parameters<Counter>) {
-	return pcre_context<ctll::list<mode_switch<Mode>, Ts...>, pcre_parameters<Counter-1>>{};
-}
+template <typename Mode, typename... Ts, size_t Id, size_t Counter> static constexpr auto apply_mode(Mode, ctll::list<capture_id<Id>, Ts...>, pcre_parameters<Counter>) { return {}; }
 
 // catch a semantic action into mode
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_case_insensitive mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) {
-	return apply_mode(mode, ctll::list<Ts...>{}, Parameters{});
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_case_insensitive mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) { return {}; }
 
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_case_sensitive mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) {
-	return apply_mode(mode, ctll::list<Ts...>{}, Parameters{});
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_case_sensitive mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) { return {}; }
 
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_singleline mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) {
-	return apply_mode(mode, ctll::list<Ts...>{}, Parameters{});
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_singleline mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) { return {}; }
 
-template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_multiline mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) {
-	return apply_mode(mode, ctll::list<Ts...>{}, Parameters{});
-}
+template <auto V, typename... Ts, typename Parameters> static constexpr auto apply(pcre::mode_multiline mode, ctll::term<V>,pcre_context<ctll::list<Ts...>, Parameters>) { return {}; }
 
 // to properly reset capture
 
@@ -3006,81 +2317,43 @@ template <auto V, typename... Ts, typename Parameters> static constexpr auto app
 namespace ctre {
 
 template <typename... Content> 
-constexpr bool starts_with_anchor(const flags &, ctll::list<Content...>) noexcept {
-	return false;
-}
+constexpr bool starts_with_anchor(const flags &, ctll::list<Content...>) noexcept { return {}; }
 
 template <typename... Content> 
-constexpr bool starts_with_anchor(const flags &, ctll::list<assert_subject_begin, Content...>) noexcept {
-	// yes! start subject anchor is here
-	return true;
-}
+constexpr bool starts_with_anchor(const flags &, ctll::list<assert_subject_begin, Content...>) noexcept { return {}; }
 
 template <typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<assert_line_begin, Content...>) noexcept {
-	// yes! start line anchor is here
-	return !ctre::multiline_mode(f) || starts_with_anchor(f, ctll::list<Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<assert_line_begin, Content...>) noexcept { return {}; }
 
 template <typename CharLike, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<boundary<CharLike>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<boundary<CharLike>, Content...>) noexcept { return {}; }
 
 template <typename... Options, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<select<Options...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return (starts_with_anchor(f, ctll::list<Options, Content...>{}) && ... && true);
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<select<Options...>, Content...>) noexcept { return {}; }
 
 template <typename... Optional, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<optional<Optional...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Optional..., Content...>{}) && starts_with_anchor(f, ctll::list<Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<optional<Optional...>, Content...>) noexcept { return {}; }
 
 template <typename... Optional, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<lazy_optional<Optional...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Optional..., Content...>{}) && starts_with_anchor(f, ctll::list<Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<lazy_optional<Optional...>, Content...>) noexcept { return {}; }
 
 template <typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<sequence<Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<sequence<Seq...>, Content...>) noexcept { return {}; }
 
 template <size_t A, size_t B, typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<repeat<A, B, Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<repeat<A, B, Seq...>, Content...>) noexcept { return {}; }
 
 template <size_t A, size_t B, typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<lazy_repeat<A, B, Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<lazy_repeat<A, B, Seq...>, Content...>) noexcept { return {}; }
 
 template <size_t A, size_t B, typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<possessive_repeat<A, B, Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<possessive_repeat<A, B, Seq...>, Content...>) noexcept { return {}; }
 
 template <size_t Index, typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<capture<Index, Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<capture<Index, Seq...>, Content...>) noexcept { return {}; }
 
 template <size_t Index, typename... Seq, typename... Content> 
-constexpr bool starts_with_anchor(const flags & f, ctll::list<capture_with_name<Index, Seq...>, Content...>) noexcept {
-	// check if all options starts with anchor or if they are empty, there is an anchor behind them
-	return starts_with_anchor(f, ctll::list<Seq..., Content...>{});
-}
+constexpr bool starts_with_anchor(const flags & f, ctll::list<capture_with_name<Index, Seq...>, Content...>) noexcept { return {}; }
 
 }
 
@@ -3130,191 +2403,61 @@ struct utf8_iterator {
 		friend auto operator==(self_type, self_type) noexcept -> bool;
 		auto operator*() noexcept -> reference;
 		
-		friend constexpr auto operator==(self_type, const char8_t * other_ptr) noexcept {
-			return *other_ptr == char8_t{0};
-		}
+		friend constexpr auto operator==(self_type, const char8_t * other_ptr) noexcept { return {}; }
 #if !defined(__cpp_impl_three_way_comparison) || __cpp_impl_three_way_comparison < 201907L		
-		friend constexpr auto operator!=(self_type, const char8_t * other_ptr) noexcept {
-			return *other_ptr != char8_t{0};
-		}
+		friend constexpr auto operator!=(self_type, const char8_t * other_ptr) noexcept { return {}; }
 		
-		friend constexpr auto operator==(const char8_t * other_ptr, self_type) noexcept {
-			return *other_ptr == char8_t{0};
-		}
+		friend constexpr auto operator==(const char8_t * other_ptr, self_type) noexcept { return {}; }
 
-		friend constexpr auto operator!=(const char8_t * other_ptr, self_type) noexcept {
-			return *other_ptr != char8_t{0};
-		}
+		friend constexpr auto operator!=(const char8_t * other_ptr, self_type) noexcept { return {}; }
 #endif
 	};
 	
 	const char8_t * ptr{nullptr};
 	const char8_t * end{nullptr};
 #if !defined(__cpp_impl_three_way_comparison) || __cpp_impl_three_way_comparison < 201907L
-	constexpr friend bool operator!=(const utf8_iterator & lhs, sentinel) {
-		return lhs.ptr < lhs.end;
-	}
+	constexpr friend bool operator!=(const utf8_iterator & lhs, sentinel) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator!=(const utf8_iterator & lhs, const char8_t * rhs) {
-		return lhs.ptr != rhs;
-	}
+	constexpr friend bool operator!=(const utf8_iterator & lhs, const char8_t * rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator!=(const utf8_iterator & lhs, const utf8_iterator & rhs) {
-		return lhs.ptr != rhs.ptr;
-	}
+	constexpr friend bool operator!=(const utf8_iterator & lhs, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 #endif	
-	constexpr friend bool operator==(const utf8_iterator & lhs, sentinel) {
-		return lhs.ptr >= lhs.end;
-	}
+	constexpr friend bool operator==(const utf8_iterator & lhs, sentinel) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator==(const utf8_iterator & lhs, const char8_t * rhs) {
-		return lhs.ptr == rhs;
-	}
+	constexpr friend bool operator==(const utf8_iterator & lhs, const char8_t * rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator==(const utf8_iterator & lhs, const utf8_iterator & rhs) {
-		return lhs.ptr == rhs.ptr;
-	}
+	constexpr friend bool operator==(const utf8_iterator & lhs, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
 #if !defined(__cpp_impl_three_way_comparison) || __cpp_impl_three_way_comparison < 201907L
-	constexpr friend bool operator!=(sentinel, const utf8_iterator & rhs) {
-		return rhs.ptr < rhs.end;
-	}
+	constexpr friend bool operator!=(sentinel, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator!=(const char8_t * lhs, const utf8_iterator & rhs) {
-		return lhs == rhs.ptr;
-	}
+	constexpr friend bool operator!=(const char8_t * lhs, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator==(sentinel, const utf8_iterator & rhs) {
-		return rhs.ptr >= rhs.end;
-	}
+	constexpr friend bool operator==(sentinel, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 	
-	constexpr friend bool operator==(const char8_t * lhs, const utf8_iterator & rhs) {
-		return lhs == rhs.ptr;
-	}
+	constexpr friend bool operator==(const char8_t * lhs, const utf8_iterator & rhs) { __builtin_trap() /* STUB: not implemented */; }
 #endif
 	
 	
-	constexpr utf8_iterator & operator=(const char8_t * rhs) {
-		ptr = rhs;
-		return *this;
-	}
+	constexpr utf8_iterator & operator=(const char8_t * rhs) { return {}; }
 	
-	constexpr operator const char8_t *() const noexcept {
-		return ptr;
-	}
+	constexpr operator const char8_t *() const noexcept { return {}; }
 	
-	constexpr utf8_iterator & operator++() noexcept {
-		// the contant is mapping from first 5 bits of first code unit to length of UTF8 code point -1
-		// xxxxx -> yy (5 bits to 2 bits)
-		// 5 bits are 32 combination, and for each I need 2 bits, hence 64 bit constant
-		// (*ptr >> 2) & 0b111110 look at the left 5 bits ignoring the least significant
-		// & 0b11u  selects only needed two bits
-		// +1  because each iteration is at least one code unit forward
-		
-		ptr += ((0x3A55000000000000ull >> ((*ptr >> 2) & 0b111110u)) & 0b11u) + 1;
-		return *this;
-	}
+	constexpr utf8_iterator & operator++() noexcept { return {}; }
 	
-	constexpr utf8_iterator & operator--() noexcept {
-		if (ptr > end) {
-			ptr = end-1;
-		} else {
-			--ptr;
-		}
-		
-		while ((*ptr & 0b11000000u) == 0b10'000000) {
-			--ptr;
-		}
-		
-		return *this;
-	}
+	constexpr utf8_iterator & operator--() noexcept { return {}; }
 	
-	constexpr utf8_iterator operator--(int) noexcept {
-		auto self = *this;
-		this->operator--();
-		return self;
-	}
+	constexpr utf8_iterator operator--(int) noexcept { return {}; }
 	
-	constexpr utf8_iterator operator++(int) noexcept {
-		auto self = *this;
-		this->operator++();
-		return self;
-	}
+	constexpr utf8_iterator operator++(int) noexcept { return {}; }
 	
-	constexpr utf8_iterator operator+(unsigned step) const noexcept {
-		utf8_iterator result = *this;
-		while (step > 0) {
-			++result;
-			step--;
-		}
-		return result;
-	}
+	constexpr utf8_iterator operator+(unsigned step) const noexcept { return {}; }
 	
-	constexpr utf8_iterator operator-(unsigned step) const noexcept {
-		utf8_iterator result = *this;
-		while (step > 0) {
-			--result;
-			step--;
-		}
-		return result;
-	}
+	constexpr utf8_iterator operator-(unsigned step) const noexcept { return {}; }
 	
-	constexpr char32_t operator*() const noexcept {
-		constexpr char32_t mojibake = 0xFFFDull;
-		
-		// quickpath
-		if (!(*ptr & 0b1000'0000u)) CTRE_LIKELY {
-			return static_cast<char32_t>(*ptr);
-		}
- 
-		// calculate length based on first 5 bits
-		const unsigned length = ((0x3A55000000000000ull >> ((*ptr >> 2) & 0b111110u)) & 0b11u);
+	constexpr char32_t operator*() const noexcept { return {}; }d */; }
 
-		// actual length is number + 1 bytes
-		
-		// length 0 here means it's a bad front unit
-		if (!length) CTRE_UNLIKELY {
-			return mojibake;
-		}
-
-		// if part of the utf-8 sequence is past the end
-		if (((ptr + length) >= end)) CTRE_UNLIKELY {
-			return mojibake;
-		}
-		
-		if ((ptr[1] & 0b1100'0000u) != 0b1000'0000) CTRE_UNLIKELY {
-			return mojibake;
-		}
-
-		const char8_t mask = static_cast<char8_t>(0b0011'1111u >> length);
-		
-		// length = 1 (2 bytes) mask = 0b0001'1111u
-		// length = 2 (3 bytes) mask = 0b0000'1111u
-		// length = 3 (4 bytes) mask = 0b0000'0111u
-
-		// remove utf8 front bits, get only significant part
-		// and add first trailing unit
-
-		char32_t result = static_cast<char32_t>((ptr[0] & mask) << 6u) | (ptr[1] & 0b0011'1111u);
-
-		// add rest of trailing units
-		if (length == 1) CTRE_LIKELY {
-			return result;
-		}
-
-		if ((ptr[2] & 0b1100'0000u) != 0b1000'0000) CTRE_UNLIKELY {
-			return mojibake;
-		}
-
-		result = (result << 6) | (ptr[2] & 0b0011'1111u);
-
-		if (length == 2) CTRE_LIKELY {
-			return result;
-		}
-
-		if ((ptr[3] & 0b1100'0000u) != 0b1000'0000) CTRE_UNLIKELY {
-			return mojibake;
-		}
+		if ((ptr[3] & 0b1100'0000u) != 0b1000'0000) CTRE_UNLIKELY { __builtin_trap() /* STUB: not implemented */; }
 
 		return (result << 6) | (ptr[3] & 0b0011'1111u);
 	}
@@ -3325,12 +2468,8 @@ struct utf8_range {
 	std::u8string_view range;
 	constexpr utf8_range(std::u8string_view r) noexcept: range{r} { }
 	
-	constexpr auto begin() const noexcept {
-		return utf8_iterator{range.data(), range.data() + range.size()};
-	}
-	constexpr auto end() const noexcept {
-		return utf8_iterator::sentinel{};
-	}
+	constexpr auto begin() const noexcept { return {}; }
+	constexpr auto end() const noexcept { return {}; }
 };
 #endif
 
@@ -3361,11 +2500,11 @@ struct utf8_range {
 
 namespace ctre {
 
-constexpr auto is_random_accessible_f(const std::random_access_iterator_tag &) { return std::true_type{}; }
-constexpr auto is_random_accessible_f(...) { return std::false_type{}; }
+constexpr auto is_random_accessible_f(const std::random_access_iterator_tag &) { return {}; }
+constexpr auto is_random_accessible_f(...) { return {}; }
 
-template <typename T> constexpr auto is_reverse_iterator_f(const std::reverse_iterator<T> &) { return std::true_type{}; }
-constexpr auto is_reverse_iterator_f(...) { return std::false_type{}; }
+template <typename T> constexpr auto is_reverse_iterator_f(const std::reverse_iterator<T> &) { return {}; }
+constexpr auto is_reverse_iterator_f(...) { return {}; }
 
 template <typename T> constexpr bool is_random_accessible = decltype(is_random_accessible_f(std::declval<const T &>())){};
 template <typename T> constexpr bool is_reverse_iterator = decltype(is_reverse_iterator_f(std::declval<const T &>())){};
@@ -3385,56 +2524,21 @@ template <size_t Id, typename Name = void> struct captured_content {
 		
 		using name = Name;
 	
-		constexpr CTRE_FORCE_INLINE storage() noexcept {}
+		constexpr CTRE_FORCE_INLINE storage() noexcept { return {}; }
 	
-		constexpr CTRE_FORCE_INLINE void matched() noexcept {
-			_matched = true;
-		}
-		constexpr CTRE_FORCE_INLINE void unmatch() noexcept {
-			_matched = false;
-		}
-		constexpr CTRE_FORCE_INLINE void set_start(Iterator pos) noexcept {
-			_begin = pos;
-		}
-		constexpr CTRE_FORCE_INLINE storage & set_end(Iterator pos) noexcept {
-			_end = pos;
-			return *this;
-		}
-		constexpr CTRE_FORCE_INLINE Iterator get_end() const noexcept {
-			return _end;
-		}
+		constexpr CTRE_FORCE_INLINE void matched() noexcept { }
+		constexpr CTRE_FORCE_INLINE void unmatch() noexcept { }
+		constexpr CTRE_FORCE_INLINE void set_start(Iterator pos) noexcept { }
+		constexpr CTRE_FORCE_INLINE storage & set_end(Iterator pos) noexcept { return {}; }
+		constexpr CTRE_FORCE_INLINE Iterator get_end() const noexcept { return {}; }
 		
 	
-		constexpr auto begin() const noexcept {
-			return _begin;
-		}
-		constexpr auto end() const noexcept {
-			return _end;
-		}
+		constexpr auto begin() const noexcept { return {}; }
+		constexpr auto end() const noexcept { return {}; }
 	
-		constexpr explicit CTRE_FORCE_INLINE operator bool() const noexcept {
-			return _matched;
-		}
+		constexpr explicit CTRE_FORCE_INLINE operator bool() const noexcept { return {}; }
 		
-		template <typename It = Iterator> constexpr CTRE_FORCE_INLINE const auto * data_unsafe() const noexcept {
-			static_assert(!is_reverse_iterator<It>, "Iterator in your capture must not be reverse!");
-			
-#if defined(__cpp_char8_t) && __cpp_char8_t >= 201811
-			if constexpr (std::is_same_v<Iterator, utf8_iterator>) {
-				return _begin.ptr;
-			} else { // I'm doing this to avoid warning about dead code
-#endif
-			
-#ifdef _MSC_VER
-			return std::to_address(_begin); // I'm enabling this only for MSVC for now, as some clang old versions with various libraries (random combinations) has different problems
-#else
-			return &*_begin; 
-#endif
-			
-#if defined(__cpp_char8_t) && __cpp_char8_t >= 201811
-			}
-#endif
-		}
+		template <typename It = Iterator> constexpr CTRE_FORCE_INLINE const auto * data_unsafe() const noexcept { return {}; }
 		
 		template <typename It = Iterator> constexpr CTRE_FORCE_INLINE const auto * data() const noexcept {
 			constexpr bool must_be_contiguous_nonreverse_iterator = is_random_accessible<typename std::iterator_traits<It>::iterator_category> && !is_reverse_iterator<It>;
@@ -3583,288 +2687,50 @@ template <typename... Captures> struct captures;
 
 template <typename Head, typename... Tail> struct captures<Head, Tail...>: captures<Tail...> {
 	Head head{};
-	constexpr CTRE_FORCE_INLINE captures() noexcept { }
-	template <size_t id> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-		if constexpr (id == Head::get_id()) {
-			return true;
-		} else {
-			return captures<Tail...>::template exists<id>();
-		}
-	}
-	template <typename Name> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-		if constexpr (std::is_same_v<Name, typename Head::name>) {
-			return true;
-		} else {
-			return captures<Tail...>::template exists<Name>();
-		}
-	}
+	constexpr CTRE_FORCE_INLINE captures() noexcept { return {}; }
+	template <size_t id> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
+	template <typename Name> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
 #if CTRE_CNTTP_COMPILER_CHECK
 	template <ctll::fixed_string Name> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
 #else
-	template <const auto & Name> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-#endif
-		if constexpr (std::is_same_v<typename Head::name, void>) {
-			return captures<Tail...>::template exists<Name>();
-		} else {
-			if constexpr (Head::name::name.is_same_as(Name)) {
-				return true;
-			} else {
-				return captures<Tail...>::template exists<Name>();
-			}
-		}
-	}
-	template <size_t id> CTRE_FORCE_INLINE constexpr auto & select() noexcept {
-		if constexpr (id == Head::get_id()) {
-			return head;
-		} else {
-			return captures<Tail...>::template select<id>();
-		}
-	}
-	template <typename Name> CTRE_FORCE_INLINE constexpr auto & select() noexcept {
-		if constexpr (std::is_same_v<Name, typename Head::name>) {
-			return head;
-		} else {
-			return captures<Tail...>::template select<Name>();
-		}
-	}
-	template <size_t id> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-		if constexpr (id == Head::get_id()) {
-			return head;
-		} else {
-			return captures<Tail...>::template select<id>();
-		}
-	}
-	template <typename Name> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-		if constexpr (std::is_same_v<Name, typename Head::name>) {
-			return head;
-		} else {
-			return captures<Tail...>::template select<Name>();
-		}
-	}
+	template <const auto & Name> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
+	template <size_t id> CTRE_FORCE_INLINE constexpr auto & select() noexcept { return {}; }
+	template <typename Name> CTRE_FORCE_INLINE constexpr auto & select() noexcept { return {}; }
+	template <size_t id> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; }
+	template <typename Name> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; }
 #if CTRE_CNTTP_COMPILER_CHECK
-	template <ctll::fixed_string Name> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-#else
-	template <const auto & Name> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-#endif
-		if constexpr (std::is_same_v<typename Head::name, void>) {
-			return captures<Tail...>::template select<Name>();
-		} else {
-			if constexpr (Head::name::name.is_same_as(Name)) {
-				return head;
-			} else {
-				return captures<Tail...>::template select<Name>();
-			}
-		}
-	}
-};
+	template <ctll::fixed_string Name> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; };
 
 template <> struct captures<> {
-	constexpr CTRE_FORCE_INLINE captures() noexcept { }
-	template <size_t> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-		return false;
-	}
-	template <typename> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-		return false;
-	}
+	constexpr CTRE_FORCE_INLINE captures() noexcept { return {}; }
+	template <size_t> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
+	template <typename> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
 #if CTRE_CNTTP_COMPILER_CHECK
 	template <ctll::fixed_string> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
 #else
-	template <const auto &> CTRE_FORCE_INLINE static constexpr bool exists() noexcept {
-#endif
-		return false;
-	}
-	template <size_t> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-		return capture_not_exists;
-	}
-	template <typename> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-		return capture_not_exists;
-	}
+	template <const auto &> CTRE_FORCE_INLINE static constexpr bool exists() noexcept { return {}; }
+	template <size_t> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; }
+	template <typename> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; }
 #if CTRE_CNTTP_COMPILER_CHECK
-	template <ctll::fixed_string> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-#else
-	template <const auto &> CTRE_FORCE_INLINE constexpr auto & select() const noexcept {
-#endif
-		return capture_not_exists;
-	}
-};
+	template <ctll::fixed_string> CTRE_FORCE_INLINE constexpr auto & select() const noexcept { return {}; };
 
 template <typename Iterator, typename... Captures> class regex_results {
 	captures<captured_content<0>::template storage<Iterator>, typename Captures::template storage<Iterator>...> _captures{};
 public:
 	using char_type = typename std::iterator_traits<Iterator>::value_type;
 	
-	constexpr CTRE_FORCE_INLINE regex_results() noexcept { }
-	constexpr CTRE_FORCE_INLINE regex_results(not_matched_tag_t) noexcept { }
+	constexpr CTRE_FORCE_INLINE regex_results() noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE regex_results(not_matched_tag_t) noexcept { return {}; }
 	
 	// special constructor for deducting
-	constexpr CTRE_FORCE_INLINE regex_results(Iterator, ctll::list<Captures...>) noexcept { }
+	constexpr CTRE_FORCE_INLINE regex_results(Iterator, ctll::list<Captures...>) noexcept { return {}; }
 	
-	template <size_t Id> CTRE_FORCE_INLINE constexpr auto get() const noexcept {
-		constexpr bool capture_of_provided_id_must_exists = decltype(_captures)::template exists<Id>();
-		static_assert(capture_of_provided_id_must_exists);
-		
-		if constexpr (capture_of_provided_id_must_exists) {
-			return _captures.template select<Id>();
-		} else {
-			return false;
-		}
-	}
-	template <typename Name> CTRE_FORCE_INLINE constexpr auto get() const noexcept {
-		constexpr bool capture_of_provided_name_must_exists = decltype(_captures)::template exists<Name>();
-		static_assert(capture_of_provided_name_must_exists);
-	
-		if constexpr (capture_of_provided_name_must_exists) {
-			return _captures.template select<Name>();
-		} else {
-			return false;
-		}
-	}
+	template <size_t Id> CTRE_FORCE_INLINE constexpr auto get() const noexcept { return {}; }
+	template <typename Name> CTRE_FORCE_INLINE constexpr auto get() const noexcept { return {}; }
 #if CTRE_CNTTP_COMPILER_CHECK
-	template <ctll::fixed_string Name> CTRE_FORCE_INLINE constexpr auto get() const noexcept {
-#else
-	template <const auto & Name> CTRE_FORCE_INLINE constexpr auto get() const noexcept {
-#endif
-		constexpr bool capture_of_provided_name_must_exists = decltype(_captures)::template exists<Name>();
-		static_assert(capture_of_provided_name_must_exists);
-	
-		if constexpr (capture_of_provided_name_must_exists) {
-			return _captures.template select<Name>();
-		} else {
-			return false;
-		}
-	}
-	static constexpr size_t count() noexcept {
-		return sizeof...(Captures) + 1;
-	}
-	constexpr CTRE_FORCE_INLINE regex_results & matched() noexcept {
-		_captures.template select<0>().matched();
-		return *this;
-	}
-	constexpr CTRE_FORCE_INLINE regex_results & unmatch() noexcept {
-		_captures.template select<0>().unmatch();
-		return *this;
-	}
-	constexpr CTRE_FORCE_INLINE operator bool() const noexcept {
-		return bool(_captures.template select<0>());
-	}
-	
-	// implicit conversions
-	constexpr CTRE_FORCE_INLINE operator std::basic_string_view<char_type>() const noexcept {
-		return to_view();
-	}
-	
-	constexpr CTRE_FORCE_INLINE explicit operator std::basic_string<char_type>() const noexcept {
-		return to_string();
-	}
-	
-	constexpr CTRE_FORCE_INLINE operator std::optional<std::basic_string_view<char_type>>() const noexcept {
-		return to_optional_view();
-	}
-	
-	constexpr CTRE_FORCE_INLINE explicit operator std::optional<std::basic_string<char_type>>() const noexcept {
-		return to_optional_string();
-	}
-	
-	// conversion to numbers
-#if __has_include(<charconv>)
-	template <typename R = int, typename... Ts> constexpr CTRE_FORCE_INLINE auto to_number(Ts && ... args) const noexcept -> R {
-		return _captures.template select<0>().template to_number<R>(std::forward<Ts>(args)...);
-	}
-	
-	template <typename R = int, typename... Ts> constexpr CTRE_FORCE_INLINE auto to_optional_number(Ts && ... args) const noexcept -> std::optional<R> {
-		return _captures.template select<0>().template to_optional_number<R>(std::forward<Ts>(args)...);
-	}
-#endif
-	
-	// conversion to basic_string_view
-	constexpr CTRE_FORCE_INLINE auto to_view() const noexcept {
-		return _captures.template select<0>().to_view();
-	}
-	
-	constexpr CTRE_FORCE_INLINE auto view() const noexcept {
-		return _captures.template select<0>().view(); // this should be deprecated (??)
-	}
-	
-	constexpr CTRE_FORCE_INLINE auto to_optional_view() const noexcept {
-		return _captures.template select<0>().to_optional_view();
-	}
-	
-	// conversion to basic_string
-	constexpr CTRE_FORCE_INLINE auto to_string() const noexcept {
-		return _captures.template select<0>().to_string();
-	}
-	
-	constexpr CTRE_FORCE_INLINE auto str() const noexcept {
-		return _captures.template select<0>().to_string();  // this should be deprecated (??)
-	}
-	
-	constexpr CTRE_FORCE_INLINE auto to_optional_string() const noexcept {
-		return _captures.template select<0>().to_optional_string();
-	}
-	
-	
-	
-	
-	
-	constexpr CTRE_FORCE_INLINE size_t size() const noexcept {
-		return _captures.template select<0>().size();
-	}
-	
-	constexpr CTRE_FORCE_INLINE const auto * data() const noexcept {
-		return _captures.template select<0>().data();
-	}
-	
-	constexpr CTRE_FORCE_INLINE regex_results & set_start_mark(Iterator pos) noexcept {
-		_captures.template select<0>().set_start(pos);
-		return *this;
-	}
-	constexpr CTRE_FORCE_INLINE regex_results & set_end_mark(Iterator pos) noexcept {
-		_captures.template select<0>().set_end(pos);
-		return *this;
-	}
-	constexpr CTRE_FORCE_INLINE Iterator get_end_position() const noexcept {
-		return _captures.template select<0>().get_end();
-	}
-	template <size_t Id> CTRE_FORCE_INLINE constexpr regex_results & start_capture(Iterator pos) noexcept {
-		_captures.template select<Id>().set_start(pos);
-		return *this;
-	}
-	template <size_t Id> CTRE_FORCE_INLINE constexpr regex_results & end_capture(Iterator pos) noexcept {
-		_captures.template select<Id>().set_end(pos).matched();
-		return *this;
-	}
-	constexpr auto begin() const noexcept {
-		return _captures.template select<0>().begin();
-	}
-	constexpr auto end() const noexcept {
-		return _captures.template select<0>().end();
-	}
-	friend CTRE_FORCE_INLINE constexpr bool operator==(const regex_results & lhs, std::basic_string_view<char_type> rhs) noexcept {
-		return bool(lhs) ? lhs.view() == rhs : false;
-	}
-	friend CTRE_FORCE_INLINE constexpr bool operator!=(const regex_results & lhs, std::basic_string_view<char_type> rhs) noexcept {
-		return bool(lhs) ? lhs.view() != rhs : true;
-	}
-	friend CTRE_FORCE_INLINE constexpr bool operator==(std::basic_string_view<char_type> lhs, const regex_results & rhs) noexcept {
-		return bool(rhs) ? lhs == rhs.view() : false;
-	}
-	friend CTRE_FORCE_INLINE constexpr bool operator!=(std::basic_string_view<char_type> lhs, const regex_results & rhs) noexcept {
-		return bool(rhs) ? lhs != rhs.view() : true;
-	}
-	friend CTRE_FORCE_INLINE std::ostream & operator<<(std::ostream & str, const regex_results & rhs) {
-#ifdef CTRE_IN_A_MODULE
-		auto view = rhs.view();
-		str.write(view.data(), view.size());
-		return str;
-#else
-		return str << rhs.view();
-#endif
-	}
-};
+	template <ctll::fixed_string Name> CTRE_FORCE_INLINE constexpr auto get() const noexcept { return {}; };
 
-template <size_t Id, typename Iterator, typename... Captures> constexpr auto get(const regex_results<Iterator, Captures...> & results) noexcept {
-	return results.template get<Id>();
-}
+template <size_t Id, typename Iterator, typename... Captures> constexpr auto get(const regex_results<Iterator, Captures...> & results) noexcept { return {}; }
 
 template <typename Iterator, typename... Captures> regex_results(Iterator, ctll::list<Captures...>) -> regex_results<Iterator, Captures...>;
 
@@ -3925,90 +2791,48 @@ CTRE_EXPORT template <auto... String, typename... Tail, typename Output> constex
 	return find_captures(ctll::list<Tail...>(), output);
 }
 
-CTRE_EXPORT template <typename... Options, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<select<Options...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Options..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Options, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<select<Options...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<optional<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<optional<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_optional<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_optional<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<sequence<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<sequence<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<empty, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<empty, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<assert_subject_begin, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<assert_subject_begin, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<assert_subject_end, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Tail, typename Output> constexpr auto find_captures(ctll::list<assert_subject_end, Tail...>, Output output) noexcept { return {}; }
 
 // , typename = std::enable_if_t<(MatchesCharacter<CharacterLike>::template value<char>)
-CTRE_EXPORT template <typename CharacterLike, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<CharacterLike, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Tail...>(), output);
-}
+CTRE_EXPORT template <typename CharacterLike, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<CharacterLike, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<plus<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<plus<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<star<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<star<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<repeat<A,B,Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<repeat<A,B,Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_plus<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_plus<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_star<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_star<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_repeat<A,B,Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lazy_repeat<A,B,Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_plus<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_plus<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_star<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_star<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_repeat<A,B,Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <size_t A, size_t B, typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<possessive_repeat<A,B,Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lookahead_positive<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lookahead_positive<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lookahead_negative<Content...>, Tail...>, Output output) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), output);
-}
+CTRE_EXPORT template <typename... Content, typename... Tail, typename Output> constexpr auto find_captures(ctll::list<lookahead_negative<Content...>, Tail...>, Output output) noexcept { return {}; }
 
-CTRE_EXPORT template <size_t Id, typename... Content, typename... Tail, typename... Output> constexpr auto find_captures(ctll::list<capture<Id,Content...>, Tail...>, ctll::list<Output...>) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), ctll::list<Output..., captured_content<Id>>());
-}
+CTRE_EXPORT template <size_t Id, typename... Content, typename... Tail, typename... Output> constexpr auto find_captures(ctll::list<capture<Id,Content...>, Tail...>, ctll::list<Output...>) noexcept { return {}; }
 
-CTRE_EXPORT template <size_t Id, typename Name, typename... Content, typename... Tail, typename... Output> constexpr auto find_captures(ctll::list<capture_with_name<Id,Name,Content...>, Tail...>, ctll::list<Output...>) noexcept {
-	return find_captures(ctll::list<Content..., Tail...>(), ctll::list<Output..., captured_content<Id, Name>>());
-}
+CTRE_EXPORT template <size_t Id, typename Name, typename... Content, typename... Tail, typename... Output> constexpr auto find_captures(ctll::list<capture_with_name<Id,Name,Content...>, Tail...>, ctll::list<Output...>) noexcept { return {}; }
 
 }
 
@@ -5255,59 +4079,19 @@ template <typename BeginIterator, typename EndIterator, typename RE, typename Re
 	constexpr CTRE_FORCE_INLINE regex_split_iterator & operator=(const regex_split_iterator &) noexcept = default;
 	constexpr CTRE_FORCE_INLINE regex_split_iterator & operator=(regex_split_iterator &&) noexcept = default;
 	
-	constexpr CTRE_FORCE_INLINE const value_type & operator*() const noexcept {
-		return current_match;
-	}
-	constexpr CTRE_FORCE_INLINE regex_split_iterator & operator++() noexcept {
-		if (current == end && last_match) {
-			current_match = decltype(current_match){};
-			return *this;
-		}
-	
-		current_match = RE::template exec_with_result_iterator<ResultIterator>(orig_begin, current, end);
-	
-		if (current_match) {
-			modify_match();
-		} else {
-			match_rest();
-		}
-		return *this;
-	}
-	constexpr CTRE_FORCE_INLINE regex_split_iterator operator++(int) noexcept {
-		auto previous = *this;
-		this->operator++();
-		return previous;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator==(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return left.current == right.current;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator!=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return !(left.current == right.current);
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator<(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return left.current < right.current;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator>(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return left.current > right.current;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator<=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return left.current <= right.current;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator>=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return left.current >= right.current;
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator==(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, regex_end_iterator) noexcept {
-		return !bool(left.current_match);
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator==(regex_end_iterator, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return !bool(right.current_match);
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator!=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, regex_end_iterator) noexcept {
-		return bool(left.current_match);
-	}
-	friend constexpr CTRE_FORCE_INLINE bool operator!=(regex_end_iterator, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept {
-		return bool(right.current_match);
-	}
+	constexpr CTRE_FORCE_INLINE const value_type & operator*() const noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE regex_split_iterator & operator++() noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE regex_split_iterator operator++(int) noexcept { __builtin_trap() /* STUB: not implemented */; }
+	friend constexpr CTRE_FORCE_INLINE bool operator==(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator!=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator<(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator>(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator<=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator>=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator==(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, regex_end_iterator) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator==(regex_end_iterator, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator!=(const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & left, regex_end_iterator) noexcept { return {}; }
+	friend constexpr CTRE_FORCE_INLINE bool operator!=(regex_end_iterator, const regex_split_iterator<BeginIterator, EndIterator, RE, ResultIterator> & right) noexcept { return {}; }
 };
 
 } // ctre
@@ -5520,223 +4304,100 @@ public:
 };
 
 struct match_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 
-		return evaluate(orig_begin, begin, end, Modifier{}, return_type<result_iterator, RE>{}, ctll::list<start_mark, RE, assert_subject_end, end_mark, accept>());
-	}
-
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		return exec<Modifier, ResultIterator>(begin, begin, end, RE{});
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 struct search_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 
-		constexpr bool fixed = starts_with_anchor(Modifier{}, ctll::list<RE>{});
-
-		auto it = begin;
-
-		for (; end != it && !fixed; ++it) {
-			if (auto out = evaluate(orig_begin, it, end, Modifier{}, return_type<result_iterator, RE>{}, ctll::list<start_mark, RE, end_mark, accept>())) {
-				return out;
-			}
-		}
-
-		// in case the RE is empty or fixed
-		auto out = evaluate(orig_begin, it, end, Modifier{}, return_type<result_iterator, RE>{}, ctll::list<start_mark, RE, end_mark, accept>());
-
-		// ALERT: ugly hack
-		// propagate end even if it didn't match (this is needed for split function)
-		if (!out) out.set_end_mark(it);
-		return out;
-	}
-
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		return exec<Modifier, ResultIterator>(begin, begin, end, RE{});
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 struct starts_with_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
-		return evaluate(orig_begin, begin, end, Modifier{}, return_type<result_iterator, RE>{}, ctll::list<start_mark, RE, end_mark, accept>());
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		return exec<Modifier, ResultIterator>(begin, begin, end, RE{});
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 // wrapper which calls search on input
 struct range_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
-		using wrapped_regex = regular_expression<RE, search_method, Modifier>;
-
-		return regex_range<IteratorBegin, IteratorEnd, wrapped_regex, result_iterator>(begin, end);
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 struct tokenize_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
-		using wrapped_regex = regular_expression<RE, starts_with_method, Modifier>;
-
-		return regex_range<IteratorBegin, IteratorEnd, wrapped_regex, result_iterator>(begin, end);
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 struct split_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
-		using wrapped_regex = regular_expression<RE, search_method, Modifier>;
-
-		return regex_split_range<IteratorBegin, IteratorEnd, wrapped_regex, result_iterator>(begin, end);
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
 };
 
 struct iterator_method {
-	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept {
-		using result_iterator = std::conditional_t<std::is_same_v<ResultIterator, void>, IteratorBegin, ResultIterator>;
-		using wrapped_regex = regular_expression<RE, search_method, Modifier>;
-
-		return regex_iterator<IteratorBegin, IteratorEnd, wrapped_regex, result_iterator>(begin, end);
-	}
-	constexpr CTRE_FORCE_INLINE static auto exec() noexcept {
-		return regex_end_iterator{};
-	}
+	template <typename Modifier = singleline, typename ResultIterator = void, typename RE, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end, RE) noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE static auto exec() noexcept { return {}; }
 };
 
 CTRE_EXPORT template <typename RE, typename Method, typename Modifier> struct regular_expression {
-	constexpr CTRE_FORCE_INLINE regular_expression() noexcept { }
-	constexpr CTRE_FORCE_INLINE regular_expression(RE) noexcept { }
+	constexpr CTRE_FORCE_INLINE regular_expression() noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE regular_expression(RE) noexcept { return {}; }
 
-	template <typename ResultIterator, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec_with_result_iterator(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end) noexcept {
-		return Method::template exec<Modifier, ResultIterator>(orig_begin, begin, end, RE{});
-	}
-	template <typename ResultIterator, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec_with_result_iterator(IteratorBegin begin, IteratorEnd end) noexcept {
-		return Method::template exec<Modifier, ResultIterator>(begin, end, RE{});
-	}
-	template <typename Range> constexpr CTRE_FORCE_INLINE static auto multi_exec(Range && range) noexcept {
-		return multi_subject_range<Range, regular_expression>{std::forward<Range>(range)};
-	}
-	constexpr CTRE_FORCE_INLINE static auto exec() noexcept {
-		return Method::exec();
-	}
-	template <typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end) noexcept {
-		return Method::template exec<Modifier>(begin, end, RE{});
-	}
-	static constexpr CTRE_FORCE_INLINE auto exec(const char * s) noexcept {
-		return Method::template exec<Modifier>(s, zero_terminated_string_end_iterator(), RE{});
-	}
-	static constexpr CTRE_FORCE_INLINE auto exec(const wchar_t * s) noexcept {
-		return Method::template exec<Modifier>(s, zero_terminated_string_end_iterator(), RE{});
-	}
-	static constexpr CTRE_FORCE_INLINE auto exec(std::string_view sv) noexcept {
-		return exec(sv.begin(), sv.end());
-	}
-	static constexpr CTRE_FORCE_INLINE auto exec(std::wstring_view sv) noexcept {
-		return exec(sv.begin(), sv.end());
-	}
+	template <typename ResultIterator, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec_with_result_iterator(IteratorBegin orig_begin, IteratorBegin begin, IteratorEnd end) noexcept { return {}; }
+	template <typename ResultIterator, typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec_with_result_iterator(IteratorBegin begin, IteratorEnd end) noexcept { return {}; }
+	template <typename Range> constexpr CTRE_FORCE_INLINE static auto multi_exec(Range && range) noexcept { return {}; }
+	constexpr CTRE_FORCE_INLINE static auto exec() noexcept { return {}; }
+	template <typename IteratorBegin, typename IteratorEnd> constexpr CTRE_FORCE_INLINE static auto exec(IteratorBegin begin, IteratorEnd end) noexcept { return {}; }
+	static constexpr CTRE_FORCE_INLINE auto exec(const char * s) noexcept { return {}; }
+	static constexpr CTRE_FORCE_INLINE auto exec(const wchar_t * s) noexcept { return {}; }
+	static constexpr CTRE_FORCE_INLINE auto exec(std::string_view sv) noexcept { return {}; }
+	static constexpr CTRE_FORCE_INLINE auto exec(std::wstring_view sv) noexcept { return {}; }
 #ifdef CTRE_ENABLE_UTF8_RANGE
-	static constexpr CTRE_FORCE_INLINE auto exec(std::u8string_view sv) noexcept {
-		return exec_with_result_iterator<const char8_t *>(utf8_range(sv).begin(), utf8_range(sv).end());
-	}
+	static constexpr CTRE_FORCE_INLINE auto exec(std::u8string_view sv) noexcept { return {}; }
 #endif
-	static constexpr CTRE_FORCE_INLINE auto exec(std::u16string_view sv) noexcept {
-		return exec(sv.begin(), sv.end());
-	}
-	static constexpr CTRE_FORCE_INLINE auto exec(std::u32string_view sv) noexcept {
-		return exec(sv.begin(), sv.end());
-	}
-	template <typename Range, typename = typename std::enable_if<RangeLikeType<Range>::value>::type> static constexpr CTRE_FORCE_INLINE auto exec(Range && range) noexcept {
-		return exec(std::begin(range), std::end(range));
-	}
+	static constexpr CTRE_FORCE_INLINE auto exec(std::u16string_view sv) noexcept { return {}; }
+	static constexpr CTRE_FORCE_INLINE auto exec(std::u32string_view sv) noexcept { return {}; }
+	template <typename Range, typename = typename std::enable_if<RangeLikeType<Range>::value>::type> static constexpr CTRE_FORCE_INLINE auto exec(Range && range) noexcept { return {}; }
 
 	// another api
-	template <typename... Args> CTRE_FORCE_INLINE constexpr auto operator()(Args &&... args) const noexcept {
-		return exec(std::forward<Args>(args)...);
-	}
+	template <typename... Args> CTRE_FORCE_INLINE constexpr auto operator()(Args &&... args) const noexcept { return {}; }
 	// api for pattern matching
-	template <typename... Args> CTRE_FORCE_INLINE constexpr auto try_extract(Args &&... args) const noexcept {
-		return exec(std::forward<Args>(args)...);
-	}
+	template <typename... Args> CTRE_FORCE_INLINE constexpr auto try_extract(Args &&... args) const noexcept { return {}; }
 
 	// for compatibility with _ctre literal
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto match(Args &&... args) noexcept {
-		return regular_expression<RE, match_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto search(Args &&... args) noexcept {
-		return regular_expression<RE, search_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto starts_with(Args &&... args) noexcept {
-		return regular_expression<RE, starts_with_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto range(Args &&... args) noexcept {
-		return regular_expression<RE, range_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto split(Args &&... args) noexcept {
-		return regular_expression<RE, split_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto tokenize(Args &&... args) noexcept {
-		return regular_expression<RE, tokenize_method, singleline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto iterator(Args &&... args) noexcept {
-		return regular_expression<RE, iterator_method, singleline>::exec(std::forward<Args>(args)...);
-	}
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto match(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto search(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto starts_with(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto range(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto split(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto tokenize(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto iterator(Args &&... args) noexcept { return {}; }
 
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_match(Args &&... args) noexcept {
-		return regular_expression<RE, match_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_search(Args &&... args) noexcept {
-		return regular_expression<RE, search_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_starts_with(Args &&... args) noexcept {
-		return regular_expression<RE, starts_with_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_range(Args &&... args) noexcept {
-		return regular_expression<RE, range_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_split(Args &&... args) noexcept {
-		return regular_expression<RE, split_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_tokenize(Args &&... args) noexcept {
-		return regular_expression<RE, tokenize_method, multiline>::exec(std::forward<Args>(args)...);
-	}
-	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_iterator(Args &&... args) noexcept {
-		return regular_expression<RE, iterator_method, multiline>::exec(std::forward<Args>(args)...);
-	}
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_match(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_search(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_starts_with(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_range(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_split(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_tokenize(Args &&... args) noexcept { return {}; }
+	template <typename... Args> static constexpr CTRE_FORCE_INLINE auto multiline_iterator(Args &&... args) noexcept { return {}; }
 };
 
 // range style API support for tokenize/range/split operations
-template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, range_method, Modifier> re) noexcept {
-	return re.exec(std::forward<Range>(range));
-}
+template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, range_method, Modifier> re) noexcept { return {}; }
 
-template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, tokenize_method, Modifier> re) noexcept {
-	return re.exec(std::forward<Range>(range));
-}
+template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, tokenize_method, Modifier> re) noexcept { return {}; }
 
-template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, split_method, Modifier> re) noexcept {
-	return re.exec(std::forward<Range>(range));
-}
+template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, split_method, Modifier> re) noexcept { return {}; }
 
 template <typename Range, typename RE, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, iterator_method, Modifier> re) noexcept = delete;
 
-template <typename Range, typename RE, typename Method, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, Method, Modifier> re) noexcept {
-	return re.multi_exec(std::forward<Range>(range));
-}
+template <typename Range, typename RE, typename Method, typename Modifier> constexpr auto operator|(Range && range, regular_expression<RE, Method, Modifier> re) noexcept { return {}; }
 
 // error reporting of problematic position in a regex
 template <size_t> struct problem_at_position; // do not define!
 
 template <> struct problem_at_position<~static_cast<size_t>(0)> {
-	constexpr operator bool() const noexcept {
-		return true;
-	}
+	constexpr operator bool() const noexcept { return {}; }
 };
 
 #if CTRE_CNTTP_COMPILER_CHECK
@@ -5853,32 +4514,7 @@ namespace literals {
 // requires ctll::parser<ctre::pcre, _fixed_string_reference<CharT, charpack...>, ctre::pcre_actions>::template correct_with<pcre_context<>>
 
 #if !CTRE_CNTTP_COMPILER_CHECK
-template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre() noexcept {
-	constexpr auto & _input = _fixed_string_reference<CharT, charpack...>;
-#else
-template <ctll::fixed_string input> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre() noexcept {
-	constexpr auto _input = input; // workaround for GCC 9 bug 88092
-#endif
-	using tmp = typename ctll::parser<ctre::pcre, _input, ctre::pcre_actions>::template output<pcre_context<>>;
-	static_assert(tmp(), "Regular Expression contains syntax error.");
-	if constexpr (tmp()) {
-		using re = decltype(front(typename tmp::output_type::stack_type()));
-		return ctre::regular_expression(re());
-	} else {
-		return ctre::regular_expression(reject());
-	}
-}
-
-// this will need to be fixed with C++20
-#if !CTRE_CNTTP_COMPILER_CHECK
-template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre_id() noexcept {
-	return id<charpack...>();
-}
-#endif
-
-#endif // CTRE_ENABLE_LITERALS
-
-}
+template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre() noexcept { return {}; }
 
 namespace test_literals {
 	
@@ -5888,43 +4524,10 @@ namespace test_literals {
 template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr inline auto operator""_ctre_test() noexcept {
 	constexpr auto & _input = _fixed_string_reference<CharT, charpack...>;
 #else
-template <ctll::fixed_string input> CTRE_FLATTEN constexpr inline auto operator""_ctre_test() noexcept {
-	constexpr auto _input = input; // workaround for GCC 9 bug 88092
-#endif
-	return ctll::parser<ctre::pcre, _input>::template correct_with<>;
-}
+template <ctll::fixed_string input> CTRE_FLATTEN constexpr inline auto operator""_ctre_test() noexcept { return {}; }
 
 #if !CTRE_CNTTP_COMPILER_CHECK
-template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr inline auto operator""_ctre_gen() noexcept {
-	constexpr auto & _input = _fixed_string_reference<CharT, charpack...>;
-#else
-template <ctll::fixed_string input> CTRE_FLATTEN constexpr inline auto operator""_ctre_gen() noexcept {
-	constexpr auto _input = input; // workaround for GCC 9 bug 88092
-#endif
-	using tmp = typename ctll::parser<ctre::pcre, _input, ctre::pcre_actions>::template output<pcre_context<>>;
-	static_assert(tmp(), "Regular Expression contains syntax error.");
-	return typename tmp::output_type::stack_type();
-}
-
-#if !CTRE_CNTTP_COMPILER_CHECK
-template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre_syntax() noexcept {
-	constexpr auto & _input = _fixed_string_reference<CharT, charpack...>;
-#else
-template <ctll::fixed_string input> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto operator""_ctre_syntax() noexcept {
-	constexpr auto _input = input; // workaround for GCC 9 bug 88092
-#endif
-	return ctll::parser<ctre::pcre, _input, ctre::pcre_actions>::template correct_with<pcre_context<>>;
-}
-
-#endif
-
-#ifdef __clang__
-#pragma clang diagnostic pop
-#endif
-
-} // literals
-
-} // ctre
+template <typename CharT, CharT... charpack> CTRE_FLATTEN constexpr inline auto operator""_ctre_gen() noexcept { return {}; } // ctre
 
 #endif
 
@@ -5956,33 +4559,16 @@ template <typename CharT, size_t N> fixed_string(const CharT (&)[N]) -> fixed_st
 #endif
 
 #if CTRE_CNTTP_COMPILER_CHECK
-template <ctll::fixed_string input, typename Modifier = void> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto re() noexcept {
-constexpr auto _input = input; // workaround for GCC 9 bug 88092
-#else
-template <auto & input, typename Modifier = void> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto re() noexcept {	
-constexpr auto & _input = input; 
-#endif
-	
-	using tmp = typename ctll::parser<ctre::pcre, _input, ctre::pcre_actions>::template output<pcre_context<>>;
-	static_assert(tmp(), "Regular Expression contains syntax error.");
-	using regex = decltype(front(typename tmp::output_type::stack_type()));
-	return ctre::regular_expression<regex, Modifier, singleline>();
-}
-
-}
+template <ctll::fixed_string input, typename Modifier = void> CTRE_FLATTEN constexpr CTRE_FORCE_INLINE auto re() noexcept { return {}; }
 
 #endif
 
 #ifndef CTRE_V2__CTRE__OPERATORS__HPP
 #define CTRE_V2__CTRE__OPERATORS__HPP
 
-template <typename A, typename B> constexpr auto operator|(ctre::regular_expression<A>, ctre::regular_expression<B>) -> ctre::regular_expression<ctre::select<A,B>> {
-	return {};
-}
+template <typename A, typename B> constexpr auto operator|(ctre::regular_expression<A>, ctre::regular_expression<B>) -> ctre::regular_expression<ctre::select<A,B>> { return {}; }
 
-template <typename A, typename B> constexpr auto operator>>(ctre::regular_expression<A>, ctre::regular_expression<B>) -> ctre::regular_expression<ctre::sequence<A,B>> {
-	return {};
-}
+template <typename A, typename B> constexpr auto operator>>(ctre::regular_expression<A>, ctre::regular_expression<B>) -> ctre::regular_expression<ctre::sequence<A,B>> { return {}; }
 
 #endif
 

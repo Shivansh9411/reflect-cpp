@@ -35,30 +35,7 @@ struct ParserStringView {
    * @return A Result containing the parsed string_view or an error.
    */
   static Result<std::string_view> read(const R& _r,
-                                       const InputVarType& _var) noexcept {
-    if constexpr (!internal::allow_raw_ptrs_v<ProcessorsType>) {
-      static_assert(
-          always_false_v<R>,
-          "Reading into std::string_view is dangerous and "
-          "therefore unsupported. "
-          "Please consider using std::string instead or wrapping "
-          "std::string in rfl::Box or rfl::Ref."
-          "If you absolutely must use std::string_view, "
-          "you can pass the rfl::AllowRawPtrs processor. "
-          "Please note that it is then YOUR responsibility "
-          "to delete the allocated memory. Please also refer "
-          "to the related documentation (in the section on processors).");
-      return error("Unsupported.");
-    } else {
-      return Parser<R, W, std::string, ProcessorsType>::read(_r, _var)
-          .transform([](std::string&& str) {
-            char* data =
-                new char[str.size() + 1];  // +1 for the null terminator
-            std::memcpy(data, str.data(), str.size() + 1);
-            return std::string_view(data, str.size());
-          });
-    }
-  }
+                                       const InputVarType& _var) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Writes a string_view to the output.
@@ -69,9 +46,7 @@ struct ParserStringView {
    * @param _p The parent object.
    */
   template <class P>
-  static void write(const W& _w, const std::string_view& _str, const P& _p) {
-    Parser<R, W, std::string, ProcessorsType>::write(_w, std::string(_str), _p);
-  }
+  static void write(const W& _w, const std::string_view& _str, const P& _p) { __builtin_trap() /* STUB: not implemented */; }
 
   /**
    * @brief Generates the schema for the string_view.
@@ -80,9 +55,7 @@ struct ParserStringView {
    * @return The schema type.
    */
   static schema::Type to_schema(
-      std::map<std::string, schema::Type>* _definitions) {
-    return Parser<R, W, std::string, ProcessorsType>::to_schema(_definitions);
-  }
+      std::map<std::string, schema::Type>* _definitions) { __builtin_trap() /* STUB: not implemented */; }
 };
 
 }  // namespace rfl::parsing

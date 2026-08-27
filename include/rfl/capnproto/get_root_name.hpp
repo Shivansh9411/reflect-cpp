@@ -12,17 +12,7 @@
 namespace rfl::capnproto {
 
 template <class T, class... Ps>
-inline std::string get_root_name() {
-  if constexpr (internal::has_reflection_type_v<T>) {
-    return get_root_name<std::remove_cvref_t<typename T::ReflectionType>>();
-  } else if constexpr (internal::has_custom_parser<Reader, Writer, T,
-                                                   Processors<Ps...>>) {
-    return get_root_name<
-        typename Parser<T, Processors<Ps...>>::CustomParserHelperStruct>();
-  } else {
-    return internal::strings::to_pascal_case(parsing::make_type_name<T>());
-  }
-}
+inline std::string get_root_name() { __builtin_trap() /* STUB: not implemented */; }
 
 }  // namespace rfl::capnproto
 

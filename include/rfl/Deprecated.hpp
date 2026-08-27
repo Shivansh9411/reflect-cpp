@@ -36,15 +36,15 @@ struct Deprecated {
   using ReflectionType = Type;
 
   /// Default constructor.
-  Deprecated() : value_(Type()) {}
+  Deprecated() : value_(Type()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from a const reference to the value.
   /// @param _value The value to store
-  Deprecated(const Type& _value) : value_(_value) {}
+  Deprecated(const Type& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from an rvalue reference to the value.
   /// @param _value The value to store (will be moved)
-  Deprecated(Type&& _value) noexcept : value_(std::move(_value)) {}
+  Deprecated(Type&& _value) noexcept : value_(std::move(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor.
   /// @param _field The Deprecated to move from
@@ -60,7 +60,7 @@ struct Deprecated {
   template <class U, typename std::enable_if<std::is_convertible_v<U, Type>,
                                              bool>::type = true>
   Deprecated(const Deprecated<_deprecation_message, _description, U>& _field)
-      : value_(_field.get()) {}
+      : value_(_field.get()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Move constructor from Deprecated with same messages but compatible type.
   /// @tparam U Type compatible with T
@@ -68,21 +68,21 @@ struct Deprecated {
   template <class U, typename std::enable_if<std::is_convertible_v<U, Type>,
                                              bool>::type = true>
   Deprecated(Deprecated<_deprecation_message, _description, U>&& _field)
-      : value_(std::move(_field.value_)) {}
+      : value_(std::move(_field.value_)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (copy).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store
   template <class U, typename std::enable_if<std::is_convertible_v<U, Type>,
                                              bool>::type = true>
-  Deprecated(const U& _value) : value_(_value) {}
+  Deprecated(const U& _value) : value_(_value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Constructs from any type convertible to Type (move).
   /// @tparam U Type convertible to T
   /// @param _value The value to convert and store (will be moved)
   template <class U, typename std::enable_if<std::is_convertible_v<U, Type>,
                                              bool>::type = true>
-  Deprecated(U&& _value) noexcept : value_(std::forward<U>(_value)) {}
+  Deprecated(U&& _value) noexcept : value_(std::forward<U>(_value)) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the underlying object to its default value using the Default sentinel.
   /// @tparam U The type (must be default constructible)
@@ -90,7 +90,7 @@ struct Deprecated {
   template <class U = Type,
             typename std::enable_if<std::is_default_constructible_v<U>,
                                     bool>::type = true>
-  Deprecated(const Default&) : value_(Type()) {}
+  Deprecated(const Default&) : value_(Type()) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Destructor.
   ~Deprecated() = default;
@@ -104,39 +104,33 @@ struct Deprecated {
 
   /// Returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& get() const { return value_; }
+  const Type& get() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator - returns the underlying value.
   /// @return Reference to the stored value
-  Type& operator()() { return value_; }
+  Type& operator()() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Function call operator (const) - returns the underlying value.
   /// @return Const reference to the stored value
-  const Type& operator()() const { return value_; }
+  const Type& operator()() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value.
   /// @return Pointer to the stored value
-  Type* operator->() { return &value_; }
+  Type* operator->() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Pointer to the underlying value (const).
   /// @return Const pointer to the stored value
-  const Type* operator->() const { return &value_; }
+  const Type* operator->() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value.
   /// @param _value The value to assign
   /// @return Reference to this Deprecated
-  auto& operator=(const Type& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns a new value (move version).
   /// @param _value The value to assign (will be moved)
   /// @return Reference to this Deprecated
-  auto& operator=(Type&& _value) noexcept {
-    value_ = std::move(_value);
-    return *this;
-  }
+  auto& operator=(Type&& _value) noexcept { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from any type convertible to the underlying type.
   /// @tparam U Type convertible to T
@@ -144,10 +138,7 @@ struct Deprecated {
   /// @return Reference to this Deprecated
   template <class U, typename std::enable_if<std::is_convertible_v<U, Type>,
                                              bool>::type = true>
-  auto& operator=(const U& _value) {
-    value_ = _value;
-    return *this;
-  }
+  auto& operator=(const U& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns the value to its default using the Default sentinel.
   /// @tparam U The type (must be default constructible)
@@ -156,10 +147,7 @@ struct Deprecated {
   template <class U = Type,
             typename std::enable_if<std::is_default_constructible_v<U>,
                                     bool>::type = true>
-  auto& operator=(const Default&) {
-    value_ = Type();
-    return *this;
-  }
+  auto& operator=(const Default&) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Copy assignment operator.
   /// @param _field The Deprecated to copy from
@@ -177,40 +165,34 @@ struct Deprecated {
   /// @return Reference to this Deprecated
   template <class U>
   auto& operator=(
-      const Deprecated<_deprecation_message, _description, U>& _field) {
-    value_ = _field.get();
-    return *this;
-  }
+      const Deprecated<_deprecation_message, _description, U>& _field) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Assigns from another Deprecated with same messages but compatible type (move).
   /// @tparam U Type compatible with T
   /// @param _field The Deprecated to move the value from
   /// @return Reference to this Deprecated
   template <class U>
-  auto& operator=(Deprecated<_deprecation_message, _description, U>&& _field) {
-    value_ = std::move(_field.value_);
-    return *this;
-  }
+  auto& operator=(Deprecated<_deprecation_message, _description, U>&& _field) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value for reflection (used by parsers).
   /// @return Const reference to the stored value
-  const Type& reflection() const { return value_; }
+  const Type& reflection() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets the value (copy version).
   /// @param _value The value to set
-  void set(const Type& _value) { value_ = _value; }
+  void set(const Type& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Sets the value (move version).
   /// @param _value The value to set (will be moved)
-  void set(Type&& _value) { value_ = std::move(_value); }
+  void set(Type&& _value) { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value.
   /// @return Reference to the stored value
-  Type& value() { return value_; }
+  Type& value() { __builtin_trap() /* STUB: not implemented */; }
 
   /// Returns the underlying value (const).
   /// @return Const reference to the stored value
-  const Type& value() const { return value_; }
+  const Type& value() const { __builtin_trap() /* STUB: not implemented */; }
 
   /// The underlying value.
   Type value_;

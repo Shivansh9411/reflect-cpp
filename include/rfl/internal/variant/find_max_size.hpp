@@ -11,18 +11,10 @@ struct SizeWrapper {
 
 template <class T1, class T2>
 consteval auto operator|(const SizeWrapper<T1>& _s1,
-                         const SizeWrapper<T2>& _s2) {
-  if constexpr (sizeof(T2) > sizeof(T1)) {
-    return _s2;
-  } else {
-    return _s1;
-  }
-}
+                         const SizeWrapper<T2>& _s2) { return {}; }
 
 template <class Head, class... Tail>
-consteval auto find_max_size() {
-  return (SizeWrapper<Head>{} | ... | SizeWrapper<Tail>{});
-}
+consteval auto find_max_size() { return {}; }
 
 }  // namespace rfl::internal::variant
 
